@@ -99,13 +99,13 @@ function menuCiz(dt){const s=Math.max(vw/W,vh/H),t=mt,sh=SAHA[MN];kahS=Math.max(
  // havada parlayan tozlar
  X.globalCompositeOperation='lighter';for(let k=0;k<26;k++){const h=(k*.618)%1,q_=(t*(.03+h*.04)+h*7)%1;gl_(X,k%3?sh.lamp:c.renk,L+((h*7919+Math.sin(t*.5+k)*26)%1)*vw/s+Math.sin(t*.4+k)*20+(k*137%(vw/s)),720-q_*760,3+h*7,.5*Math.sin(q_*Math.PI))}X.globalCompositeOperation='source-over';
  const v=lgr(X,L,0,L+vw/s*(dar?1.4:.62),0,'rgba(11,5,40,.86)','rgba(11,5,40,0)');X.fillStyle=v;X.fillRect(L,-1200,vw/s,2600);X.fillStyle=lgr(X,0,-20,0,150,'rgba(11,5,40,.7)','rgba(11,5,40,0)');X.fillRect(L,-1200,vw/s,1360)}
-// Odak dışı canlı saha: küçük tuvale çizilip büyütülür (yumuşak görünür, ucuzdur). Rüzgâr, alev, ışık ve kar burada da sürer.
+// Menü arkası canlı saha: saha resminin kendi çözünürlüğünde ara tuvale, iki karede bir çizilir. Rüzgâr, alev, ışık ve kar burada da sürer.
 let AP={};
-// Yüksek ve Destansı: ana menünün arkası da ışık motorundan geçer (hafif odak dışı)
-function menuIsik(T,s){if(ekran!='menu'||SEV<2||!sahneHazir(MN))return false;X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);const g=PG.basla(X,Math.min(1,(SEV>2?1000:760)/cv.width));if(!g){X.setTransform(1,0,0,1,0,0);return false}
+// Yüksek ve Destansı: ana menünün arkası da ışık motorundan geçer; motor çözünürlük düşürdüyse net kalsın diye düz çizime dönülür
+function menuIsik(T,s){if(ekran!='menu'||SEV<2||PQ<.8||!sahneHazir(MN))return false;X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);const g=PG.basla(X,Math.min(1,1920/Math.min(2560,cv.width)));if(!g){X.setTransform(1,0,0,1,0,0);return false}
  drawArena(g.b,T,mt,0);zerre(g.f,T,mt);g.bitir(X,T,mt,[],null,{par:Math.sin(mt*.22)*20});X.setTransform(1,0,0,1,0,0);return true}
-function arkaPlan(T,s){const q=Math.min(1,680/vw),w=vw*q|0,h=vh*q|0,k=w+'x'+h;if(AP.k!=k){const a=cvs(w,h),b=cvs(Math.ceil(w/1.5),Math.ceil(h/1.5));b[1].imageSmoothingQuality=a[1].imageSmoothingQuality='high';AP={k,a,b,n:0}}
- const{a:[A_,c],b:[B_,d]}=AP;if(AP.T==T&&AP.n++%(HAFIF?3:2))return B_;AP.T=T;c.setTransform(s*q,0,0,s*q,(vw-W*s)/2*q,(vh-H*s)*q);drawArena(c,T,mt,0);d.drawImage(A_,0,0,B_.width,B_.height);return B_}
+function arkaPlan(T,s){const q=Math.min(dpr,(HAFIF?1100:1672)/vw),w=vw*q|0,h=vh*q|0,k=w+'x'+h;if(AP.k!=k){const a=cvs(w,h);a[1].imageSmoothingQuality='high';AP={k,a,n:0}}
+ const[A_,c]=AP.a;if(AP.T==T&&AP.n++%(HAFIF?3:2))return A_;AP.T=T;c.setTransform(s*q,0,0,s*q,(vw-W*s)/2*q,(vh-H*s)*q);drawArena(c,T,mt,0);return A_}
 function karYag(s,t){X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);const L=-(vw-W*s)/2/s;for(let k=0;k<130;k++){const h=(k*.618)%1,z_=.5+((k*.37)%1),y=((t*(38+z_*60)+h*3000)%860)-60;X.fillStyle=`rgba(255,255,255,${.35+z_*.35})`;X.beginPath();X.arc(L+((h*7919+Math.sin(t*.8+k)*22+k*97)%(vw/s)),y,1.4+z_*2.6,0,TAU);X.fill()}}
 // başın üst sınırı (sprite birimi): top buraya konar
 const UST={0:258,1:285,2:272,3:282,4:260,5:282,6:276,7:270,8:285,9:276,10:248,11:247,12:248,13:256,14:260,15:285,16:262,17:276,18:258,19:285,20:276,21:270,22:262,23:247,24:262,25:272,26:262,27:278,28:252,29:280,30:248,32:270,33:248,35:276,36:270,37:256,38:262,39:285,40:285,41:290};

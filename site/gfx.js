@@ -63,24 +63,25 @@ function maske(i){const k=CH[i].no;if(MSK[k]!==undefined)return MSK[k];MSK[k]=nu
 /* ---------- Tek parça karakter ----------
    Karakter ve üstündekiler önce ortak bir tuvalde birleşir: her parça altındakine gölge düşürür, bütün gövde aynı ışığı alır,
    en dışa tek bir koyu çizgi çekilir. Aksesuar bu yüzden yapıştırma değil, resmin parçası gibi durur. */
-const KN=1180,[ktT,kt]=cvs_(KN,KN),[krT,kr]=cvs_(KN,KN),[ksT,ks]=cvs_(KN,KN);
+const KN=1180,[ktT,kt]=cvs_(KN,KN),[krT,kr]=cvs_(KN,KN),[ksT,ks]=cvs_(KN,KN),kn_=cvs_(1,1)[1];
 function cvs_(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
 let ISIK={ust:'#d9cfff',alt:'#2a1470'},HAFIF=0;// sahneye göre değişir; HAFIF: yavaş cihazda ışık ve çizgi sadeleşir
 const YAY=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];
 const GOL_={};// resmin bulanık koyu gölgesi (bir kez hazırlanır)
 function golgeIm(n){if(GOL_[n])return GOL_[n];const im=aim(n);if(!im)return null;const[k,c]=cvs_(im.width+80,im.height+80);c.shadowColor='#1a0826';c.shadowBlur=22;c.shadowOffsetX=4000;c.drawImage(im,40-4000,40);return GOL_[n]=k}
 // Üstteki parçanın alttakine düşürdüğü yumuşak gölge
-function dusGolge(c,x,y,rx,ry,al){sirala(c,()=>{c.save();c.globalCompositeOperation='source-atop';c.translate(x-AX,y-AY);c.scale(rx/32,ry/32);c.globalAlpha=al;c.drawImage(glow('#160622'),-32,-32);c.restore()})}
+function dusGolge(c,x,y,rx,ry,al){sirala(c,c=>{c.save();c.globalCompositeOperation='source-atop';c.translate(x-AX,y-AY);c.scale(rx/32,ry/32);c.globalAlpha=al;c.drawImage(glow('#160622'),-32,-32);c.restore()})}
 /* poz: ha kafa açısı, hx/hy kafa kayması, sa krampon açısı, sx/sy krampon kayması, qx/qy ezilme, lag savrulma, bl göz kapağı, lo alt kapak, flash, tint, lean */
 function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)return false;P=P||{};
  o.save();o.translate(x,y);o.scale(dir*s,s);if(P.lean)o.rotate(P.lean);if(P.tak){o.translate(0,-120);o.rotate(P.tak);o.translate(0,120)}
  const E=P.eq,var_=y=>{const q=E&&RES[E[y]];return q&&hazir_(q)?q:null},TK=var_('t'),H=var_('h'),K=var_('s'),Y=var_('y');
  // yalnız dolu bölge işlenir (kuyruk sola, şapka yukarı ve yana taşar)
  const KX=TK?-150:-58,KY=H?-190:-44,KG=(H?372:Y||K?316:296)-KX,KU=350-KY;
- const m=o.getTransform(),px=Math.min(clamp(Math.hypot(m.a,m.b),.12,KN/560-.02),HAFIF?1.05:9),kw=Math.ceil(KG*px),kh=Math.ceil(KU*px),c=kt;
- c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,kw+2,kh+2);c.setTransform(px,0,0,px,(AX-KX)*px,(AY-KY)*px);
+ const m=o.getTransform(),px=Math.min(clamp(Math.hypot(m.a,m.b),.12,KN/560-.02),HAFIF?1.05:9),kw=Math.ceil(KG*px),kh=Math.ceil(KU*px);let c=kt;
+ c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,kw+2,kh+2);
+ const tb=[px,0,0,px,(AX-KX)*px,(AY-KY)*px];c=kn_;c.setTransform(...tb);// buradan bosalt'a kadar c yalnız konum hesabıdır, çizim sirala ile kt'ye gider
  if(TK){kuyrukCiz(c,i,P,t,TK);dusGolge(c,92,258,66,58,.7)}
- if(!sp.tex)c.drawImage(sp.img,-AX,-AY,256,318);else{
+ if(!sp.tex)sirala(c,c=>c.drawImage(sp.img,-AX,-AY,256,318));else{
  const n=clamp(Math.ceil(VS*px),64,GLN);
  gl.clearColor(0,0,0,0);gl.bindTexture(gl.TEXTURE_2D,sp.tex);
  gl.uniform2f(U.sq,P.qx??1,P.qy??1);gl.uniform2f(U.hd,P.hx||0,P.hy||0);gl.uniform2f(U.sh,P.sx||0,P.sy||0);
@@ -93,7 +94,7 @@ function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)retu
  gl.uniform1f(U.flick,P.still?0:ch.sus=='ates'&&ch.ad=='Alev'?1:ch.sus=='simsek'?.35:0);
  const mk=(H||K||Y)&&maske(i);
  const kk=n/VS,ox=Math.max(0,Math.floor((KX-VX)*kk)),oy=Math.max(0,Math.floor((VY+VS-350)*kk)),bw=Math.min(n-ox,Math.ceil(KG*kk)+1),bh=Math.min(n-oy,Math.ceil(KU*kk)+1);
- const bas=m=>{const[x,y]=yerAl(bw,bh);gl.viewport(x-ox,y-oy,n,n);gl.uniform1i(U.mod,m);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);sirala(c,()=>c.drawImage(glc,x,GLN-y-bh,bw,bh,VX+ox/kk-AX,VY+VS-(oy+bh)/kk-AY,bw/kk,bh/kk))};
+ const bas=m=>{const[x,y]=yerAl(bw,bh);gl.viewport(x-ox,y-oy,n,n);gl.uniform1i(U.mod,m);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);sirala(c,c=>c.drawImage(glc,x,GLN-y-bh,bw,bh,VX+ox/kk-AX,VY+VS-(oy+bh)/kk-AY,bw/kk,bh/kk))};
  const cene=()=>dusGolge(c,130+(P.hx||0),Math.min(CENE[ch.no],252)+3+(P.hy||0),74,30,.62);
  if(!mk){gl.uniform3f(U.sil,0,0,0);bas(0)}
  else{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mk);gl.activeTexture(gl.TEXTURE0);gl.uniform3f(U.sil,H&&!H.bas?1:0,Y?1:0,0);
@@ -101,9 +102,9 @@ function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)retu
   if(H&&H.o&&!H.agiz)resCiz(c,i,P,t,H,0);if(Y)resCiz(c,i,P,t,Y,0);if(K)resCiz(c,i,P,t,K,0);
   const T=H&&H.tam;if(K||Y||T){if(!T)bas(1);else if(H.agiz)bas(4);else if(H.n==8)karBoyun(c,P);if(K)resCiz(c,i,P,t,K,1);else{const y=T&&YED[CH[i].no],s2=y&&sprite(y-1),m2=y&&maske(y-1),v=s2&&s2.tex&&m2;if(v){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,m2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s2.tex);gl.uniform3f(U.sil,0,0,0)}bas(3)}if(Y)resCiz(c,i,P,t,Y,1,8);cene();if(!T)bas(2);
   // ağzı açık başlık (köpekbalığı): karakterin yüzü yalnız ağzın içinden görünür
-  if(T&&H.agiz){resCiz(c,i,P,t,H,'b',9);sirala(c,()=>{c.save();sapkaTr(c,i,P,H);c.beginPath();for(let j=0;j<H.agiz.length;j+=2)c.lineTo(H.agiz[j],H.agiz[j+1]);c.closePath();c.restore();c.save();c.clip()});gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mk);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sp.tex);gl.uniform3f(U.sil,0,0,0);bas(2);sirala(c,()=>c.restore())}}else bas(0)}
+  if(T&&H.agiz){resCiz(c,i,P,t,H,'b',9);sirala(c,c=>{c.save();sapkaTr(c,i,P,H);c.beginPath();for(let j=0;j<H.agiz.length;j+=2)c.lineTo(H.agiz[j],H.agiz[j+1]);c.closePath();c.restore();c.save();c.clip()});gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mk);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sp.tex);gl.uniform3f(U.sil,0,0,0);bas(2);sirala(c,c=>c.restore())}}else bas(0)}
  const Z=var_('g');if(Z&&!(H&&H.tam))resCiz(c,i,P,t,Z,1,5);if(mk&&H)resCiz(c,i,P,t,H,1,10)}
- bosalt();
+ bosalt();c=kt;c.setTransform(...tb);
  // ortak ışık: tepeden sahne ışığı, tabana doğru sahnenin gölgesi
  const D=(q,t,x,y)=>q.drawImage(t,0,0,kw,kh,x,y,kw,kh);c.globalCompositeOperation='source-atop';
  const g=c.createLinearGradient(0,60-AY,0,4);g.addColorStop(0,hexA(ISIK.ust,.13));g.addColorStop(.42,hexA(ISIK.ust,0));g.addColorStop(.6,hexA(ISIK.alt,0));g.addColorStop(1,hexA(ISIK.alt,.25));c.fillStyle=g;c.fillRect(KX-AX,KY-AY,KG,KU);c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
@@ -316,12 +317,12 @@ function yerles_(r,i){const k=KAFA[CH[i].no];let a,b;if(r.agiz){const g=goz(i),e
 // Şapkanın resim pikselinden sahneye dönüşümü (ağız kırpması için)
 function sapkaTr(c,i,P,r){const q=yerles_(r,i);c.scale(P.qx??1,P.qy??1);c.translate(-AX,-AY);kafaTr(c,P);c.translate(q.cx,q.cy);c.rotate(q.A);c.scale(q.s,q.s);c.translate(-q.mx,-q.my)}
 // Kardan adamın kramponun içine oturan kar boynu
-function karBoyun(c,P){sirala(c,()=>{c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX+(P.hx||0)*.4+(P.sx||0)*.4,-AY+(P.hy||0)*.4+(P.sy||0)*.4);c.beginPath();c.ellipse(112,240,36,25,.12,0,TAU);kon(c,lgr(c,64,0,150,0,'#9fc4e6','#f4f9ff','#c3d8ee'),4);c.restore()})}
+function karBoyun(c,P){sirala(c,c=>{c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX+(P.hx||0)*.4+(P.sx||0)*.4,-AY+(P.hy||0)*.4+(P.sy||0)*.4);c.beginPath();c.ellipse(112,240,36,25,.12,0,TAU);kon(c,lgr(c,64,0,150,0,'#9fc4e6','#f4f9ff','#c3d8ee'),4);c.restore()})}
 function resCiz(c,i,P,t,r,on,gol){const im=aim(on=='b'?r.n+'b':on&&r.o?r.n+'f':r.n);if(!im)return;const y=r.yer,q=yerles_(r,i);c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX,-AY);
  if(y=='s')ayakTr(c,P);else if(y=='y')yakaTr(c,P);else{kafaTr(c,P);
   // gözlük yüzle birlikte döner, şapka zıplayışta azıcık geç kalır
   if(y=='g')c.translate((P.yx||0)*4.6,(P.yy||0)*3.3+clamp((P.ly||0)*1.6,-2,2));else if(!r.tam)c.translate((P.yx||0)*1.2,clamp((P.ly||0)*2.2,-2.6,1.2))}
- c.translate(q.cx,q.cy);c.rotate(q.A);c.scale(q.s,q.s);const G_=gol&&golgeIm(on=='b'?r.n+'b':on&&r.o?r.n+'f':r.n);if(G_)sirala(c,()=>{c.globalCompositeOperation='source-atop';c.globalAlpha=.66;c.drawImage(G_,-q.mx-40,-q.my-40+gol/q.s);c.globalCompositeOperation='source-over';c.globalAlpha=1});
+ c.translate(q.cx,q.cy);c.rotate(q.A);c.scale(q.s,q.s);const G_=gol&&golgeIm(on=='b'?r.n+'b':on&&r.o?r.n+'f':r.n);if(G_)sirala(c,c=>{c.globalCompositeOperation='source-atop';c.globalAlpha=.66;c.drawImage(G_,-q.mx-40,-q.my-40+gol/q.s);c.globalCompositeOperation='source-over';c.globalAlpha=1});
  let o;if(y=='s'){const f=(x,Y)=>{const a=Math.cos(-q.A)/q.s,b=Math.sin(-q.A)/q.s,u=x-q.cx,v=Y-q.cy;return[u*a-v*b+q.mx,u*b+v*a+q.my]};o={burun:[...f(160,300),...f(212,300)]}}
  aksCiz(c,im,r.n,P,t,-q.mx,-q.my,o);c.restore()}
 function kuyrukCiz(c,i,P,t,r){const im=aim(r.n),w=r.w,h=w*im.height/im.width;c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX,-AY);c.translate(84+(P.hx||0)*.4+(r.d?r.d[0]:0),258+(P.hy||0)*.5+(r.d?r.d[1]:0));const k=KEK[r.n],ln=P.lag||0,l2=P.l2||0,ly=P.ly||0,sr=-ln*.7-l2*.5-ly*.55;

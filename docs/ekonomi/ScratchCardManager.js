@@ -1,4 +1,4 @@
-import { pickWeighted, pickUniform } from './WeightedRandom.js?v=fddb061390';
+import { pickWeighted, pickUniform } from './WeightedRandom.js?v=c2e15e466e';
 
 /**
  * Kazı Kazan: önce sonuç belirlenir, 9 hücre ona göre dizilir.
@@ -8,7 +8,7 @@ import { pickWeighted, pickUniform } from './WeightedRandom.js?v=fddb061390';
 const CELL_COUNT = 9, MATCH_COUNT = 3;
 
 export class ScratchCardManager {
-  /** @param {import('./StoreManager.js?v=fddb061390').StoreManager} store */
+  /** @param {import('./StoreManager.js?v=c2e15e466e').StoreManager} store */
   constructor(db, inventory, store, { random = Math.random } = {}) {
     this.db = db; this.inventory = inventory; this.store = store; this.random = random;
   }

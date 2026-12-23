@@ -88,7 +88,8 @@ function ayakTr(c,P){c.translate(102+(P.sx||0),240+(P.sy||0));c.rotate(P.sa||0);
 /* ---------- Tek seferde birleştirme ----------
    WebGL parçaları ortak tuvalde yan yana çizilir, 2B birleştirme sıraya konup sonda topluca yapılır: tuval karakter başına bir iki kez kopyalanır. */
 const SIRA=[],KUT={x:0,y:0,h:0};
-function sirala(c,f){const m=c.getTransform();SIRA.push(()=>{c.setTransform(m);f()})}
+// c: konum hesabı yapılan boş tuval; f asıl tuvali (kt) alır. Böylece sıra ortada boşaltılsa da konumlar karışmaz.
+function sirala(c,f){const m=c.getTransform();SIRA.push(()=>{kt.setTransform(m);f(kt)})}
 function bosalt(){for(const f of SIRA)f();SIRA.length=0;KUT.x=KUT.y=KUT.h=0}
 // çevresinde 2 piksel temiz boşluk bırakır, komşu parça sızmaz
 function yerAl(w,h){w+=4;h+=4;if(KUT.x+w>GLN){KUT.x=0;KUT.y+=KUT.h;KUT.h=0}if(KUT.y+h>GLN)bosalt();const x=KUT.x,y=KUT.y;KUT.x+=w;KUT.h=Math.max(KUT.h,h);gl.clearColor(0,0,0,0);gl.scissor(x,y,w,h);gl.clear(gl.COLOR_BUFFER_BIT);gl.scissor(x+2,y+2,w-4,h-4);return[x+2,y+2]}
@@ -113,16 +114,16 @@ function aksTex(im){const k=im.src;if(ATX[k])return ATX[k];const x=gl.createText
  for(const[a,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,v);gl.activeTexture(gl.TEXTURE0);return ATX[k]=x}
 /* c tuvalinin o anki dönüşümüyle im resmini bükerek çizer (dx,dy: resmin sol üstü). Bükülecek bir şey yoksa düz çizer. */
 function aksCiz(c,im,n,P,t,dx,dy,o={}){const L=AEK[n],kk=o.kok,pr2=P.still?[-9,0]:parilti(t,n,METAL.has(n)?.75:0),nab=P.still||!NABIZ.has(n)?0:.16+.2*Math.sin(t*3.4+n);
- if(!gl||!AP_||HAFIF||!(L||kk||o.burun&&P.te||nab||pr2[1]))return sirala(c,()=>c.drawImage(im,dx,dy));
+ if(!gl||!AP_||HAFIF||!(L||kk||o.burun&&P.te||nab||pr2[1]))return sirala(c,c=>c.drawImage(im,dx,dy));
  const m=c.getTransform(),W=im.width,H=im.height,e=m.e+m.a*dx+m.c*dy,f=m.f+m.b*dx+m.d*dy,g=kk?.22:L?.16:.05;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const[u,v]of[[-g,-g],[1+g,-g],[-g,1+g],[1+g,1+g]]){const X=m.a*u*W+m.c*v*H+e,Y=m.b*u*W+m.d*v*H+f;x0=Math.min(x0,X);y0=Math.min(y0,Y);x1=Math.max(x1,X);y1=Math.max(y1,Y)}
- x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(c.canvas.width,Math.ceil(x1));y1=Math.min(c.canvas.height,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<2||h<2)return;
+ x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(KN,Math.ceil(x1));y1=Math.min(KN,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<2||h<2)return;
  const q=Math.min(1,(GLN-6)/w,(GLN-6)/h),gw=Math.ceil(w*q),gh=Math.ceil(h*q),tx=aksTex(im),[kx,ky]=yerAl(gw,gh);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tx);gl.activeTexture(gl.TEXTURE0);
  gl.useProgram(AP_);gl.viewport(kx,ky,gw,gh);
  ekYaz(kk?null:L,P,W*.3);if(o.burun)ekBurun(EB0,EB1,P,...o.burun);
  gl.uniform2f(AU.bo,W,H);gl.uniform3f(AU.r0,m.a,m.c,e);gl.uniform3f(AU.r1,m.b,m.d,f);gl.uniform4f(AU.kut,x0,y0,w,h);gl.uniform4fv(AU.b0,EB0);gl.uniform4fv(AU.b1,EB1);gl.uniform1f(AU.t,(t+n*.7)%900);
  gl.uniform4f(AU.kok,...(kk||Z4));gl.uniform4f(AU.kd,...(o.kd||Z4));gl.uniform2f(AU.par,pr2[0],pr2[1]);gl.uniform1f(AU.nab,nab);gl.uniform1f(AU.lod,Math.max(0,-Math.log2(Math.hypot(m.a,m.b)*q)-.25));
- gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);gl.useProgram(pr);sirala(c,()=>{c.setTransform(1,0,0,1,0,0);c.drawImage(glc,kx,GLN-ky-gh,gw,gh,x0,y0,w,h)})}
+ gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);gl.useProgram(pr);sirala(c,c=>{c.setTransform(1,0,0,1,0,0);c.drawImage(glc,kx,GLN-ky-gh,gw,gh,x0,y0,w,h)})}
 
 /* ---------- Pozlar ---------- */
 // yay: hedefe esneyerek gider, biraz aşar ve durulur

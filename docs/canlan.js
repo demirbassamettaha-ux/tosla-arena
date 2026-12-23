@@ -1,0 +1,134 @@
+'use strict';
+/* ================= CANLANDIRMA =================
+   Karakterdeki ve aksesuardaki oynak parçalar (at kuyruğu, sakal, ponpon, kurdele, atkı ucu…) birer "eklem"dir:
+   [kök x,y, uç x,y, genişlik, oynaklık, dalga]. Kökten uca doğru bükülür; hareketin tersine savrulur, durunca sallanıp durulur.
+   Karakterler sprite biriminde (no'ya göre), aksesuarlar kendi resminin pikselinde yazılır. */
+const EKL={
+ 0:[[125,98,130,55,78,.3]],
+ 1:[[125,122,120,12,92,.42,.5],[66,264,60,204,24,.5,.7]],
+ 2:[[135,92,165,15,72,.42]],
+ 3:[[74,140,64,215,26,.45],[188,104,206,138,20,.4]],
+ 4:[[132,84,125,48,78,.25],[72,215,38,195,24,.5,.5],[178,222,208,198,20,.5,.5]],
+ 5:[[145,200,150,268,48,.4],[68,175,52,240,22,.9],[186,215,190,250,13,.8]],
+ 7:[[52,50,35,203,24,.9],[194,80,208,116,19,.55]],
+ 8:[[62,145,30,192,30,.95,1.1],[145,198,140,234,40,.3]],
+ 9:[[76,175,62,216,25,.35],[125,62,120,25,62,.25]],
+ 10:[[60,130,22,205,40,1,1.1]],
+ 12:[[62,180,40,216,28,.85]],
+ 15:[[62,132,38,195,30,1,1.1],[95,66,80,30,40,.5]],
+ 16:[[107,85,118,33,16,1.1,.6],[183,88,202,45,19,1.1,.6]],
+ 17:[[125,68,125,38,72,.35]],
+ 18:[[58,150,30,172,28,.9],[135,200,118,232,27,.6]],
+ 19:[[105,46,48,86,34,.65],[150,214,155,286,45,.5],[72,175,62,236,21,.6]],
+ 20:[[76,108,50,185,27,.45]],
+ 21:[[125,108,120,40,95,.4],[162,210,220,228,16,.3]],
+ 22:[[88,168,70,240,45,.45],[130,88,130,50,72,.3],[146,226,148,262,30,.35],[190,180,196,226,24,.35]],
+ 24:[[78,138,45,176,45,.45],[130,104,130,50,95,.35],[182,110,206,152,28,.35]],
+ 25:[[190,92,212,204,17,.7]],
+ 26:[[152,78,136,12,30,1.1,.8],[140,214,146,254,35,.3]],
+ 28:[[145,86,176,50,24,.9]],
+ 29:[[68,216,44,240,25,.95],[162,208,222,232,17,.75],[132,222,146,268,34,.25]],
+ 30:[[66,168,70,262,34,.32],[186,168,182,262,24,.32]],
+ 32:[[125,112,120,30,102,.34,.8],[66,190,54,246,27,.9],[185,200,188,250,15,.9]],
+ 33:[[86,165,80,240,50,.35],[112,88,95,58,52,.35]],
+ 35:[[118,50,118,26,40,.55]],
+ 36:[[78,90,45,86,30,.8,.9],[72,196,45,228,35,.9,1.1]],
+ 37:[[64,108,44,195,30,1,1.1],[76,84,60,48,38,.22],[180,72,186,40,30,.22],[192,112,200,208,15,.4]],
+ 39:[[130,112,125,25,92,.36],[64,162,36,212,28,1,1.1]],
+ 40:[[72,68,30,176,30,.85],[150,184,155,246,55,.38]],
+ 41:[[80,46,130,32,25,1],[76,150,22,114,30,.45],[195,140,216,112,19,.45]]};
+const AEK={
+ 0:[[80,72,70,28,58,.45],[55,175,50,250,48,.75],[226,180,236,240,38,.75]],
+ 4:[[84,78,33,222,36,.95]],
+ 10:[[38,140,38,275,26,.3]],
+ 14:[[65,214,72,290,27,.55],[220,226,226,275,19,.8]],
+ 18:[[90,108,25,165,75,.95,1.1]],79:[[90,108,25,165,75,.95,1.1]],80:[[90,248,25,305,75,.95,1.1]],
+ 78:[[152,86,4,86,82,.3,3.2],[125,322,60,372,66,.9,1.1]],
+ 20:[[110,112,8,130,62,.2],[190,95,292,50,62,.2]],
+ 28:[[190,300,40,250,120,.3,.9]],
+ 30:[[72,200,92,296,54,.32],[236,200,230,296,34,.36]],
+ 34:[[155,30,155,4,46,.35]],
+ 38:[[150,142,150,20,155,.32]],
+ 40:[[95,48,8,140,48,.9]],
+ 44:[[30,90,8,18,20,.22],[240,60,232,6,18,.22]],
+ 48:[[95,90,38,18,40,.75,.8]],
+ 54:[[110,46,28,78,42,.75]],
+ 64:[[86,80,18,18,45,.85,.8]],
+ 3:[[202,112,215,290,76,.6,.8]],23:[[202,112,215,290,80,.6,.8]],66:[[172,112,185,290,76,.6,.8]],
+ 26:[[62,150,28,192,50,.3],[240,150,262,192,45,.3]],
+ 29:[[265,72,265,3,14,.6]],
+ 33:[[92,50,50,152,60,.28]],
+ 46:[[82,92,10,60,60,.3,.7],[215,92,290,60,60,.3,.7]],
+ 56:[[110,170,132,246,50,.45],[245,170,240,222,34,.45]],
+ 63:[[84,130,14,152,60,.35,.8]]};
+// Kuyruklar kökten uzaklaştıkça bükülür: [salınım, hız, dalga sıklığı, savrulma]
+const KEK={2:[.2,2.6,1.7,.4],35:[.2,2.4,1.7,.4],74:[.22,2.9,1.7,.45],42:[.2,2.6,2,.4],52:[.2,3.4,2,.4],12:[.13,2.3,1.5,.32],5:[.05,2,1,.16],15:[.1,1.7,1.4,.24],22:[.12,2.1,1.5,.28],25:[.1,1.9,1.4,.26],55:[.12,1.8,1.5,.26],
+ 32:[.07,2,2,.24],75:[.07,2,2,.24],45:[.12,1.9,1.5,.28],62:[.16,2.2,1.8,.36],65:[.26,2.7,2,.45],76:[.22,2.5,2.2,.5]};
+// Yüzeyinden ara sıra parıltı geçenler ve ışığı nabız gibi atanlar
+const METAL=new Set([13,15,18,19,24,25,27,30,31,39,44,50,53,55,57,59,60,61,68,69,79,80,81]),NABIZ=new Set([11,15,16,25,32,37,41,44,49,51,52,53,55,61,62,67,68,71,72,73,75]),CMETAL=new Set([3,6,11,14,20,25,30]),CNABIZ=new Set([2,6,12,23,25,28,36]);
+const parilti=(t,k,a)=>{const q=(t+k*1.37)%4.6;return q<1.1?[q/1.1*1.5-.25,a]:[-9,0]};
+// Savrulma kuvvetine göre eklem açısı
+// Yüzün arkasında sarkan parça (ucu yz'nin solunda) öne doğru az açılır, yüzün üstüne binmez
+const ekAci=(e,P,yz)=>{const dx=e[2]-e[0],dy=e[3]-e[1],L=Math.hypot(dx,dy),x=(P.lag||0)*.75+(P.l2||0)*.35,y=(P.ly||0)*.8;let a=Math.tanh((-x*dy+y*dx)/L*.85)*e[5]*.58;if(dy>0&&e[2]<yz&&a<0)a*=.25;return a};
+const EB0=new Float32Array(20),EB1=new Float32Array(20);
+function ekYaz(L,P,yz=80){EB0.fill(0);EB1.fill(0);if(L)for(let j=0;j<L.length&&j<4;j++){const e=L[j];EB0.set([e[0],e[1],e[2]-e[0],e[3]-e[1]],j*4);EB1.set([ekAci(e,P,yz),e[4],P.still?0:e[5]*(e[6]||.55)*.13*(1+Math.min(1.4,Math.abs(P.lag||0))),j*1.9],j*4)}}
+const ekBurun=(b,g,P,x0,y0,x1,y1)=>{b.set([x0,y0,x1-x0,y1-y0],16);g.set([P.te||0,1,0,0],16)};
+/* İki çizici de bu bükme işlevini kullanır */
+const GL_EK=`uniform vec4 b0[5],b1[5];centroid out float kv;
+ vec2 don(vec2 v,float a){float s=sin(a),k=cos(a);return vec2(v.x*k-v.y*s,v.x*s+v.y*k);}
+ vec2 eklem(vec2 p,float t){vec2 q=p;kv=0.;for(int i=0;i<4;i++){vec2 d=b0[i].zw;float L=length(d);if(L<1.)continue;vec2 v=p-b0[i].xy;float a=dot(v,d)/L/L,n=abs(v.x*d.y-v.y*d.x)/L/b1[i].y;if(a<=0.||a>1.26||n>1.3)continue;
+  float m=(1.-smoothstep(.78,1.3,n))*(1.-smoothstep(1.12,1.26,a)),h=sin(t*3.6-a*3.1+b1[i].w)+.35*sin(t*6.1-a*4.7+b1[i].w*2.);q+=(don(v,b1[i].x*a+b1[i].z*h*a)-v)*m;kv+=b1[i].z*cos(t*3.6-a*3.1+b1[i].w)*a*m;}return q;}
+ // krampon burnu: tarak kemiğinden öne doğru bükülür
+ vec2 burun(vec2 q){vec2 d=b0[4].zw;float L=length(d);if(L<1.)return q;vec2 v=q-b0[4].xy;return b0[4].xy+don(v,b1[4].x*clamp(dot(v,d)/L/L,0.,1.2));}`;
+// Kafanın dönüşü: gölgelendirici, şapka, gözlük ve ışıklar aynı dönüşümü paylaşır
+function kafaTr(c,P){const h=P.hs||0;c.translate(122+(P.hx||0),246+(P.hy||0));c.rotate(P.ha||0);c.scale(1-h*.7,1+h);c.translate(-122,-246)}
+function yakaTr(c,P){c.translate(110+(P.hx||0)*.45+(P.sx||0)*.3,240+(P.hy||0)*.45+(P.sy||0)*.3);c.rotate((P.ha||0)*.4+(P.sa||0)*.2);c.translate(-110,-240)}
+function ayakTr(c,P){c.translate(102+(P.sx||0),240+(P.sy||0));c.rotate(P.sa||0);c.translate(-102,-240)}
+
+/* ---------- Tek seferde birleştirme ----------
+   WebGL parçaları ortak tuvalde yan yana çizilir, 2B birleştirme sıraya konup sonda topluca yapılır: tuval karakter başına bir iki kez kopyalanır. */
+const SIRA=[],KUT={x:0,y:0,h:0};
+function sirala(c,f){const m=c.getTransform();SIRA.push(()=>{c.setTransform(m);f()})}
+function bosalt(){for(const f of SIRA)f();SIRA.length=0;KUT.x=KUT.y=KUT.h=0}
+// çevresinde 2 piksel temiz boşluk bırakır, komşu parça sızmaz
+function yerAl(w,h){w+=4;h+=4;if(KUT.x+w>GLN){KUT.x=0;KUT.y+=KUT.h;KUT.h=0}if(KUT.y+h>GLN)bosalt();const x=KUT.x,y=KUT.y;KUT.x+=w;KUT.h=Math.max(KUT.h,h);gl.clearColor(0,0,0,0);gl.scissor(x,y,w,h);gl.clear(gl.COLOR_BUFFER_BIT);gl.scissor(x+2,y+2,w-4,h-4);return[x+2,y+2]}
+
+/* ---------- Esnek aksesuar çizici ---------- */
+let AP_=null,AU={};const ATX={};
+function aksKur(gl,mk){const p=gl.createProgram();
+ gl.attachShader(p,mk(gl.VERTEX_SHADER,`#version 300 es
+ in vec2 p;centroid out vec2 uv;uniform vec2 bo;uniform vec3 r0,r1;uniform vec4 kut,kok,kd;uniform float t;${GL_EK}
+ void main(){uv=p/vec2(256.,318.);vec2 q=uv*bo;float pay=0.;
+  if(kok.z>0.){vec2 v=q-kok.xy;float r=length(v)/kok.z,a=kok.w*r*r+kd.x*sin(t*kd.y-r*kd.z*2.4)*r*(.35+.65*r);kv=kd.x*cos(t*kd.y-r*kd.z*2.4)*r;q=kok.xy+don(v,a);}
+  else q=burun(eklem(q,t));
+  vec2 k=vec2(dot(r0,vec3(q,1.)),dot(r1,vec3(q,1.)));gl_Position=vec4((k.x-kut.x)/kut.z*2.-1.,1.-(k.y-kut.y)/kut.w*2.,0.,1.);}`));
+ gl.attachShader(p,mk(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;centroid in vec2 uv;centroid in float kv;out vec4 o;uniform sampler2D s;uniform vec2 par;uniform float nab,lod;
+ void main(){vec4 c=textureLod(s,uv,lod);c.rgb*=1.+clamp(kv*1.1,-.16,.16);float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));
+  c.rgb+=c.rgb*nab*smoothstep(.55,.95,mx)*smoothstep(.15,.5,mx-mn);
+  float b=1.-smoothstep(.0,.09,abs(uv.x*.8+uv.y*.35-par.x));c.rgb+=(c.rgb*.8+.18*c.a)*b*par.y*smoothstep(.12,.5,mx);o=vec4(min(c.rgb,vec3(c.a)),c.a);}`));
+ gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(p));return}
+ for(const n of['bo','r0','r1','kut','kok','kd','t','b0','b1','s','par','nab','lod'])AU[n]=gl.getUniformLocation(p,n);AP_=p;gl.useProgram(p);gl.uniform1i(AU.s,2)}
+function aksTex(im){const k=im.src;if(ATX[k])return ATX[k];const x=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,x);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+ for(const[a,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,v);gl.activeTexture(gl.TEXTURE0);return ATX[k]=x}
+/* c tuvalinin o anki dönüşümüyle im resmini bükerek çizer (dx,dy: resmin sol üstü). Bükülecek bir şey yoksa düz çizer. */
+function aksCiz(c,im,n,P,t,dx,dy,o={}){const L=AEK[n],kk=o.kok,pr2=P.still?[-9,0]:parilti(t,n,METAL.has(n)?.75:0),nab=P.still||!NABIZ.has(n)?0:.16+.2*Math.sin(t*3.4+n);
+ if(!gl||!AP_||HAFIF||!(L||kk||o.burun&&P.te||nab||pr2[1]))return sirala(c,()=>c.drawImage(im,dx,dy));
+ const m=c.getTransform(),W=im.width,H=im.height,e=m.e+m.a*dx+m.c*dy,f=m.f+m.b*dx+m.d*dy,g=kk?.22:L?.16:.05;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const[u,v]of[[-g,-g],[1+g,-g],[-g,1+g],[1+g,1+g]]){const X=m.a*u*W+m.c*v*H+e,Y=m.b*u*W+m.d*v*H+f;x0=Math.min(x0,X);y0=Math.min(y0,Y);x1=Math.max(x1,X);y1=Math.max(y1,Y)}
+ x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(c.canvas.width,Math.ceil(x1));y1=Math.min(c.canvas.height,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<2||h<2)return;
+ const q=Math.min(1,(GLN-6)/w,(GLN-6)/h),gw=Math.ceil(w*q),gh=Math.ceil(h*q),tx=aksTex(im),[kx,ky]=yerAl(gw,gh);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tx);gl.activeTexture(gl.TEXTURE0);
+ gl.useProgram(AP_);gl.viewport(kx,ky,gw,gh);
+ ekYaz(kk?null:L,P,W*.3);if(o.burun)ekBurun(EB0,EB1,P,...o.burun);
+ gl.uniform2f(AU.bo,W,H);gl.uniform3f(AU.r0,m.a,m.c,e);gl.uniform3f(AU.r1,m.b,m.d,f);gl.uniform4f(AU.kut,x0,y0,w,h);gl.uniform4fv(AU.b0,EB0);gl.uniform4fv(AU.b1,EB1);gl.uniform1f(AU.t,(t+n*.7)%900);
+ gl.uniform4f(AU.kok,...(kk||Z4));gl.uniform4f(AU.kd,...(o.kd||Z4));gl.uniform2f(AU.par,pr2[0],pr2[1]);gl.uniform1f(AU.nab,nab);gl.uniform1f(AU.lod,Math.max(0,-Math.log2(Math.hypot(m.a,m.b)*q)-.25));
+ gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);gl.useProgram(pr);sirala(c,()=>{c.setTransform(1,0,0,1,0,0);c.drawImage(glc,kx,GLN-ky-gh,gw,gh,x0,y0,w,h)})}
+
+/* ---------- Pozlar ---------- */
+// yay: hedefe esneyerek gider, biraz aşar ve durulur
+const yay=(P,k,h,K,C,dt)=>{const v=k+'_v';P[v]=(P[v]||0)+((h-(P[k]||0))*K-(P[v]||0)*C)*dt;P[k]=(P[k]||0)+P[v]*dt};
+// Sakin bakış: gözler birkaç saniyede bir yeni noktaya kayar
+function bakis(t,i){const k=1.9,n=Math.floor(t/k),f=j=>{const q=Math.sin(j*127.1+i*311.7)*43758.5;return q-Math.floor(q)},u=clamp((t/k-n)*9,0,1),g=j=>f(j)<.45?[.1,0]:[f(j+.3)*1.8-.7,f(j+.6)*1.2-.6],a=g(n-1),b=g(n);return[lerp(a[0],b[0],u),lerp(a[1],b[1],u)]}
+// Boşta duruş: nefes, bakınma, göz kırpma, ayak vurma
+function idle(t,i,o={}){const a=t*2.3+i*1.3,k=(t+i*.77)%3.7,b=Math.sin(a),[gx,gy]=bakis(t+i*.61,i),ay=(t+i*1.9)%7,vr=ay<1.5?Math.abs(Math.sin(ay/1.5*Math.PI*3)):0,ks=(t+i*2.3)%6.1,ka=ks<.9?Math.sin(ks/.9*Math.PI):0,kp=k<.16?Math.sin(k/.16*Math.PI):k>.24&&k<.38&&i%3==0?Math.sin((k-.24)/.14*Math.PI):0;
+ return{ha:Math.sin(t*1.15+i)*.032+gx*.018,hy:b*2.4,hx:Math.sin(t*.9+i)*1.7,hs:Math.sin(a-.7)*.009,qy:1+b*.011,qx:1-b*.009,sa:0,te:-vr*.3,sy:0,lag:Math.sin(t*1.4+i)*.3,l2:Math.sin(t*1.4+i-.8)*.35,ly:Math.cos(a-.5)*.2,yx:gx*.8+Math.sin(t*.7+i)*.35,yy:gy*.6+b*.12,gx,gy,br:ka*.8,kz:0,ce:0,bl:kp,...o}}

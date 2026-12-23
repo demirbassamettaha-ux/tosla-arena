@@ -4,7 +4,7 @@ const YC=2100,TOPYC=1180,SEK=.76,KS=.72,TEMPO=1.16,BOY=.76; // yerçekimi, top y
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let M=null;                                  // süren maç
 const yeniO=(i,dir,kim,ek={})=>({i,ch:ek.stats?{...CH[i],...ek.stats}:CH[i],ol:1,buy:null,kuc:null,sonra:null,gucler:(ek.gucler||[]).map(g=>({...g,cd:0,ak:0})),stoklu:!!ek.stoklu,dir,kim,x:W/2-dir*330,y:G,vx:0,vy:0,yer:true,en:20,gol:0,vurT:9,vurOk:0,tosT:9,tosB:0,tosOk:0,sers:0,don:0,ters:0,arm:0,topK:0,g:{},on:{},
-  P:{ha:0,hx:0,hy:0,sa:0,sx:0,sy:0,qx:1,qy:1,lag:0,bl:0,lo:0,flash:0,lean:0,tint:[0,0,0,0],eq:ek.eq||null},sq:0,sqv:0,faz:0,mut:0,uz:0,sut:0,kurt:0,bot:{t:0,tx:0,no:0}});
+  P:{lean:0,ha:0,hx:0,hy:0,sa:0,sx:0,sy:0,qx:1,qy:1,lag:0,bl:0,lo:0,flash:0,tint:[0,0,0,0],eq:ek.eq||null},sq:0,sqv:0,faz:0,mut:0,uz:0,sut:0,kurt:0,bot:{t:0,tx:0,no:0}});
 function macKur(o){M={...o,p:[yeniO(o.a,1,'k',o.ekA),yeniO(o.b,-1,o.mod=='iki'||o.mod=='on'?'k':'b',o.ekB)],top:{x:W/2,y:250,vx:0,vy:0,r:BR,rot:0,vr:0,sp:null,iz:[],son:null,sik:0},
   sure:o.sure,t:0,hal:'giris',ht:0,fx:[],yz:[],sars:0,zoom:1,zx:W/2,zy:H/2,yavas:1,sine:null,coş:0,altin:false,say:4,flash:0,kale:[0,0],klon:[null,null],bomba:[],zaman:null};for(const p of M.p)p.ol=olcu(p);kaleKur(M.saha);if(o.dolu)M.p[0].en=100;
  yerles(0);mMod='mac';return M}
@@ -127,7 +127,7 @@ function topOyuncu(p,o,dt){const b=M.top,s=b.sp;
   if(s){if(s.kim==p||s.k=='hayalet'||(s.k=='isin'&&s.t<.55)||(s.k=='lazer'&&s.t<.8))return;gucDegdi(b,p);if(b.sp)return}
   if(b.et&&b.et.kim!=p){const q=b.et,D=q.kim.dir;b.et=null;if(q.k=='ates'){p.sers=Math.max(p.sers,.55);p.vx=D*460;p.vy=-220;p.yer=false;p.P.flash=.8;patla(b.x,b.y,'#ff7a1c',22,420);SES.carp();sars(8)}else{dondur(p,q.m);patla(b.x,b.y,'#bdf0ff',22,340)}b.vx=D*krnd(330,200);b.vy=-460;return}
   dx/=d;dy/=d;b.x=cx+dx*(r+b.r);b.y=cy+dy*(r+b.r);const rv=(b.vx-p.vx)*dx+(b.vy-p.vy)*dy;
-  if(rv<0){const tos=p.tosT<.24,e=tip=='kafa'?.78:.45;b.vx-=(1+e)*rv*dx;b.vy-=(1+e)*rv*dy;
+  if(rv<0){if(tip=='kafa'&&rv<-60){const g=clamp(-rv/900,.1,1),P=p.P;P.hy_v=(P.hy_v||0)-dy*260*g;P.hx_v=(P.hx_v||0)-dx*p.dir*300*g;P.ha_v=(P.ha_v||0)-dx*p.dir*4.2*g;P.hs_v=(P.hs_v||0)+dy*2.6*g;P.kf=Math.min(1,.45+g)}const tos=p.tosT<.24,e=tip=='kafa'?.78:.45;b.vx-=(1+e)*rv*dx;b.vy-=(1+e)*rv*dy;
    if(tos&&p.tosOk){p.tosOk=0;const v=880+p.ch.sut*24;topaVur(p,p.tosD*v,dy*260-150,'sut');yaz('TOS!',b.x,b.y-70,'#ffd23f',52,.6);patla(b.x,b.y,'#ffd23f',16,420);SES.vur(1.1);sars(6);M.hs=.04;return}
    const hz_=Math.hypot(b.vx,b.vy);if(tip=='kafa'){if(b.vy>-260&&dy<-.3)b.vy-=170;b.vx+=p.dir*40;if(p.topK<=0){SES.kafa(clamp(.3-rv/1100,.3,.95));if(-rv>420)patla(b.x-dx*b.r,b.y-dy*b.r,'#ffffff',6,180,{s:9})}}
    b.vr=b.vx/40;if(p.topK<=0||p.arm>0)topaVur(p,b.vx,b.vy,'kafa2');p.topK=.12}
@@ -180,23 +180,46 @@ function bot(p,o,dt){const z=ZOR[M.zor],B=p.bot,b=M.top,d=p.dir,g=p.g={};B.t-=dt
  if(p.en>=100&&!p.on.guc&&rel>0&&rel<320&&Math.random()<.02+z.ak*.03)g.guc=1}
 
 /* --- poz --- */
-function poz(p,dt){const P=p.P,b=M.top,k=Math.min(1,dt*18),h=Math.abs(p.vx),t=M.t;{const f0=Math.floor(p.faz/Math.PI);p.faz+=h*dt*.052;if(p.yer&&h>90&&M.hal=='oyun'&&Math.floor(p.faz/Math.PI)!=f0)SES.adim(p.x,.1+h/2600)}
- p.sqv+=(-p.sq*420-p.sqv*17)*dt;p.sq+=p.sqv*dt;const nef=Math.sin(t*3+p.i)*.012;P.qy=1+p.sq+nef;P.qx=1-p.sq*.75-nef;
- let ha=0,hx=0,hy=0,sa=0,sx=0,sy=0,ln=0,bl=0,lo=0;const ko=p.yer&&h>40?Math.min(1,h/300):0,yn=Math.sign(p.vx*p.dir)||1;
- if(ko){sa=Math.sin(p.faz*2)*.26*ko;sy=-Math.max(0,Math.sin(p.faz*2))*15*ko;hy=-Math.abs(Math.cos(p.faz*2))*8*ko;ln=yn*.075*ko;ha=Math.sin(p.faz*2+.8)*.045*ko}
- if(!p.yer){sa=clamp(p.vy/1500,-.3,.34);sy=p.vy<0?-7:9;ha=clamp(-p.vy/5200,-.12,.12);hy=p.vy<0?-3:-6}
- // topa bak
+// Yalnız görüntüdür (P alanları); geri sarmada aynı sonucu versin diye rastgelelik kullanmaz. Tek istisna: sevinçte zıplama (p.vy) ve adım sayacı.
+function poz(p,dt){const P=p.P,b=M.top,k=Math.min(1,dt*18),h=Math.abs(p.vx),t=M.t,oy=M.hal=='oyun',don_=p.don>0;{const f0=Math.floor(p.faz/Math.PI+.5);p.faz+=h*dt*.052;if(p.yer&&h>90&&oy&&Math.floor(p.faz/Math.PI+.5)!=f0)SES.adim(p.x,.1+h/2600)}
+ p.sqv+=(-p.sq*420-p.sqv*17)*dt;p.sq+=p.sqv*dt;const nef=Math.sin(t*3+p.i)*.011;
+ let ha=0,hx=0,hy=0,sa=0,sx=0,sy=0,ln=0,bl=0,lo=0,te=0,ce=0,br=0,kz=.25,ez=0,tak=0,hizli=false;const ko=p.yer&&h>40?Math.min(1,h/300):0,yn=Math.sign(p.vx*p.dir)||1;
+ // topa bakış: göz bebeği, kafa ve yüz birlikte döner
+ let gx=clamp((b.x-p.x)*p.dir/260,-1,1),gy=clamp((b.y-(p.y-120*p.ol))/220,-1,1);const yakin=Math.hypot(b.x-p.x,b.y-(p.y-100))<230;if(yakin)kz=.6;
+ const iv=clamp((p.vx-(P.v0??p.vx))/Math.max(dt,.001)/5200,-1,1)*p.dir;P.v0=p.vx;P.iv=lerp(P.iv||0,iv,Math.min(1,dt*12));
+ if(ko){// adım: topuk basar, taban yuvarlanır, burunla iter, ayak öne savrulur
+  const f=p.faz*2*yn,s=Math.sin(f),c=Math.cos(f),u=((f+.4)%TAU+TAU*1.5)%TAU-Math.PI;
+  sa=(c*.32+.03)*ko;sx=-c*13*ko;sy=-Math.max(0,s)*17*ko;te=-.62*Math.exp(-u*u*3.2)*ko;hy=(-4-6.5*Math.sin(f-.55))*ko;hx=Math.sin(f+.9)*2.4*ko;ha=Math.cos(f+.7)*.05*ko;ez=(s>0?s*.022:s*.034)*ko;ln=yn*(.045+.05*ko*Math.min(1.2,h/420))}
+ else if(p.yer&&!don_){// hazır bekleyiş: dizlerde yaylanma, arada ayak ucu vurma
+  const q=Math.sin(t*5.2+p.i);hy=q*2.2;hx=Math.sin(t*1.7+p.i)*2;ha=Math.sin(t*1.3+p.i)*.025;ez=-q*.01;const v=(t+p.i*1.7)%4.2;if(v<.8)te=-Math.abs(Math.sin(v/.8*Math.PI*2))*.32}
+ ln+=P.iv*.1;
+ if(!p.yer){const v=p.vy;sa=clamp(-v/2200,-.2,.34);sy=v<0?clamp(v/90,-9,0):7;te=clamp(v/1500,-.35,.15);ha=clamp(-v/5200,-.12,.12);hy=clamp(-v/110,-6,7);ez=clamp(Math.abs(v)/12000,0,.055);br=v<0?.5:.25;ce=v<-300?.25:0;ln+=clamp(p.vx*p.dir/9000,-.06,.06)}
  ha+=clamp(Math.atan2(b.y-(p.y-120),Math.max(60,Math.abs(b.x-p.x)))*.17,-.17,.14);
- if(p.vurT<.34){const v=p.vurT;if(v<.05){sa=.2;sy=-9;sx=-18;ha=.06;bl=.35}else if(v<.17){sa=-.7;sx=54;sy=-16;ha=-.17;hx=-9;ln-=.1;bl=.4}else{const q=1-(v-.17)/.17;sa=-.7*q;sx=54*q;sy=-16*q;ha=-.14*q}}
- if(p.tosT<.26){ln=p.tosD*p.dir*.42;ha=.3;hx=22;sa=.3;sx=-14;bl=.5;lo=.3}
- if(p.sers>0){ha=Math.sin(t*15)*.16;bl=.62;lo=.35;ln=-.13*p.dir*Math.sign(p.vx||1)}
- if(p.don>0){const q=p.buzT<.16?Math.sin(p.buzT/.16*Math.PI):0;ha=.04-.09*q;hx=hy=sy=0;sa=-.3*q;sx=16*q;lo=.3}
- if(p.mut){const q=Math.abs(Math.sin(t*8));hy=-9*q;sy=-6*q;ha=Math.sin(t*8)*.12;lo=.75;bl=.28;if(p.yer&&M.hal=='gol'&&M.ht>.5&&M.yavas>.9){p.vy=-430;p.yer=false;p.sq=.16}}
- if(p.uz){ha=.24;hy=10;bl=.6;ln=.05}
- const kr=(t+p.i*.77)%3.3;if(kr<.15&&!p.don)bl=Math.max(bl,Math.sin(kr/.15*Math.PI));
- const hzl=p.vurT<.2||p.tosT<.1?Math.min(1,dt*46):k;P.ha=lerp(P.ha,ha,k);P.hx=lerp(P.hx,hx,k);P.hy=lerp(P.hy,hy,k);P.sa=lerp(P.sa,sa,hzl);P.sx=lerp(P.sx,sx,hzl);P.sy=lerp(P.sy,sy,hzl);P.lean=lerp(P.lean,ln,k);P.bl=lerp(P.bl,bl,Math.min(1,dt*40));P.lo=lerp(P.lo,lo,k);
- P.lagv=(P.lagv||0)+((-p.vx*p.dir/330-P.lag)*130-(P.lagv||0)*9)*dt;P.lag=clamp(P.lag+P.lagv*dt,-1.7,1.7);P.flash=Math.max(0,P.flash-dt*5);P.still=p.don>0;
- P.tint=p.don>0?[.55,.85,1.05,.85]:p.ters>0?[.7,1.05,.3,.45]:[0,0,0,0]}
+ if(p.arm>0){kz=1;hx+=Math.sin(t*47)*.9;lo=Math.max(lo,.25)}
+ if(p.vurT<.42){const v=p.vurT;hizli=v<.22;kz=1;if(v<.05){sa=.34;sy=-9;sx=-22;te=-.3;ha=.08;hx=5;bl=.3;ln+=.05}
+  else if(v<.17){const q=(v-.05)/.12;sa=-.78-.1*Math.sin(q*3.1);sx=57;sy=-18;te=.22;ha=-.19;hx=-11;hy=3;ln-=.14;bl=.35;ce=.85;ez=.03}
+  else{const q=1-(v-.17)/.25,e=q*q*(3-2*q);sa=lerp(sa,-.78,e);sx=lerp(sx,57,e);sy=lerp(sy,-18,e);te=.22*e;ha-=.15*e;hx-=6*e;ln-=.05*e;ce=.7*e}}
+ if(p.tosT<.26){ln=p.tosD*p.dir*.42;ha=.3;hx=22;sa=.34;sx=-16;te=-.45;bl=.45;lo=.35;kz=1.2;ce=.6;ez=-.03;hizli=p.tosT<.1}
+ if(p.sers>0){ha=Math.sin(t*15)*.17;hx=Math.cos(t*11)*5;bl=.5;lo=.3;ln=-.15*p.dir*Math.sign(p.vx||1);gx=Math.cos(t*13);gy=Math.sin(t*13);ce=.6;br=1;kz=-.6}
+ if(don_){const q=p.buzT<.16?Math.sin(p.buzT/.16*Math.PI):0;ha=.04-.09*q;hx=hy=sy=0;ez=0;sa=-.3*q;sx=16*q;te=0;lo=.3;ce=.35;br=.8;kz=-.4;gx=.2;gy=.1}
+ if(p.mut){// gol sevinci karaktere göre: takla, sağa sola dans ya da kafa sallama
+  const z=(p.i+p.gol)%3,q=Math.abs(Math.sin(t*8));kz=-.3;br=1;ce=.75+.25*Math.sin(t*9);lo=.6;bl=.12;gx=.3;gy=-.3;
+  if(z==1){ln=Math.sin(t*8)*.2;hx=Math.sin(t*8+.7)*11;ha=Math.sin(t*8+1.2)*.17;sa=-Math.sin(t*8)*.16;sy=-Math.max(0,Math.sin(t*8))*12;te=-q*.35;hy=-q*7}
+  else if(z==2){ha=.05+Math.sin(t*13)*.24;hy=Math.sin(t*13)*7;sa=-Math.max(0,Math.sin(t*6.5))*.3;te=-q*.2;ez=Math.sin(t*13)*.03}
+  else{hy=-9*q;sy=-6*q;ha=Math.sin(t*8)*.12}
+  if(!p.yer&&M.hal=='gol'){const u=clamp((p.vy+(z?430:640))/(z?860:1280),0,1),e=u*u*(3-2*u);if(!z&&P.tk)tak=-TAU*e;sa=.2-.5*u;ez=.015}
+  if(p.yer&&M.hal=='gol'&&M.ht>.5&&M.yavas>.9){p.vy=z?-430:-640;p.yer=false;p.sq=.16;P.tk=1}}else P.tk=0;
+ if(p.uz){const i=Math.sin(t*1.9);ha=.25+Math.sin(t*4.6)*.05*(Math.sin(t*.9)>0?1:0);hx=3+Math.sin(t*4.6)*3;hy=10-i*2.5;ez=-.03+i*.014;bl=.5;ln=.06;gx=.2;gy=1;br=.9;kz=-1;ce=i>.6?.3:0;sa=0;te=0}
+ const kr=(t+p.i*.77)%3.3;if(kr<.15&&!don_)bl=Math.max(bl,Math.sin(kr/.15*Math.PI));P.kf=Math.max(0,(P.kf||0)-dt*7);bl=Math.max(bl,P.kf);
+ const hz=hizli?Math.min(1,dt*46):ko?Math.min(1,dt*30):k,k2=Math.min(1,dt*13),k3=Math.min(1,dt*20);
+ yay(P,'ha',ha,340,21,dt);yay(P,'hx',hx,340,20,dt);yay(P,'hy',hy,420,21,dt);yay(P,'hs',clamp(p.sq*.4,-.09,.06),380,17,dt);P.hs=clamp(P.hs,-.13,.08);yay(P,'lean',ln,260,20,dt);yay(P,'ez',ez,420,24,dt);
+ P.sa=lerp(P.sa,sa,hz);P.sx=lerp(P.sx,sx,hz);P.sy=lerp(P.sy,sy,hz);P.te=lerp(P.te||0,te,hz);P.bl=lerp(P.bl,bl,Math.min(1,dt*40));P.lo=lerp(P.lo,lo,k);
+ P.gx=lerp(P.gx||0,gx,k2);P.gy=lerp(P.gy||0,gy,k2);P.yx=lerp(P.yx||0,gx*.7+P.iv*.4,k2*.7);P.yy=lerp(P.yy||0,gy*.75,k2*.7);P.ce=lerp(P.ce||0,ce,k3);P.br=lerp(P.br||0,br,k3);P.kz=lerp(P.kz||0,kz,k3);
+ P.qy=1+p.sq+nef+P.ez;P.qx=1-p.sq*.75-nef-P.ez*.7;P.tak=tak;
+ // savrulma: saç, kuyruk, atkı. lag yatay, ly dikey, l2 arkadan gelen ikinci dalga
+ P.lagv=(P.lagv||0)+((-p.vx*p.dir/330-P.lag)*130-(P.lagv||0)*9)*dt;P.lag=clamp(P.lag+P.lagv*dt,-1.7,1.7);yay(P,'l2',P.lag,70,6,dt);P.l2=clamp(P.l2,-1.8,1.8);yay(P,'ly',clamp(-p.vy/560,-1.5,1.5)+(ko?Math.sin(p.faz*2*yn-1)*.32*ko:0),150,9,dt);P.ly=clamp(P.ly,-1.7,1.7);P.sv=P.ha_v*.05;
+ P.flash=Math.max(0,P.flash-dt*5);P.still=don_;
+ P.tint=don_?[.55,.85,1.05,.85]:p.ters>0?[.7,1.05,.3,.45]:[0,0,0,0]}
 
 /* --- ana adım --- */
 let birik=0;

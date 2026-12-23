@@ -45,6 +45,12 @@ Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu 
 - `BOY` genel karakter boyu, `olcu()` "Boyut" özelliğine göre farkı verir (puan başına %3,5). Çarpışma, şut, bot ve efektler `p.ol` ile ölçeklenir; yeni sabit yükseklik yazarken `*p.ol` kullan.
 - `TEMPO` bütün maç fiziğini birlikte hızlandırır (yörüngeler aynı kalır). Güç süreleri, sersemleme, donma ve bot tepkisi gerçek saniyedir. Oyun hızı için yalnız `TEMPO`'yu değiştir; kullanıcı Kafa Topu 2 temposu istiyor; 1.4 ve 1.25 hızlı geldi, 1.16 seçildi.
 
+## Canlandırma (`canlan.js`)
+- `EKL` karakterlerin, `AEK` aksesuarların oynak parçaları: [kök, uç, genişlik, oynaklık, dalga]. `KEK` kuyruklar. Uç, parçanın gerçek ucunda olmalı; yoksa ucu kesilir.
+- Poz alanları (P): ha/hx/hy kafa, hs kafa ezilmesi, yx/yy kafa dönüşü, gx/gy bakış, br/kz kaş, ce çene, te krampon burnu, tak takla, lag/l2/ly savrulma. Maçta `poz()` (oyun.js), menüde `idle()` doldurur.
+- P yalnız görüntüdür, oynanış P'ye bakmamalı (online'da gönderilmez).
+- Katmanlar `yerAl`/`sirala`/`bosalt` ile tek tuvalde toplanıp bir kerede birleşir; `drawChar` içinde 2B çizim `sirala` ile sıraya konmalı.
+
 ## Karakter çizimi (`gfx.js`)
 - `drawChar` bütün katmanları ara tuvalde (`kt`) birleştirir: temas gölgeleri (`dusGolge`, `golgeIm`), ortak sahne ışığı, arkadan ışık ve TEK dış çizgi en sonda eklenir. Yeni aksesuar bu yüzden kendiliğinden karaktere uyar; resmine ayrı kontur ya da parıltı koyma.
 - `ISIK={ust,alt}` sahaya göre değişir. `HAFIF=1` yavaş cihazda kendiliğinden açılır (`sureOlc`).

@@ -1,0 +1,83 @@
+/**
+ * itemsData.json için salt okunur erişim ve doğrulama. DOM bilmez.
+ * Unity: JsonUtility.FromJson<ItemsData>(textAsset.text) + Dictionary<string, T>.
+ *
+ * @typedef {{speed:number, jump:number, shotPower:number, size:number}} Stats
+ * @typedef {{coinMultiplier:number, fanMultiplier:number, xpMultiplier:number}} Bonus
+ * @typedef {{id:string, name:string, rarity:string, spriteId:number, themeColor:string, signatureShot:string, baseStats:Stats, bonus:Bonus}} CharacterDef
+ * @typedef {{id:string, name:string, slot:string, rarity:string, assetKey:string, baseStats:Stats, bonus:Bonus}} AccessoryDef
+ * @typedef {{level:number, duration:number, cooldown:number, magnitude:number, shardsRequired:number, coinCost:number}} PowerLevel
+ * @typedef {{id:string, name:string, category:string, rarity:string, description:string, levels:PowerLevel[]}} PowerDef
+ */
+export const ACCESSORY_SLOTS = ['glasses', 'hat', 'shoes', 'tail', 'collar'];
+
+export class ItemDatabase {
+  /** @param {object} data itemsData.json içeriği */
+  constructor(data) {
+    this.data = data;
+    this.config = data.config;
+    this._index = {};
+    for (const table of ['rarities', 'characters', 'accessories', 'powers', 'packs', 'boosters', 'currencyExchange', 'scratchCards']) {
+      this._index[table] = new Map(data[table].map(item => [item.id, item]));
+    }
+    const errors = this.validate();
+    if (errors.length) throw new Error('itemsData.json hatalı:\n- ' + errors.join('\n- '));
+  }
+
+  /** Tarayıcıda yüklemek için. @returns {Promise<ItemDatabase>} */
+  static async load(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${url} okunamadı (${response.status})`);
+    return new ItemDatabase(await response.json());
+  }
+
+  getRarity(id) { return this._index.rarities.get(id); }
+  /** @returns {CharacterDef|undefined} */
+  getCharacter(id) { return this._index.characters.get(id); }
+  /** @returns {AccessoryDef|undefined} */
+  getAccessory(id) { return this._index.accessories.get(id); }
+  /** @returns {PowerDef|undefined} */
+  getPower(id) { return this._index.powers.get(id); }
+  getPack(id) { return this._index.packs.get(id); }
+  getBooster(id) { return this._index.boosters.get(id); }
+  getExchange(id) { return this._index.currencyExchange.get(id); }
+  getScratchCard(id) { return this._index.scratchCards.get(id); }
+  getLevel(level) { return this.data.levels.find(l => l.level === level); }
+
+  /** Veri dosyasındaki yazım hatalarını oyun açılırken yakalar. @returns {string[]} */
+  validate() {
+    const { characters, accessories, powers, packs, starter, levels, config } = this.data, errors = [];
+    const check = (ok, message) => { if (!ok) errors.push(message); };
+    for (const table in this._index) check(this._index[table].size === this.data[table].length, `${table}: tekrar eden id var`);
+    for (const item of [...characters, ...accessories, ...powers]) check(this.getRarity(item.rarity), `${item.id}: bilinmeyen nadirlik "${item.rarity}"`);
+    for (const a of accessories) check(ACCESSORY_SLOTS.includes(a.slot), `${a.id}: bilinmeyen slot "${a.slot}"`);
+    for (const p of powers) check(p.levels.length === config.maxPowerLevel, `${p.id}: ${config.maxPowerLevel} seviye olmalı`);
+    check(levels.length === config.maxLevel, `levels: ${config.maxLevel} satır olmalı`);
+    check(config.levelDropDecay > 0 && config.levelDropDecay <= 1, 'config.levelDropDecay 0 ile 1 arasında olmalı');
+    const pools = { character: characters, accessory: accessories, power: powers };
+    for (const pack of packs) {
+      const total = pack.drops.reduce((sum, d) => sum + d.dropRate, 0);
+      check(Math.abs(total - 100) < 0.001, `${pack.id}: dropRate toplamı 100 değil (${total})`);
+      check(['free', 'coins', 'diamonds'].includes(pack.currency), `${pack.id}: bilinmeyen para birimi "${pack.currency}"`);
+      check(Number.isInteger(pack.rolls) && pack.rolls > 0, `${pack.id}: rolls en az 1 olmalı`);
+      for (const d of pack.drops) {
+        const top = d.type === 'power' ? config.maxPowerLevel : config.maxLevel;
+        check(pools[d.type] || d.type === 'coins' || d.type === 'diamonds', `${pack.id}: bilinmeyen ödül türü "${d.type}"`);
+        check(d.dropRate >= 0 && d.minAmount >= 1 && d.minAmount <= d.maxAmount, `${pack.id}: ${d.type} oranı ya da miktarı hatalı`);
+        if (!pools[d.type]) continue;
+        check(pools[d.type].some(i => i.rarity === d.rarity), `${pack.id}: ${d.type}/${d.rarity} havuzu boş`);
+        check(d.minLevel >= 1 && d.minLevel <= d.maxLevel && d.maxLevel <= top, `${pack.id}: ${d.type}/${d.rarity} seviye aralığı hatalı`);
+      }
+    }
+    for (const card of this.data.scratchCards) {
+      const total = card.outcomes.reduce((sum, o) => sum + o.dropRate, 0);
+      check(Math.abs(total - 100) < 0.001, `${card.id}: dropRate toplamı 100 değil (${total})`);
+      for (const o of card.outcomes) if (pools[o.type]) check(pools[o.type].some(i => i.rarity === o.rarity), `${card.id}: ${o.type}/${o.rarity} havuzu boş`);
+    }
+    for (const pack of packs) if (pack.guaranteedRarity) check(pack.drops.some(d => d.type === 'character' && d.rarity === pack.guaranteedRarity), `${pack.id}: garanti edilen nadirlik pakette yok`);
+    check(this.getCharacter(starter.characterId), 'starter: karakter bulunamadı');
+    for (const id of starter.accessoryIds) check(this.getAccessory(id), `starter: ${id} bulunamadı`);
+    for (const id of starter.powerIds) check(this.getPower(id), `starter: ${id} bulunamadı`);
+    return errors;
+  }
+}

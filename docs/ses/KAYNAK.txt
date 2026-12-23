@@ -1,0 +1,7 @@
+Tosla ses kaynaklari
+- Dudukler, top vurusu, direk ve tribun kayitlari: GameplayFootball (Bastiaan Konings Schuiling, vi3itor), Apache License 2.0
+  https://github.com/vi3itor/GameplayFootball  -  Lisans: http://www.apache.org/licenses/LICENSE-2.0  (kesildi, katmanlandi, islendi)
+- Darbe, savrulma, alkis ve arayuz sesleri: SFX Kit by Wyzowl, CC0 1.0
+- Cam, ates, ruzgar, adim ve alkis kayitlari: ESC-50 icindeki yalniz CC0 isaretli Freesound klipleri
+  (3-203373, 3-203375, 4-182369, 5-213802, 5-117773, 1-29532, 4-117630, 3-94342, 5-221567, 3-138114)
+- Calgi ornekleri: FluidR3 GM (Frank Wen), MIT. Besteler bu oyun icin yazildi.

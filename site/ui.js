@@ -1,0 +1,135 @@
+'use strict';
+/* ================= AYARLAR ================= */
+const $=i=>document.getElementById(i),cv=$('oyun'),X=cv.getContext('2d');
+let A={ses:true,muz:true,tus:JSON.parse(JSON.stringify(TUS0)),sec:[1,14],zor:1,sure:75,kupa:0,gal:0};
+try{const o=JSON.parse(localStorage.getItem('tosla-arena')||'null');if(o)A={...A,...o}}catch{}
+A.tus=[0,1].map(n=>({...TUS0[n],...(A.tus&&A.tus[n])}));
+if(!A.sec.every(i=>CH[i]))A.sec=[1,14];
+const yaz_=()=>{try{localStorage.setItem('tosla-arena',JSON.stringify(A))}catch{}};
+let ekran='menu',mod='bot',taraf=0,sek=7,dur=false,K=null,mt=0;
+// Tek kişilikte karakterin dolaptan gelir; iki kişilikte herkes açık
+const ben_=()=>mod!='iki'&&EKO?EKO.secili():A.sec[0],eq_=()=>EKO?EKO.eq():null,acik=i=>mod=='iki'||!EKO||EKO.sahip(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),yl=n=>`<span class="yl">${n}</span>`,ik=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const NADC={7:'#8fa9dc',8:'#3a9bf0',9:'#f7a01c',10:'#d64af0'},STI=['hiz','sut','zip','den'];// yıldıza göre kart rengi, özellik simgeleri
+const istat=(sv,k)=>`<div class="ist">${STN.map((s,j)=>`<div title="${s}">${ik(STI[j])}<span>${s}</span><b>${k?sv[j].toFixed(1).replace('.',','):sv[j]}</b><u style="--v:${Math.min(100,sv[j]*(k?5.6:10))}%"></u></div>`).join('')}</div>`;
+const statim=()=>{const Z=mod!='iki'&&EKO?EKO.oyuncu():null;return Z?[Z.stats.hiz,Z.stats.sut,Z.stats.zip,Z.stats.den]:CH[ben_()].st};
+
+/* ================= KLAVYE ================= */
+const bas={};let bekle=null;
+const EK={sol:'ArrowLeft',sag:'ArrowRight',zip:'ArrowUp',tos:'ArrowDown',vur:'Space',guc:'Enter'};
+function girdi(n){const o={};for(const k of EY)o[k]=bas[A.tus[n][k]]||(M.mod!='iki'&&(bas[A.tus[1][k]]||bas[EK[k]]))?1:0;return o}
+addEventListener('keydown',e=>{sesAc();if(bekle){e.preventDefault();const[n,k]=bekle;bekle=null;if(e.code!='Escape'){for(const q of A.tus)for(const z of EY)if(q[z]==e.code)q[z]=A.tus[n][k];A.tus[n][k]=e.code;yaz_()}tuslar();return}
+ if(ekran=='mac'){if(e.code=='Escape'||e.code=='KeyP'&&!A.tus.some(q=>Object.values(q).includes('KeyP'))){e.preventDefault();if(M&&M.hal!='bitti')git('mola');return}if(!e.ctrlKey&&!e.metaKey)e.preventDefault();bas[e.code]=1;return}
+ if(e.code=='Escape'){if(ekran=='mola')git('mac');else if(ekran=='ara'){if(AR.hal=='ara')$('araI').click()}else if(ekran=='lobi')$('lbCik').click();else if(ekran!='menu'&&ekran!='ac'&&ekran!='kazi')git('menu');return}
+ if(ekran=='menu'&&!e.target.closest?.('button')&&(e.code=='ArrowLeft'||e.code=='ArrowRight'))kahDeg(e.code=='ArrowLeft'?-1:1);
+ if(ekran=='sec'&&e.code.startsWith('Arrow')){const D=[...$('deste').children],i=D.indexOf(document.activeElement),q={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.code];e.preventDefault();D[clamp((i<0?0:i+q),0,D.length-1)].focus()}});
+addEventListener('keyup',e=>{bas[e.code]=0});
+addEventListener('blur',()=>{for(const k in bas)bas[k]=0;if(ekran=='mac'&&M&&M.hal!='bitti'&&M.mod!='on')git('mola')});
+addEventListener('pointerdown',()=>sesAc());
+
+/* ================= EKRANLAR ================= */
+function git(e){const onc=ekran;ekran=e;for(const s of document.querySelectorAll('.ek'))s.classList.toggle('on',s.id==e);for(const k in bas)bas[k]=0;document.activeElement?.blur?.();
+ if(e=='menu'){M=null;mMod='menu';ortam(0,0);mod='bot';kah();$('kupS').textContent=A.kupa?A.kupa+' kupa kazandın':'Dört rakip, tek kupa';menuKart()}
+ if(typeof OD!='undefined')onEkran(e,onc);if(EKO)EKO.ekran(e,onc);if(e=='sec')secCiz();if(e=='ayar'||e=='nasil')tuslar();if(e=='kupa')kupaCiz();if(e=='mola'){sustur();$('mD').focus()}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SES.tik();if(b.dataset.git)git(b.dataset.git);if(b.dataset.mod){mod=b.dataset.mod;taraf=0;sek=CH[ben_()].yil;git('sec')}});
+function kah(){const c=CH[ben_()];$('kahA').innerHTML=`<div class="kad"><b>${yl(c.yil)}${esc(c.ad)}</b>${EKO?`<em>Sv. ${EKO.seviye(c.i)}</em>`:''}</div><p class="kgu" style="--r:${GUC[c.guc][0]}"><strong>${esc(c.gad)}</strong>: ${GUC[c.guc][1]}</p>${istat(statim(),EKO)}`}
+/* Menü kartlarındaki canlı karakterler */
+let mkR=[5,-9];
+function tuval(c,f){const w=c.clientWidth,h=c.clientHeight;if(!w)return;const e=Math.min(2,devicePixelRatio||1),nw=w*e|0,nh=h*e|0;if(c.width!=nw||c.height!=nh){c.width=nw;c.height=nh}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,nw,nh);f(x,nw,nh)}
+function menuKart(){const cift=(x,w,h,a,b,q,ea)=>{const s=h/318*q;golge(x,w*.32,h-6*s,74*s,.35);drawChar(x,a,w*.32,h-10*s,s,1,{...idle(mt,a),eq:ea},mt);golge(x,w*.7,h-6*s,74*s,.35);drawChar(x,b,w*.7,h-10*s,s,-1,idle(mt+1,b),mt)};
+ kartlar=[[$('mkB'),c=>tuval(c,(x,w,h)=>{if(mt-mkR[1]>3){const L=CH.filter(q=>q.i!=mkR[0]&&q.i!=ben_()&&sprite(q.i).img);if(L.length)mkR=[pick(L).i,mt]}const u=Math.min(1,(mt-mkR[1])/.25),s=h/318*.88;{const X=w*.66+(1-u)*w*.4;golge(x,X,h-6*s,74*s,.35);x.globalAlpha=u;drawChar(x,mkR[0],X,h-10*s,s,-1,idle(mt+1,mkR[0]),mt);x.globalAlpha=1}})],
+  [$('mkO'),c=>tuval(c,(x,w,h)=>cift(x,w,h,3,12,.86))],
+  [$('mkI'),c=>tuval(c,(x,w,h)=>cift(x,w,h,17,9,.86))]];
+ const p=$('pro').querySelector('canvas');if(p)kartlar.push([p,c=>tuval(c,(x,w,h)=>{const i=ben_(),s=h/175;drawChar(x,i,w*.5,h*1.5,s,1,{...idle(mt,i),hx:0,eq:eq_()},mt)})])}
+function kahDeg(d){let i=ben_();do i=(i+d+CH.length)%CH.length;while(!acik(i));if(EKO)EKO.kusan(i);else A.sec[0]=i;yaz_();kah();SES.sec();kahS=.3}
+let kahS=0;$('kG').onclick=()=>kahDeg(-1);$('kI').onclick=()=>kahDeg(1);
+
+/* --- karakter seçimi --- */
+let kartlar=[];
+const kart=(c,ek='')=>`<button class="krt ${ek}" style="--c:${NADC[c.yil]}" data-i="${c.i}" aria-label="${esc(c.ad)}, ${c.yil} yıldız"><canvas></canvas><em>${esc(c.ad)}</em>${yl(c.yil)}</button>`;
+function secCiz(){if(mod=='bot'){taraf=0;araOnYukle()}$('secB').textContent=mod=='iki'?(taraf?'2. oyuncu seçiyor':'1. oyuncu seçiyor'):mod=='kupa'?'Kupa karakterin':'Karakterini seç';
+ $('sek').innerHTML=[7,8,9,10].map(n=>{const L=CH.filter(c=>c.yil==n);return`<button class="${n==sek?'on':''}" style="--c:${NADC[n]}" data-s="${n}" aria-label="${n} yıldız">${yl(n)}${taraf==0?L.filter(c=>acik(c.i)).length+'/'+L.length:L.length}</button>`}).join('');
+ const L=CH.filter(c=>c.yil==sek);$('deste').innerHTML=L.map(c=>kart(c,(ben_()==c.i?'s0 ':'')+(taraf==0&&!acik(c.i)?'kilit ':'')+(A.sec[1]==c.i&&mod=='iki'?'s1':''))).join('')+'<button class="krt ras" data-i="-1" aria-label="Rastgele karakter"><i>?</i><em>Rastgele</em></button>'.repeat(L.length<10?1:0);
+ kartlar=[...$('deste').querySelectorAll('.krt[data-i]')].filter(k=>k.dataset.i>=0).map(k=>[k.querySelector('canvas'),+k.dataset.i,.86,1]);
+ [0,1].forEach(n=>{const c=CH[n?A.sec[1]:ben_()],t=$('t'+n),Z=!n&&mod!='iki'&&EKO?EKO.oyuncu():null;t.classList.toggle('on',taraf==n);t.hidden=n==1&&mod=='kupa';if(n&&mod=='bot'){t.classList.add('soru');t.innerHTML='<span>Rakip</span><em>?</em><div class="bl"><b>Sürpriz</b><i>Karakteri, kıyafeti ve güçleri her maçta değişir.</i></div>';return}t.classList.remove('soru');t.innerHTML=`<span>${n?(mod=='iki'?'2. oyuncu':'Bot'):(mod=='iki'?'1. oyuncu':'Sen')}</span><canvas></canvas><div class="bl"><b>${esc(c.ad)}</b><i><strong>${esc(c.gad)}</strong><br>${GUC[c.guc][1]}</i>${istat(Z?statim():c.st,Z)}</div>`;if(!t.hidden)kartlar.push([t.querySelector('canvas'),c.i,.98,n?-1:1,Z?{eq:Z.eq}:null])});if(EKO)EKO.takviyeCiz();
+ const sg=(id,L,k,f=x=>x.ad)=>{$(id).innerHTML=L.map((x,i)=>{const v=k=='sure'?x:i;return`<button class="${A[k]==v?'on':''}" data-k="${k}" data-v="${v}" title="${esc(x.not||'')}">${f(x)}</button>`}).join('')};
+ sg('oZ',ZOR,'zor');sg('oD',[45,75,120],'sure',x=>x+' sn');$('gZ').hidden=mod!='bot';$('basla').textContent=mod=='kupa'?'Kupaya başla':mod=='bot'?'Maç ara':'Maça çık'}
+$('sek').onclick=e=>{const b=e.target.closest('button');if(b){sek=+b.dataset.s;secCiz()}};
+$('deste').onclick=e=>{const b=e.target.closest('.krt');if(!b)return;let i=+b.dataset.i;if(i<0){const h=CH.filter(c=>taraf||acik(c.i));i=pick(h).i}if(!taraf&&!acik(i)){EKO.bildir('Kilitli. Mağazadaki paketlerden çıkar.');return}if(!taraf&&mod!='iki'&&EKO)EKO.kusan(i);else A.sec[taraf]=i;SES.sec();if(mod=='iki'&&taraf==0)taraf=1;yaz_();secCiz()};
+for(const n of[0,1])$('t'+n).onclick=()=>{if(n&&mod=='bot'){aramaBasla();return}taraf=n;sek=CH[n?A.sec[1]:ben_()].yil;secCiz()};
+document.querySelector('.alt_').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){A[b.dataset.k]=+b.dataset.v;yaz_();secCiz()}});
+$('basla').onclick=()=>{if(mod=='kupa'){K={tur:0,r:[7,8,9,10].map(y=>pick(CH.filter(c=>c.yil==y&&c.i!=ben_())).i)};git('kupa')}else if(mod=='bot')aramaBasla();else mac()};
+function mac(){const kp=mod=='kupa',bt_=mod=='bot'&&AR.r,rk=kp?K.r[K.tur]:bt_?bt_.i:A.sec[1],z_=kp?K.tur:A.zor,E=EKO?EKO.macHazirla(mod,rk,z_,bt_):{};macKur({mod,a:ben_(),b:rk,...E,saha:sahneSec(),zor:z_,sure:A.sure+(E.ekSure||0)});birik=0;git('mac')}
+/* --- kupa --- */
+const TUR=['Son 16','Çeyrek final','Yarı final','Final'];
+function kupaCiz(){$('kupB').textContent=TUR[K.tur];$('yol').innerHTML=K.r.map((i,n)=>`<div class="${n<K.tur?'gecti':n==K.tur?'simdi':''}">${kart(CH[i])}${n<K.tur?'Geçildi':TUR[n]}</div>`).join('');kartlar=[...$('yol').querySelectorAll('.krt')].map(k=>[k.querySelector('canvas'),+k.dataset.i,.86,1])}
+$('kupO').onclick=mac;
+/* --- sonuç --- */
+function macBitti(){const on=M.mod=='on',[a,b]=on&&AG.ben?[M.p[1],M.p[0]]:M.p,k=M.terk?!!M.kz:a.gol>b.gol;let bs,al,d=mod=='bot'?'Yeni rakip':'Rövanş';const iki=mod=='iki';
+ bs=iki?`${(k?a:b).ch.ad} kazandı`:k?'Kazandın':'Kaybettin';al=`Şut ${a.sut} – ${b.sut}, karşılanan özel şut ${a.kurt} – ${b.kurt}`;
+ if(mod=='kupa'){if(k&&K.tur==3){A.kupa++;yaz_();bs='Kupa senin!';d='Yeni kupa'}else if(k){d='Sıradaki maç';al=`${TUR[K.tur]} geçildi. Sırada ${CH[K.r[K.tur+1]].ad} var.`}else{d='Tekrar dene';al=`${TUR[K.tur]} turunda kaldın. Aynı turdan devam edebilirsin.`}}
+ if(on){d='Lobiye dön';if(M.terk)al=M.terk}$('sK').hidden=on;
+ $('sonB').textContent=bs;$('sonS').textContent=`${a.gol} – ${b.gol}`;$('son').classList.toggle('kaz',k||iki);$('son').classList.toggle('kay',!k&&!iki);{const cz=(p,d,z)=>c=>tuval(c,(x,w,h)=>{const s=Math.min(w/260,h/335);golge(x,w/2,h-6*s,80*s,.4);const P=idle(mt,p.i,{eq:p.P.eq});if(z){const q=Math.abs(Math.sin(mt*5));P.hy-=q*9;P.sy=-q*6;P.lo=.7}else{P.ha+=.16;P.hy+=7;P.bl=Math.max(P.bl,.4)}drawChar(x,p.i,w/2,h-10*s,s,d,P,mt);if(z)sus(x,p.ch,w/2,h-10*s,s,mt,d)});kartlar=[[$('son0'),cz(a,1,k)],[$('son1'),cz(b,-1,!k)]]}$('sonA').textContent=al;$('sD').textContent=d;$('sonO').innerHTML='';if(EKO&&!iki)EKO.macSonu({won:k,goals:a.gol,difficulty:M.zor,cupWon:mod=='kupa'&&k&&K.tur==3});k||iki?SES.kazan():SES.kaybet();git('son');$('sD').focus()}
+$('sD').onclick=()=>{if(mod=='on'){lobiDon();return}const k=M&&M.p[0].gol>M.p[1].gol;if(mod=='kupa'){if(k&&K.tur==3){git('sec');return}if(k)K.tur++;git('kupa')}else if(mod=='bot')aramaBasla();else mac()};
+$('sK').onclick=()=>{taraf=0;git('sec')};$('mD').onclick=()=>git('mac');$('mB').onclick=()=>mac();
+/* --- tuşlar --- */
+function tuslar(){const b='<span></span><b>1. oyuncu</b><b>2. oyuncu</b>';$('tusA').innerHTML=b+EY.map((k,i)=>`<span>${EYN[i]}</span>`+[0,1].map(n=>`<button data-n="${n}" data-e="${k}" class="${bekle&&bekle[0]==n&&bekle[1]==k?'bek':''}">${bekle&&bekle[0]==n&&bekle[1]==k?'Tuşa bas':esc(tusAd(A.tus[n][k]))}</button>`).join('')).join('');
+ $('tusG').innerHTML=b+EY.map((k,i)=>`<span>${EYN[i]}</span>`+[0,1].map(n=>`<kbd>${esc(tusAd(A.tus[n][k]))}</kbd>`).join('')).join('')+'<span style="grid-column:1/-1;color:var(--soluk);font-size:.98rem">Tek kişilik maçta iki tuş takımı da seni oynatır. Boşluk şut, Enter özel güçtür. Esc molaya alır.</span>';
+ for(const[i,v]of[['aS',A.ses],['aM',A.muz]]){$(i).classList.toggle('on',v);$(i).setAttribute('aria-checked',v)}}
+$('tusA').onclick=e=>{const b=e.target.closest('button');if(b){bekle=[+b.dataset.n,b.dataset.e];tuslar()}};
+$('aS').onclick=()=>{A.ses=!A.ses;sesDuzey();yaz_();tuslar()};$('aM').onclick=()=>{A.muz=!A.muz;sesDuzey();yaz_();tuslar()};$('aT').onclick=()=>{A.tus=JSON.parse(JSON.stringify(TUS0));yaz_();tuslar()};
+
+/* ================= DÖNGÜ ================= */
+let vw=0,vh=0,dpr=1;
+function boy(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,SEV?2:1);const mx=SEV?2560:1280;if(vw*dpr>mx)dpr=mx/vw;cv.width=vw*dpr;cv.height=vh*dpr}addEventListener('resize',boy);boy();
+function gorus(){const s=Math.min(vw/W,vh/H),ox=(vw-W*s)/2,ex=vh-H*s,oy=ex*.55;X.setTransform(1,0,0,1,0,0);X.fillStyle='#0d0733';X.fillRect(0,0,cv.width,cv.height);X.setTransform(s*dpr,0,0,s*dpr,ox*dpr,oy*dpr);return{s,ox,oy}}
+function menuCiz(dt){const s=Math.max(vw/W,vh/H),t=mt,sh=SAHA[MN];kahS=Math.max(0,kahS-dt);
+ X.setTransform(1,0,0,1,0,0);X.fillStyle='#0d0733';X.fillRect(0,0,cv.width,cv.height);
+ if(!menuIsik(sh,s))X.drawImage(arkaPlan(sh,s),0,0,cv.width,cv.height);if(ekran!='menu'){if(ekran=='magaza'&&window.KAR)karYag(s,t);return}
+ X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);ISIK={ust:sh.lamp,alt:sh.alt};
+ const dar=vw<820,L=-(vw-W*s)/2/s,sag=L+vw/s,kah_=$('kah').getBoundingClientRect(),hx=L+(kah_.left+kah_.width/2)/s,hy=720-(vh-kah_.top)/s-16,q=dar?Math.min(.9,(hy-330)/330+.45):Math.min(1.42,(hy-720+vh/s-75)/303),c=CH[ben_()];
+ const T=1.15,u=(t%T)/T,by=1-(2*u-1)**2,vur=Math.max(0,1-u*6)+Math.max(0,(u-.93)*10),P=idle(t,c.i);// kafada top sektirme
+ P.hy+=vur*9;P.qy-=vur*.035+kahS*.25;P.qx+=vur*.03+kahS*.2;P.ha-=.05+by*.07;P.lag=Math.sin(u*TAU)*.35;P.sa=0;P.eq=eq_();
+ X.globalCompositeOperation='lighter';for(const[a,d]of[[-.34,.13],[.02,.2],[.36,.13]]){X.save();X.translate(hx+a*760,hy-900);X.rotate(a*.78);X.fillStyle=lgr(X,0,0,0,900,hexA(sh.lamp,d),hexA(sh.lamp,0));poly(X,-26,0,26,0,170,960,-170,960);X.fill();X.restore()}gl_(X,c.renk,hx,hy-170*q,360*q,.5);
+ X.save();X.translate(hx,hy+8);X.scale(1,.2);gl_(X,c.renk,0,0,300*q,.75);X.restore();X.globalCompositeOperation='source-over';
+ // sahne plakası
+ for(const[r,y,f]of[[176*q,22,'#0b0522'],[170*q,15,lgr(X,hx-180*q,0,hx+180*q,0,'#2a1870','#8c74f4','#2a1870')],[158*q,8,lgr(X,hx-160*q,0,hx+160*q,0,'#1a0f48','#4a34a8','#1a0f48')]]){oval(X,hx,hy+y,r,r*.17);X.fillStyle=f;X.fill()}oval(X,hx,hy+8,118*q,118*q*.15);X.lineWidth=2.5;X.strokeStyle=hexA(c.renk,.9);X.stroke();
+ golge(X,hx,hy+6,92*q,.6);if(drawChar(X,c.i,hx,hy,q,-1,P,t)){sus(X,c,hx,hy,q,t,-1);
+  const us=Math.max(tepeY(c.i,P.eq),P.eq&&RES[P.eq.h]&&!RES[P.eq.h].bas?0:UST[c.no]||262),r=30*q/1.46*1.1,ty=hy-us*q-r*.8-by*Math.max(40,Math.min(150,hy-us*q-60+(dar?200:90)))+vur*12;const k=ballTex(t*2.2);X.drawImage(k,hx-r*1.1,ty-r*1.1,r*2.2,r*2.2)}
+ // havada parlayan tozlar
+ X.globalCompositeOperation='lighter';for(let k=0;k<26;k++){const h=(k*.618)%1,q_=(t*(.03+h*.04)+h*7)%1;gl_(X,k%3?sh.lamp:c.renk,L+((h*7919+Math.sin(t*.5+k)*26)%1)*vw/s+Math.sin(t*.4+k)*20+(k*137%(vw/s)),720-q_*760,3+h*7,.5*Math.sin(q_*Math.PI))}X.globalCompositeOperation='source-over';
+ const v=lgr(X,L,0,L+vw/s*(dar?1.4:.62),0,'rgba(11,5,40,.86)','rgba(11,5,40,0)');X.fillStyle=v;X.fillRect(L,-1200,vw/s,2600);X.fillStyle=lgr(X,0,-20,0,150,'rgba(11,5,40,.7)','rgba(11,5,40,0)');X.fillRect(L,-1200,vw/s,1360)}
+// Odak dışı canlı saha: küçük tuvale çizilip büyütülür (yumuşak görünür, ucuzdur). Rüzgâr, alev, ışık ve kar burada da sürer.
+let AP={};
+// Yüksek ve Destansı: ana menünün arkası da ışık motorundan geçer (hafif odak dışı)
+function menuIsik(T,s){if(ekran!='menu'||SEV<2||!sahneHazir(MN))return false;X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);const g=PG.basla(X,Math.min(1,(SEV>2?1000:760)/cv.width));if(!g){X.setTransform(1,0,0,1,0,0);return false}
+ drawArena(g.b,T,mt,0);zerre(g.f,T,mt);g.bitir(X,T,mt,[],null,{par:Math.sin(mt*.22)*20});X.setTransform(1,0,0,1,0,0);return true}
+function arkaPlan(T,s){const q=Math.min(1,680/vw),w=vw*q|0,h=vh*q|0,k=w+'x'+h;if(AP.k!=k){const a=cvs(w,h),b=cvs(Math.ceil(w/1.5),Math.ceil(h/1.5));b[1].imageSmoothingQuality=a[1].imageSmoothingQuality='high';AP={k,a,b,n:0}}
+ const{a:[A_,c],b:[B_,d]}=AP;if(AP.T==T&&AP.n++%(HAFIF?3:2))return B_;AP.T=T;c.setTransform(s*q,0,0,s*q,(vw-W*s)/2*q,(vh-H*s)*q);drawArena(c,T,mt,0);d.drawImage(A_,0,0,B_.width,B_.height);return B_}
+function karYag(s,t){X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);const L=-(vw-W*s)/2/s;for(let k=0;k<130;k++){const h=(k*.618)%1,z_=.5+((k*.37)%1),y=((t*(38+z_*60)+h*3000)%860)-60;X.fillStyle=`rgba(255,255,255,${.35+z_*.35})`;X.beginPath();X.arc(L+((h*7919+Math.sin(t*.8+k)*22+k*97)%(vw/s)),y,1.4+z_*2.6,0,TAU);X.fill()}}
+// başın üst sınırı (sprite birimi): top buraya konar
+const UST={0:258,1:285,2:272,3:282,4:260,5:282,6:276,7:270,8:285,9:276,10:248,11:247,12:248,13:256,14:260,15:285,16:262,17:276,18:258,19:285,20:276,21:270,22:262,23:247,24:262,25:272,26:262,27:278,28:252,29:280,30:248,32:270,33:248,35:276,36:270,37:256,38:262,39:285,40:285,41:290};
+// Kartlar sırayla yenilenir: ekran açılırken hepsi, sonra her karede bir bölümü. Kilitli kart bir kez çizilir.
+let KRS=[],ki=0;const KRD=new WeakSet;
+const kartHazir=k=>KRD.has(k)&&k[0].width==(k[0].clientWidth*Math.min(2,devicePixelRatio||1)|0);
+function kartCiz(){const n=kartlar.length;if(!n)return;let L=kartlar;if(KRS==kartlar){const a=HAFIF?1:Math.ceil(n/(ekran=='menu'?4:5));L=[];for(let j=0;j<n&&L.length<a;j++){const k=kartlar[ki=(ki+1)%n];if(!kartHazir(k))L.push(k)}}else KRS=kartlar;
+ for(const kr of L){const[c,i,q,d,ek]=kr;if(typeof i=='function'){i(c);continue}const w=c.clientWidth,h=c.clientHeight;if(!w)continue;if(ekran=='dolap'){const b=c.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)continue}const e=Math.min(2,devicePixelRatio||1),nw=w*e|0,nh=h*e|0;if(c.width!=nw||c.height!=nh){c.width=nw;c.height=nh}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,nw,nh);const z=ek&&ek.z,s=z?Math.min(nw,nh)/z[2]:Math.min(nw/250,nh/(ek&&ek.eq?352:318))*(d<0||c.parentNode.classList.contains('tar')?1:.98),ust=c.parentNode.matches(':hover,:focus-visible');const X0=z?nw/2+(AX-z[0])*s*d:nw/2,Y0=z?nh/2+(AY-z[1])*s:nh-10*s;
+  if(!z)golge(x,X0,Y0+2*s,84*s,.5);const P=idle(mt,i);if(ek)P.eq=ek.eq;const kb=!z&&P.eq&&RES[P.eq.h]&&RES[P.eq.h].agiz;if(z){P.hx=P.hy=0;P.ha=0;P.qx=P.qy=1}if(ust&&!z){const z=Math.abs(Math.sin(mt*7));P.hy-=z*10;P.sy=-z*7;P.sa=-z*.2;P.lo=.7;P.lag+=Math.sin(mt*7)*.6}if(drawChar(x,i,X0+(kb?14*s*d:0),Y0,kb?s*.82:s,d,P,mt)&&c.closest('.kilit,.yok'))KRD.add(kr);else sus(x,CH[i],X0,Y0,s,mt,d)}}
+let son=performance.now();
+// Cihaz yetişemiyorsa: ışık motorunun çözünürlüğü iner; seçim otomatikse Orta'ya, orada da yetmezse hafif çizime geçilir.
+// Elle seçilen seviye değişmez, ayarlarda uyarı görünür.
+const OL={n:0,t:0,b:0,y:0};document.addEventListener('visibilitychange',()=>{OL.b=0});
+function sureOlc(n){const d=OL.b?Math.min(n-OL.b,600):0;OL.b=n;if(!SEV||!d||document.hidden)return;OL.t+=d;OL.n++;if(d>24)OL.y++;if(OL.n<60&&!(OL.t>2600&&OL.n>4))return;
+ const o=OL.t/OL.n,yv=OL.y>OL.n*.6;OL.n=OL.t=OL.y=0;if(!yv)return;// tek tük takılma sayılmaz
+ if(SEV>1){if(PQ>.55)PQ=Math.max(.5,PQ-(o>40?.3:.17));else if(o>27){if(A.gr==null){OTO=false;grafikUygula();grafikYaz()}else if(!YAVAS){YAVAS=true;grafikYaz()}}}else if(o>27&&!HAFIF)HAFIF=1}
+// ayarlardaki ve moladaki dörtlü seçim
+function grafikYaz(){const s=A.gr==null?SEV:A.gr;for(const e of document.querySelectorAll('.grf')){e.querySelector('div').innerHTML=GRF.map((g,i)=>`<button role="radio" aria-checked="${i==s}" class="${i==s?'on':''} g${i}" data-gr="${i}">${g.ad}</button>`).join('');
+  e.querySelector('p').textContent=s>1&&!PG.ok?'Bu cihaz ışık motorunu açamıyor, Orta görünüm kullanılıyor.':YAVAS?'Cihazın bu seviyede zorlanıyor. Bir alt seviye daha akıcı olur.':GRF[s].ac}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gr]');if(!b)return;A.gr=+b.dataset.gr;yaz_();grafikUygula();grafikYaz()});
+
+function don(n){const dt=Math.min(.05,(n-son)/1000);son=n;mt+=dt;
+ if(M&&M.mod=='on'){if(AG.on&&['mac','mola','son'].includes(ekran))AG.adim(dt)}else if(M&&(ekran=='mac'||ekran=='son'))macAdim(dt)
+ if(M&&['mac','mola','son'].includes(ekran)){gorus();if(AG.on)AG.ciz(X);else macCiz(X)}else if(ekran=='ara')araCiz(dt);else menuCiz(dt);
+ ISIK={ust:'#d9cfff',alt:'#2a1470'};sureOlc(n);if(['menu','son','sec','kupa','magaza','dolap','ac','online','lobi'].includes(ekran))kartCiz();requestAnimationFrame(don)}
+grafikUygula();grafikYaz();git('menu');CH.forEach((c,i)=>setTimeout(()=>sprite(i),i<20?0:600));
+(document.fonts?.load?Promise.all([document.fonts.load(`700 40px Teko`,'TOSLAĞ'),document.fonts.load('600 17px Barlow')]):Promise.resolve()).catch(()=>{}).then(()=>requestAnimationFrame(don));

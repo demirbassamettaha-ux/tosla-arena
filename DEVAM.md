@@ -1,0 +1,59 @@
+# Tosla Arena – devam notu (yeni sohbetteki Claude için)
+
+Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu oyunu; bota karşı, online, aynı PC'de 2 kişi, kupa. Oyunu sohbetten artifact olarak oynuyor. İleride Unity'ye taşınacak.
+
+## Canlı oyun
+- Kendi adresi: https://demirbassamettaha-ux.github.io/tosla-arena/ (GitHub Pages, `main` dalı `/docs`). Kaynak `site/`, çıktı `docs/` (elle düzenleme).
+- Güncelleme: `site/` içinde değiştir, `python3 araclar/site_yap.py docs`, commit ve push. Birkaç dakikada yayına girer; oyun açılınca `surum.txt` ile kendini son sürüme çeker.
+- Eski ev bir Claude artifact'i ("Tosla Arena", `site/` ile aynı dosyalar). Kayıtlar tarayıcıda ve adrese bağlıdır (`tosla-arena`, `tosla-ekonomi`, `tosla-online`), iki adres arasında taşınmaz.
+
+## Kurallar
+- Özgün oyun: kendi adı, sahaları, müziği. Kafa Topu 2'nin görseli, adı, metni kopyalanmaz. Kahraman (31) ve Buz Prensesi (34) bilinen karakterlere çok benzediği için bilerek dışarıda.
+- Karakterlerin eli yok. Yazı tipleri Teko + Barlow Semi Condensed (Türkçe harf için).
+
+## Dosyalar (`site/`, derleme adımı yok)
+- `stil.css` bütün görünüm (1rem = 16px @1280×720, eğik plakalar, altın=ana eylem, mavi=sen, mercan=rakip, yeşil=kazanç) · `index.html` ekranlar + `i-…` SVG simgeleri · `data.js` karakterler, sahalar, zorluk · `oyun.js` maç motoru, bot, süper güçler
+- `gfx.js` çizim: WebGL ile karakter, aksesuar katmanları, ikonlar · `sahne.js` sahalar, kaleler, file · `ui.js` menü, seçim, kupa, ana döngü
+- `ara.js` sahte rakip arama ekranı (rakip baştan üretilir: `AR.r`) · `magaza.js` (modül) mağaza, dolap, paket, kazı kazan, `EKO` köprüsü
+- `ekonomi/*` DOM'dan bağımsız saf mantık + `itemsData.json` (Unity JsonUtility uyumlu: null ve sözlük yok, satır şeması aynı)
+- `s/` 40 karakter · `a/<n>.webp` aksesuar, `a/<n>f.webp` ön katman, `a/28b.webp` köpekbalığı ağız içi, `a/70–85` gözlük, bayrak, bant, ayakkabı ve kuyruklar · `m/<no>.webp` bölge maskeleri · `g/` afiş/para/paket, `g/kupa.webp` · `ses/`, `f/`
+
+## Aksesuar oturtma
+- Maske: sol yarı R=yüz, G=krampon, B=şapka altında silinen; sağ yarı R=yaka altında silinen.
+- Sıra: kuyruk → arka katmanlar → boyun → krampon → yaka önü → yüz → gözlük → şapka önü.
+- `gfx.js` içinde `RES` (b: oturma uçları, f: ölçek, d: kaydırma, goz/tam/bas/agiz), `KAFA` (şapka eğrisi), `yerles_()`.
+- Küçük ayar için `RES` değerlerini doğrudan `gfx.js`'te değiştir.
+
+## Sahalar ve kaleler (`sahne.js`)
+- Kullanıcının verdiği 8 resim (`araclar/saha_kaynak/`). Sahalar YALNIZ görünüştür: yerçekimi, sekme, sürtünme hepsinde aynı (kullanıcının isteği; sahaya özel fizik ekleme). Yanardağ ve uzay kaldırıldı.
+- Her maçta rastgele saha gelir (`sahneSec`, torba yöntemi: sekizi de gelmeden tekrar yok), saha seçici yoktur. Sıradaki saha önceden yüklenir.
+- `site/h/<n>.webp` kalesiz saha, `<n>k.webp` resimden kesilmiş direkler, `<n>t.webp` tribün maskesi. Üretim: `python -I araclar/saha.py araclar/saha_kaynak site/h` (opencv, numpy, pillow). Yazdığı `veri.json` değerleri `data.js` içindeki `SAHA`'ya işlenir (m kale ortası, bar üst direk, n file köşeleri).
+- Grafik seviyesi `SEV` 0-3 (`site/grafik.js`, kayıt `A.gr`; seçilmediyse otomatik Yüksek başlar, yavaşsa Orta'ya iner). Yüksek ve Destansı `PG` ışık motorundan geçer: maç `PG.basla` ile üç tuvale çizilir (b saha, a oyuncu/top/kale önü, f parıltı/kar), `PG.bitir` WebGL2 geçişlerini yapıp ana tuvale basar; skor ve yazılar sonra çizilir. Yeni bir çizim eklerken doğru katmana koy: a katmanındaki her şey gölge ve yansıma üretir. Sahaya özel ışık ayarları `ORT` tablosundadır. `PQ` çözünürlük çarpanı yavaşlıkta iner (`sureOlc`, ui.js).
+- Işık motorunun sineması (`grafik.js` sonu): `sinema` kamera kaymasını (`par`), odağı ve top bulanıklığını verir. Saha dokusu (B) gölgelendiricide yalnız `bs()` ile okunur (derinlik kayması ve yan pay orada). `adim` ayak izi bırakır (`toz` çağırır), `fisek` gol fişeği, `simsek` sokak şimşeği. Hepsi yalnız görüntüdür.
+- Donma: her dondurma `dondur(p,sn)` ile yapılır (`p.don`'a doğrudan yazma). Donan oyuncu şut tuşuna art arda basar, `buzVur` çatlatır, `buzN` vuruşta `buzKir` ile çıkar; botun hızı `ZOR[..].ak`'tan gelir. Çizim `buzCiz`.
+- Online: `site/ag.js` maç motoru (`AG`), `site/online.js` arkadaş, davet, lobi, hızlı maç (`OD`, `OB`). Bağlantı artifact'in `room` özelliği (bildirim: `room:{}, user:{}`); yalnız presence kullanılır, `emit` ve `db` yoktur. Kayıt `tosla-online` anahtarında.
+  - İki cihaz maçı birlikte yürütür, ağdan tuşlar geçer; yanlış tahminde `oynat` geri sarar. Bu yüzden: oynanışı etkileyen rastgelelik `krnd` ile yazılır (`rnd` yalnız süs), oynanış `macFiz` içinde, görüntü `macGor` içindedir, RM/SEV gibi cihaz ayarı oynanışa karışmaz. Maç içi yeni ses ve efektler `AG.goster` süzgecinden geçer (SES, fx, yaz hazır). Yeni bir M alanı oynanışı etkiliyorsa `AG_M` listesine ekle, yalnız görüntüyse `AG_CANLI`'ya.
+  - Yeni özellik yazarken `M.mod=='on'` hâlini de düşün; yerel oyuncu `M.p[AG.ben]`.
+- Masaüstü: `site/masa.js`, artifact'in `desktop` özelliği (bildirim: `room:{}, user:{}, desktop:{}`; birini eklerken hepsini yaz). Ayrı exe yok; Claude masaüstü uygulamasından kurulur, oyunu artifact'ten yükler. Simge `g/simge.png`. `MASA_P` değişirse pencere yeniden kurulur.
+- Windows kurulumu: `araclar/kurulum/tosla.nsi` (`makensis tosla.nsi`) → `Tosla-Arena-Kur.exe`. Oyunu içermez, oyunun adresini tarayıcının uygulama penceresinde açan simgeli kısayolu kurar; oyun güncellenince yeniden derlenmez, yalnız link değişirse.
+- Kendi adresinde `window.claude` yoktur; online `site/baglan.js` ile yürür (3 açık MQTT aracısı buluşturur, maçta WebRTC, olmazsa aracılar taşır). `room` ile aynı arayüz; online.js ortaktır. Aracılardaki veri herkese açıktır, özel bilgi koyma. İki tarafın `SURUM`u farklıysa maç başlamaz.
+- Menü arkası canlı sahadır (`arkaPlan`, ui.js): küçük tuvale iki karede bir çizilir. Saha `MN`, 2 ya da 3 maçta bir son oynanan sahaya geçer (`sahneSec`).
+- Rüzgâr: yerler `araclar/ruzgar_veri.py` içinde (B flama, F bayrak, D kumaş, L ışık ipi, W çelenk, T ağaç, P palmiye). `saha.py` parçaları `h/<n>r.webp` atlasına keser, B F P arkasını doldurur, `site/ruzgar.js` (RZ) yazar. `ruzgarBuk` büker, `esinti` rüzgârın gücü, `HV` sahaya göre çarpan. Rüzgâr yalnız görüntüdür, topu etkilemez. Cihazda animasyonları azalt ayarı (RM) açıkken de çalışır.
+- File: 4 yüzlü yaylı ağ (`kaleKur`, `agCoz`). `agCarp` golde top fileye değince, `kaleVur` direğe çarpınca çağrılır. Konum bütün hızlar hesaplandıktan sonra ilerletilir; aynı döngüde ilerletmek ağı patlatır.
+
+## Boy ve tempo (`oyun.js` başı)
+- `BOY` genel karakter boyu, `olcu()` "Boyut" özelliğine göre farkı verir (puan başına %3,5). Çarpışma, şut, bot ve efektler `p.ol` ile ölçeklenir; yeni sabit yükseklik yazarken `*p.ol` kullan.
+- `TEMPO` bütün maç fiziğini birlikte hızlandırır (yörüngeler aynı kalır). Güç süreleri, sersemleme, donma ve bot tepkisi gerçek saniyedir. Oyun hızı için yalnız `TEMPO`'yu değiştir; kullanıcı Kafa Topu 2 temposu istiyor; 1.4 ve 1.25 hızlı geldi, 1.16 seçildi.
+
+## Karakter çizimi (`gfx.js`)
+- `drawChar` bütün katmanları ara tuvalde (`kt`) birleştirir: temas gölgeleri (`dusGolge`, `golgeIm`), ortak sahne ışığı, arkadan ışık ve TEK dış çizgi en sonda eklenir. Yeni aksesuar bu yüzden kendiliğinden karaktere uyar; resmine ayrı kontur ya da parıltı koyma.
+- `ISIK={ust,alt}` sahaya göre değişir. `HAFIF=1` yavaş cihazda kendiliğinden açılır (`sureOlc`).
+- `RES` içinde yer kodları: h şapka, s krampon, y yaka, t kuyruk, g gözlük (gözlere bağlanır). `IS` hareketli ışık efektleri.
+- Kartlar sırayla yenilenir (`kartCiz`), kilitli kart bir kez çizilir; skor portreleri `portre` ile önbellekte.
+- Düz `<script>` dosyaları aynı ad alanını paylaşır: yeni üst düzey ad eklerken çakışmayı kontrol et.
+
+## `araclar/`
+- `boya.cjs`: a/76, 77, 82–85 ve `bayrak.png` çizer. `yeni3.py <eski a/> <yeni a/>`: kenar temizliği ve a/70–75, 78–81. İkisi yeni2.py'den SONRA.
+- `yer.py`: maske ve ön katman üretir. `yeni2.py`: köpekbalığı ve kardan adam resimleri; yer.py'den SONRA çalışır. `uret.cjs`: itemsData.json üretir.
+- İkisi de çalışma klasöründe `site/` ile yan yana durmayı bekler. yer.py `a/8` ve `a/28f`yi ezer; ardından yeni2.py şart.
+- `t.py`: Playwright yardımcı (yolu ortama göre düzelt), `t19.py` aksesuar kontrol sayfası, `t24.py` arama akışı testi. Ekonomi: `node --test` (test dosyaları `site/` ile yan yana durmalı).

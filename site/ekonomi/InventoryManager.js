@@ -1,0 +1,289 @@
+import { ACCESSORY_SLOTS } from './ItemDatabase.js';
+
+/**
+ * Cüzdan, sahip olunan eşyalar, yükseltme ve kuşanma. DOM bilmez.
+ * Hiçbir metot arayüze yazı göndermez: sonuç nesnesi döner, arayüz onu gösterir.
+ *   başarı: { ok:true, ... }   hata: { ok:false, reason:'NOT_ENOUGH_COINS' }
+ *
+ * Her değişiklik kaydedilir. Paket açmak gibi çok adımlı işleri `transaction` içinde yap:
+ * tek kez kaydeder, ortada hata çıkarsa her şeyi geri alır.
+ */
+const CURRENCIES = ['coins', 'diamonds', 'fans', 'xp'];
+const fail = reason => ({ ok: false, reason });
+const isPositiveInt = n => Number.isInteger(n) && n > 0;
+
+export class InventoryManager {
+  /** @param {import('./ItemDatabase.js').ItemDatabase} db @param {import('./SaveManager.js').SaveManager} saveManager */
+  constructor(db, saveManager) {
+    this.db = db;
+    this.saves = saveManager;
+    this._listeners = new Set();
+    this._depth = 0;
+  }
+
+  /** Kaydı okur, eşya dosyasından silinmiş id'leri ayıklar, yeni oyuncuya başlangıç paketini verir. */
+  init() {
+    const { status } = this.saves.load();
+    this._sanitize();
+    if (this._d.characters.length === 0) this._grantStarter();
+    this._commit();
+    return { status };
+  }
+
+  /** @returns {() => void} aboneliği bitiren fonksiyon */
+  onChange(listener) { this._listeners.add(listener); return () => this._listeners.delete(listener); }
+
+  transaction(work) {
+    const backup = JSON.stringify(this._d);
+    this._depth++;
+    let result;
+    try { result = work(); }
+    catch (error) { this.saves.data = JSON.parse(backup); throw error; }
+    finally { this._depth--; }
+    if (result && result.ok === false) this.saves.data = JSON.parse(backup);
+    else this._commit();
+    return result;
+  }
+
+  // ---------- Cüzdan ----------
+  getBalance(currency) { this._assertCurrency(currency); return this._d[currency]; }
+  canAfford(currency, amount) { return this.getBalance(currency) >= amount; }
+
+  addCurrency(currency, amount) {
+    this._assertCurrency(currency);
+    if (!Number.isInteger(amount) || amount < 0) return fail('INVALID_AMOUNT');
+    this._d[currency] += amount;
+    this._commit();
+    return { ok: true, balance: this._d[currency] };
+  }
+
+  spendCurrency(currency, amount) {
+    this._assertCurrency(currency);
+    if (!Number.isInteger(amount) || amount < 0) return fail('INVALID_AMOUNT');
+    if (this._d[currency] < amount) return fail('NOT_ENOUGH_' + currency.toUpperCase());
+    this._d[currency] -= amount;
+    this._commit();
+    return { ok: true, balance: this._d[currency] };
+  }
+
+  // ---------- Eşya kazanma ----------
+  addCharacter(id, level = 1) { return this._addLeveled('characters', this.db.getCharacter(id), level); }
+  addAccessory(id, level = 1) { return this._addLeveled('accessories', this.db.getAccessory(id), level); }
+
+  /**
+   * Yüksek seviye kuralı:
+   *   sahip değil       -> 'NEW'       gelen seviyeyle açılır
+   *   gelen > mevcut    -> 'LEVEL_UP'  altın harcamadan o seviyeye çıkar, parçalar korunur
+   *   gelen <= mevcut   -> 'SHARDS'    parçaya dönüşür
+   *   mevcut = en üst   -> 'COINS'     altına dönüşür
+   */
+  _addLeveled(table, def, level) {
+    if (!def) return fail('UNKNOWN_ITEM');
+    if (!Number.isInteger(level) || level < 1 || level > this.db.config.maxLevel) return fail('INVALID_LEVEL');
+    const rarity = this.db.getRarity(def.rarity), owned = this._find(table, def.id);
+    const result = { ok: true, outcome: '', id: def.id, fromLevel: owned ? owned.level : 0, toLevel: level, shards: 0, coins: 0 };
+    if (!owned) {
+      this._d[table].push({ id: def.id, level, shards: 0 });
+      result.outcome = 'NEW';
+    } else if (level > owned.level) {
+      owned.level = level;
+      result.outcome = 'LEVEL_UP';
+    } else {
+      result.toLevel = owned.level;
+      if (owned.level >= this.db.config.maxLevel) {
+        result.outcome = 'COINS';
+        result.coins = rarity.maxedCoins * level;
+        this._d.coins += result.coins;
+      } else {
+        result.outcome = 'SHARDS';
+        result.shards = rarity.duplicateShards * level;
+        owned.shards += result.shards;
+      }
+    }
+    this._commit();
+    return result;
+  }
+
+  /** Güç kartı: kullanım hakkı verir. Sahip olunan güçte kart sayısı kadar parça da ekler. */
+  addPower(id, amount = 1, level = 1) {
+    const def = this.db.getPower(id);
+    if (!def) return fail('UNKNOWN_ITEM');
+    if (!isPositiveInt(amount)) return fail('INVALID_AMOUNT');
+    if (!Number.isInteger(level) || level < 1 || level > this.db.config.maxPowerLevel) return fail('INVALID_LEVEL');
+    let owned = this._find('powers', id);
+    const result = { ok: true, outcome: 'STOCK', id, fromLevel: owned ? owned.level : 0, toLevel: level, stock: amount, shards: 0 };
+    if (!owned) {
+      owned = { id, level, shards: 0, stock: 0 };
+      this._d.powers.push(owned);
+      result.outcome = 'NEW';
+    } else {
+      if (level > owned.level) { owned.level = level; result.outcome = 'LEVEL_UP'; }
+      if (owned.level < this.db.config.maxPowerLevel) { result.shards = amount; owned.shards += amount; }
+      result.toLevel = owned.level;
+    }
+    owned.stock += amount;
+    this._commit();
+    return result;
+  }
+
+  /** Maçta güç kullanıldığında çağrılır. */
+  consumePower(id) {
+    const owned = this._find('powers', id);
+    if (!owned) return fail('NOT_OWNED');
+    if (owned.stock < 1) return fail('OUT_OF_STOCK');
+    owned.stock--;
+    this._commit();
+    return { ok: true, stock: owned.stock };
+  }
+
+  addBooster(id, count = 1) {
+    if (!this.db.getBooster(id)) return fail('UNKNOWN_ITEM');
+    if (!isPositiveInt(count)) return fail('INVALID_AMOUNT');
+    let owned = this._find('boosters', id);
+    if (!owned) { owned = { id, count: 0 }; this._d.boosters.push(owned); }
+    owned.count += count;
+    this._commit();
+    return { ok: true, count: owned.count };
+  }
+
+  consumeBooster(id) {
+    const owned = this._find('boosters', id);
+    if (!owned || owned.count < 1) return fail('OUT_OF_STOCK');
+    owned.count--;
+    this._commit();
+    return { ok: true, count: owned.count };
+  }
+
+  // ---------- Paket zamanlayıcısı ----------
+  /** @returns {number} son açılış (ms), hiç açılmadıysa 0 */
+  getPackOpenedAt(packId) { return this._find('packTimers', packId)?.lastOpenedAt ?? 0; }
+
+  setPackOpenedAt(packId, timestamp) {
+    const timer = this._find('packTimers', packId);
+    if (timer) timer.lastOpenedAt = timestamp;
+    else this._d.packTimers.push({ id: packId, lastOpenedAt: timestamp });
+    this._commit();
+  }
+
+  // ---------- Yükseltme ----------
+  /** Sonraki seviyenin bedeli. En üst seviyede ya da sahip değilken null. @param {'characters'|'accessories'|'powers'} table */
+  getUpgradeCost(table, id) {
+    const owned = this._find(table, id);
+    if (!owned) return null;
+    if (table === 'powers') {
+      const next = this.db.getPower(id).levels.find(l => l.level === owned.level + 1);
+      return next ? { level: next.level, shards: next.shardsRequired, coins: next.coinCost } : null;
+    }
+    const next = this.db.getLevel(owned.level + 1);
+    if (!next) return null;
+    const def = table === 'characters' ? this.db.getCharacter(id) : this.db.getAccessory(id);
+    return { level: next.level, shards: next.shardsRequired, coins: Math.round(next.coinCost * this.db.getRarity(def.rarity).upgradeCostMultiplier) };
+  }
+
+  upgrade(table, id) {
+    const owned = this._find(table, id);
+    if (!owned) return fail('NOT_OWNED');
+    const cost = this.getUpgradeCost(table, id);
+    if (!cost) return fail('MAX_LEVEL');
+    if (owned.shards < cost.shards) return fail('NOT_ENOUGH_SHARDS');
+    if (this._d.coins < cost.coins) return fail('NOT_ENOUGH_COINS');
+    owned.shards -= cost.shards;
+    this._d.coins -= cost.coins;
+    owned.level = cost.level;
+    this._commit();
+    return { ok: true, id, level: owned.level, spentShards: cost.shards, spentCoins: cost.coins };
+  }
+
+  // ---------- Kuşanma ----------
+  equipCharacter(id) {
+    if (!this._find('characters', id)) return fail('NOT_OWNED');
+    this._d.equipped.characterId = id;
+    this._commit();
+    return { ok: true };
+  }
+
+  /** Slotu eşyanın kendisi belirler. */
+  equipAccessory(id) {
+    if (!this._find('accessories', id)) return fail('NOT_OWNED');
+    this._d.equipped[this.db.getAccessory(id).slot + 'Id'] = id;
+    this._commit();
+    return { ok: true };
+  }
+
+  unequipAccessory(slot) {
+    if (!ACCESSORY_SLOTS.includes(slot)) return fail('INVALID_SLOT');
+    this._d.equipped[slot + 'Id'] = '';
+    this._commit();
+    return { ok: true };
+  }
+
+  /** id = '' slotu boşaltır. Güç başka slottaysa iki slot yer değiştirir. */
+  equipPower(slotIndex, id) {
+    const slots = this._d.equipped.powerIds;
+    if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= slots.length) return fail('INVALID_SLOT');
+    if (id && !this._find('powers', id)) return fail('NOT_OWNED');
+    const other = id ? slots.indexOf(id) : -1;
+    if (other >= 0) slots[other] = slots[slotIndex];
+    slots[slotIndex] = id;
+    this._commit();
+    return { ok: true };
+  }
+
+  // ---------- Okuma (kopya döner) ----------
+  getOwned(table, id) { const o = this._find(table, id); return o ? { ...o } : null; }
+  getAllOwned(table) { return this._d[table].map(o => ({ ...o })); }
+  getEquipped() { const e = this._d.equipped; return { ...e, powerIds: [...e.powerIds] }; }
+
+  // ---------- İç işler ----------
+  get _d() { return this.saves.data; }
+  _find(table, id) { return this._d[table].find(o => o.id === id); }
+  _assertCurrency(c) { if (!CURRENCIES.includes(c)) throw new Error('Bilinmeyen para birimi: ' + c); }
+
+  _commit() {
+    if (this._depth > 0) return;
+    this.lastSaveOk = this.saves.save();
+    for (const listener of this._listeners) listener(this);
+  }
+
+  _grantStarter() {
+    const s = this.db.data.starter, d = this._d, e = d.equipped;
+    d.coins += s.coins;
+    d.diamonds += s.diamonds;
+    d.characters.push({ id: s.characterId, level: 1, shards: 0 });
+    e.characterId = s.characterId;
+    for (const id of s.accessoryIds) if (!this._find('accessories', id)) {
+      d.accessories.push({ id, level: 1, shards: 0 });
+      e[this.db.getAccessory(id).slot + 'Id'] = id;
+    }
+    s.powerIds.forEach((id, i) => {
+      if (!this._find('powers', id)) d.powers.push({ id, level: 1, shards: 0, stock: s.powerStock });
+      if (i < e.powerIds.length) e.powerIds[i] = id;
+    });
+  }
+
+  _sanitize() {
+    const d = this._d, { maxLevel, maxPowerLevel, powerSlots } = this.db.config;
+    const int = (v, min, max = Number.MAX_SAFE_INTEGER) => Number.isFinite(v) ? Math.min(max, Math.max(min, Math.floor(v))) : min;
+    const clean = (rows, get, map) => {
+      const seen = new Set();
+      return rows.filter(o => o && get(o.id) && !seen.has(o.id) && seen.add(o.id)).map(map);
+    };
+    for (const c of CURRENCIES) d[c] = int(d[c], 0);
+    const leveled = o => ({ id: o.id, level: int(o.level, 1, maxLevel), shards: int(o.shards, 0) });
+    d.characters = clean(d.characters, id => this.db.getCharacter(id), leveled);
+    d.accessories = clean(d.accessories, id => this.db.getAccessory(id), leveled);
+    d.powers = clean(d.powers, id => this.db.getPower(id), o => ({ id: o.id, level: int(o.level, 1, maxPowerLevel), shards: int(o.shards, 0), stock: int(o.stock, 0) }));
+    d.boosters = clean(d.boosters, id => this.db.getBooster(id), o => ({ id: o.id, count: int(o.count, 0) }));
+    d.packTimers = clean(d.packTimers, id => this.db.getPack(id), o => ({ id: o.id, lastOpenedAt: int(o.lastOpenedAt, 0) }));
+    const e = d.equipped;
+    if (!this._find('characters', e.characterId)) e.characterId = d.characters[0]?.id ?? '';
+    for (const slot of ACCESSORY_SLOTS) {
+      const id = e[slot + 'Id'];
+      if (id && (!this._find('accessories', id) || this.db.getAccessory(id).slot !== slot)) e[slot + 'Id'] = '';
+    }
+    e.powerIds = Array.from({ length: powerSlots }, (_, i) => {
+      const id = e.powerIds[i];
+      return this._find('powers', id) && e.powerIds.indexOf(id) === i ? id : '';
+    });
+  }
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>window.SURUM='2c25d4fa75';fetch('surum.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[0-9a-f]{10}$/.test(v)&&v!=SURUM&&!location.search.includes(v))location.replace('?s='+v)}).catch(()=>{})</script>
+<link rel="icon" href="g/simge.png">
+<title>Tosla Arena</title>
+<meta name="claude:search" content="Klavyeyle oynanan 2D kafa futbolu oyunu. Yıldız seviyeli 38 hareketli karakter, her birinin kendi özel şutu, sekiz farklı stadyum (her maçta rastgele). Kazanılan altın ve elmasla paket açılır, karakter ve aksesuar yükseltilir, 12 süper güç takılır, kazı kazan oynanır. Bota karşı, aynı klavyede iki kişi ya da kupa modunda oynanır. Karlı, gündüz, gece, sokak, kale ve çöl stadyumları, altın çerçeveli karakter kartları. Head soccer, big head football, kafa topu tarzı oyun.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="stil.css?v=2c25d4fa75">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-geri" viewBox="0 0 24 24"><path d="M14.500 5 7.500 12l7 7"/></symbol><symbol id="i-ileri" viewBox="0 0 24 24"><path d="m9.500 5 7 7-7 7"/></symbol><symbol id="i-ayar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.700 5.700l2.100 2.100M16.200 16.200l2.100 2.100M5.700 18.300l2.100-2.100M16.200 7.800l2.100-2.100"/></symbol><symbol id="i-soru" viewBox="0 0 24 24"><path d="M8.300 8.800a3.800 3.800 0 1 1 5.600 3.400c-1.300.7-1.900 1.400-1.900 2.700"/><path d="M12 19.200v.1"/></symbol><symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-kilit" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-ses" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-muzik" viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500" fill="currentColor"/><circle cx="16.500" cy="15.500" r="2.500" fill="currentColor"/></symbol><symbol id="i-hiz" viewBox="0 0 24 24"><path d="M13.500 3 5 13.500h6L10 21l8.500-10.500h-6z" fill="currentColor"/></symbol><symbol id="i-sut" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol><symbol id="i-zip" viewBox="0 0 24 24"><path d="m6 12 6-6 6 6M6 18.500l6-6 6 6"/></symbol><symbol id="i-den" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/></symbol><symbol id="i-oynat" viewBox="0 0 24 24"><path d="M7 4.500 19 12 7 19.500z" fill="currentColor"/></symbol><symbol id="i-tekrar" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4h-4"/></symbol><symbol id="i-ev" viewBox="0 0 24 24"><path d="M4 11.500 12 4.500l8 7M6.500 10v9.500h11V10"/></symbol><symbol id="i-ara" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></symbol></svg>
+<canvas id="oyun" aria-label="Oyun sahası"></canvas>
+
+<section id="menu" class="ek on">
+  <header class="ust">
+    <button class="pro" data-git="dolap" id="pro" aria-label="Karakterin ve dolabın"></button>
+    <div class="cuz" id="cuzM"></div>
+    <button class="bt mv kc" id="masaB" hidden><span></span></button>
+    <button class="ib" data-git="nasil" aria-label="Nasıl oynanır" title="Nasıl oynanır"><svg class="ic" aria-hidden="true"><use href="#i-soru"/></svg></button>
+    <button class="ib" data-git="ayar" aria-label="Ayarlar" title="Ayarlar"><svg class="ic" aria-hidden="true"><use href="#i-ayar"/></svg></button>
+  </header>
+  <div class="sol">
+    <h1><span>TOSLA</span><i>ARENA</i></h1>
+    <nav class="mod">
+      <button class="mk ana" data-mod="bot"><canvas id="mkB"></canvas><b>Bota karşı</b><small>Ödülleri topla</small></button>
+      <button class="mk onl" data-git="online"><canvas id="mkO"></canvas><b lang="en">Online</b><small>Arkadaşınla oyna</small></button>
+      <button class="mk kup" data-mod="kupa"><img src="g/kupa.webp" alt=""><b>Kupa</b><small id="kupS"></small></button>
+      <button class="mk" data-mod="iki"><canvas id="mkI"></canvas><b>İki kişi</b><small>Aynı klavye</small></button>
+    </nav>
+  </div>
+  <nav class="dock">
+    <button class="dk" id="mgB" data-mg="ozel"><img src="g/sandik.webp" alt="">Mağaza</button>
+    <button class="dk" data-git="dolap"><img src="a/60.webp" alt="">Dolap</button>
+    <button class="dk" data-mg="kis"><img src="a/0.webp" alt="">Kış özel</button>
+    <button class="dk" data-mg="kazi"><img src="g/bpara.webp" alt="">Kazı kazan</button>
+  </nav>
+  <div id="kah"><button class="ib" id="kG" aria-label="Önceki karakter"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><div class="pnl" id="kahA"></div><button class="ib" id="kI" aria-label="Sonraki karakter"><svg class="ic" aria-hidden="true"><use href="#i-ileri"/></svg></button></div>
+</section>
+
+<section id="sec" class="ek koyu">
+  <div class="bas"><button class="ib" data-git="menu" aria-label="Ana menüye dön"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2 id="secB"></h2><div class="sek" id="sek"></div></div>
+  <div class="orta"><button class="tar" id="t0"></button><div id="deste"></div><button class="tar" id="t1"></button></div>
+  <div class="alt_"><div class="gr" id="gZ">Zorluk<div id="oZ"></div></div><div class="gr" id="gD">Süre<div id="oD"></div></div><div class="gr" id="gT">Takviye<div id="oT"></div></div><button class="bt al buy" id="basla">Maça çık</button></div>
+</section>
+
+<section id="nasil" class="ek koyu"><div class="kutu"><h2>Nasıl oynanır</h2>
+  <div class="nas"><div class="tus" id="tusG"></div>
+  <ul><li><b>Aşırtma</b>Şut çekerken zıplama tuşuna basılı tut, top havadan gider.</li>
+  <li><b>Tos</b>Öne atılırsın. Topa gelirse sert vurur, rakibe gelirse savurur.</li>
+  <li><b>Özel şut</b>Enerji dolunca özel güce bas, sonra topa dokun.</li>
+  <li><b>Buzu kır</b>Donarsan şut tuşuna art arda bas.</li>
+  <li><b>Karşılama</b>Rakibin özel şutunu tam zamanında şut tuşuyla karşılarsın.</li>
+  <li><b>Süper güçler</b>Üç gücün maçın altında durur, bekleme dolunca kendi tuşuyla çalışır. Bota karşı her kullanım bir hak harcar.</li>
+  <li><b>Ödüller</b>Maçlar altın, elmas ve XP verir. Mağazada paket aç, Dolap'ta giydir ve yükselt.</li>
+  <li><b lang="en">Online</b>Arkadaşını koduyla ekle, davet et ya da lobi kodunu gönder. Online maçta mola yoktur.</li>
+  <li><b>İki kişilik maç</b>Bütün karakterler açıktır, hak harcanmaz.</li>
+  <li><b>Altın gol</b>Süre bitince skor eşitse ilk golü atan kazanır.</li></ul></div>
+  <div class="sr"><button class="bt al" data-git="menu">Tamam</button></div></div></section>
+<section id="ayar" class="ek koyu"><div class="kutu"><h2>Ayarlar</h2><div class="aya"><div>
+  <div class="ank"><button id="aS" role="switch"><svg class="ic" aria-hidden="true"><use href="#i-ses"/></svg><span>Ses</span></button><button id="aM" role="switch"><svg class="ic" aria-hidden="true"><use href="#i-muzik"/></svg><span>Müzik</span></button></div>
+  <div class="grf" role="radiogroup" aria-label="Grafik"><b>Grafik</b><div></div><p role="status"></p></div>
+  </div><div class="tus" id="tusA"></div></div>
+  <p id="masaN">Masaüstüne kurmak için oyunu Claude masaüstü uygulamasında aç.</p>
+  <div class="sr"><button class="bt" id="aT"><svg class="ic" aria-hidden="true"><use href="#i-tekrar"/></svg>Tuşları sıfırla</button><button class="bt al" data-git="menu">Tamam</button></div></div></section>
+<section id="kupa" class="ek koyu"><div class="kutu"><h2 id="kupB">Kupa yolu</h2><img src="g/kupa.webp" alt=""><div id="yol"></div><div class="sr"><button class="bt" data-git="menu"><svg class="ic" aria-hidden="true"><use href="#i-ev"/></svg>Menü</button><button class="bt al buy" id="kupO">Maça çık</button></div></div></section>
+<section id="ara" class="ek"><p id="araD" role="status"></p><button class="bt" id="araI">İptal</button></section>
+<section id="online" class="ek koyu"><div class="bas"><button class="ib" data-git="menu" aria-label="Ana menüye dön"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2 lang="en">Online</h2><span class="onDur" id="onDur" role="status"></span></div>
+ <div class="onG"><div class="pnl onS"><canvas id="onBen"></canvas><label>Oyuncu adın<input id="onAd" maxlength="14" autocomplete="off" spellcheck="false"></label><div class="onK"><span>Arkadaş kodun<b id="onKod"></b></span><button class="bt kc" id="onKopya">Kopyala</button></div></div>
+ <div class="onO"><button class="bt al buy" id="onHizli">Hızlı maç</button><p id="onAra" role="status"></p><button class="bt mv" id="onKur">Lobi kur</button><form id="onF"><input id="onGir" maxlength="7" placeholder="Lobi kodu" aria-label="Lobi kodu" autocomplete="off" spellcheck="false"><button class="bt" id="onKat">Katıl</button></form><p id="onYok" hidden>Online için oyunu claude.ai bağlantısından, hesabınla giriş yapmış hâlde açman gerekir. Diğer modlar her yerde çalışır.</p></div>
+ <div class="pnl onR"><form id="onAF"><input id="onArk" maxlength="8" placeholder="Arkadaş kodu" aria-label="Arkadaş kodu" autocomplete="off" spellcheck="false"><button class="bt al">Arkadaş ekle</button></form><div id="onL"></div></div></div></section>
+<section id="lobi" class="ek koyu"><div class="bas"><button class="ib" id="lbCik" aria-label="Lobiden çık"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2>Lobi</h2><div class="lbK" id="lbK">Lobi kodu <b id="lbKod"></b><button class="bt kc" id="lbKopya">Kopyala</button></div></div>
+ <div class="lbG"><div class="pnl lbP"><canvas id="lb0"></canvas><div id="lb0A"></div><div class="lbO"><button class="ib" id="lbG" aria-label="Önceki karakter"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><button class="ib" id="lbI" aria-label="Sonraki karakter"><svg class="ic" aria-hidden="true"><use href="#i-ileri"/></svg></button></div></div><strong>VS</strong><div class="pnl lbP kr" id="lb1"><canvas id="lb1C"></canvas><div id="lb1A"></div></div></div>
+ <div class="lbD" id="lbD"></div><div class="alt_"><div class="gr">Süre<div id="lbSure"></div></div><div class="gr">Güçler<div id="lbEsit"></div></div><button class="bt al buy" id="lbB"></button></div></section>
+<section id="mola" class="ek koyu"><div class="kutu"><h2>Mola</h2><div class="grf" role="radiogroup" aria-label="Grafik"><b>Grafik</b><div></div><p role="status"></p></div><div class="sr"><button class="bt al" id="mD"><svg class="ic" aria-hidden="true"><use href="#i-oynat"/></svg>Devam</button><button class="bt mv" id="mB"><svg class="ic" aria-hidden="true"><use href="#i-tekrar"/></svg>Baştan</button><button class="bt" data-git="menu"><svg class="ic" aria-hidden="true"><use href="#i-ev"/></svg>Menü</button></div></div></section>
+<section id="son" class="ek"><div class="kutu"><h2 id="sonB"></h2><div class="skb"><canvas id="son0"></canvas><div><div id="sonS"></div></div><canvas id="son1"></canvas></div><p id="sonA"></p><div id="sonO"></div><div class="sr"><button class="bt" data-git="menu"><svg class="ic" aria-hidden="true"><use href="#i-ev"/></svg>Menü</button><button class="bt mv" id="sK">Karakter seç</button><button class="bt al" id="sD"></button></div></div></section>
+
+<section id="magaza" class="ek koyu"><div class="bas"><button class="ib" data-git="menu" aria-label="Ana menüye dön"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2>Mağaza</h2><div class="cuz" id="cuzS"></div></div><div class="mg"><nav class="ray" id="mgS"></nav><div id="mgR"></div></div></section>
+<section id="dolap" class="ek koyu"><div class="bas"><button class="ib" data-git="menu" aria-label="Ana menüye dön"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2>Dolap</h2><div class="cuz" id="cuzD"></div></div><div class="mg"><div class="ben" id="ben"></div><div class="sag"><div class="skm" id="dlS"></div><div class="dty" id="dty"></div><div class="izg" id="izg"></div></div></div></section>
+<section id="ac" class="ek"><canvas id="acP" role="button" tabindex="0" aria-label="Paketi aç"></canvas><div id="acO"></div><div class="sr" id="acB"></div></section>
+<section id="kazi" class="ek koyu"><div class="kzz"><img id="kazT_" src="g/t_kazi.webp" alt="Kazı Kazan"><div class="blt"><b id="kazB"></b><p id="kazP"></p><div id="kazK"><canvas id="kazA"></canvas><canvas id="kazU"></canvas></div></div><img id="kazC" src="g/bpara.webp" alt=""><div id="kazR"></div><div class="sr" id="kazD"></div></div></section>
+<div id="davet" class="kutu" role="alertdialog" aria-labelledby="davA" hidden><b id="davA"></b><div class="sr"><button class="bt al" id="davE">Katıl</button><button class="bt" id="davH">Şimdi değil</button></div></div>
+<div id="bild" role="status"></div>
+
+<script src="data.js?v=2c25d4fa75"></script><script src="ses.js?v=2c25d4fa75"></script><script src="gfx.js?v=2c25d4fa75"></script><script src="ruzgar.js?v=2c25d4fa75"></script><script src="sahne.js?v=2c25d4fa75"></script><script src="grafik.js?v=2c25d4fa75"></script><script src="ag.js?v=2c25d4fa75"></script><script src="oyun.js?v=2c25d4fa75"></script><script src="ui.js?v=2c25d4fa75"></script><script src="ara.js?v=2c25d4fa75"></script><script src="baglan.js?v=2c25d4fa75"></script><script src="online.js?v=2c25d4fa75"></script><script src="masa.js?v=2c25d4fa75"></script><script type="module" src="magaza.js?v=2c25d4fa75"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+import re
+NAD="""0 Siber Kulaklık,1 Buz Kristali Krampon,2 Kızıl Anka Kuyruğu,3 Matris Yaka,4 Faraon Tacı,5 Şimşekli Kaplan Kuyruğu,6 Yarasa Vampir Yakası,7 Kanatlı Krampon,8 Boynuzlu Viking Miğferi,9 Elmas Gerdanlık,10 Siber Kabuto,11 Foton Krampon,12 Kozmik Kuyruk,13 Altın Aslan Yakası,14 Buharlı Kask,15 Meka Kol Kuyruk,16 Buzul Yakası,17 Çatlak Lav Krampon,18 Saray Sarığı,19 Filament Yaka,20 Elmas Taç,21 Elmas Krampon,22 Kristal Kuyruğu,23 Elmas Yaka,24 Kraliyet Kaskı,25 Işık Kuyruğu,26 Gökkuşağı Yakası,27 Yıldızlı Krampon,28 Büyülü Şapka,29 Aura Yakası,30 Siber Alınlık,31 Plazma Krampon,32 Volkan Kuyruğu,33 Cyber Yaka,34 Buharlı Şapka,35 Kar Kutup Kuyruğu,36 Antik Mısır Yakası,37 Altın Ejder Krampon,38 Şeytan Boynuzu,39 Doğa Yakası,40 Neon Siber Kask,41 Zehirli Toksik Krampon,42 Rakun Kuyruğu,43 Kürk Yaka,44 Altın Faraon Başlığı,45 Buharlı Kuyruk,46 Çelik Dikenli Yaka,47 Kaplan Krampon,48 Mavi Köpekbalığı Şapkası,49 Elektrikli Plazma Yakası,50 Şövalye Miğferi,51 Yıldız Krampon,52 Alevli Ejder Kuyruğu,53 Sihirli Yaka,54 Kovboy Şapkası,55 Kurt Kuyruğu,56 İnci Kolye,57 Çelik Krampon,58 Kedi Kulakları,59 Ateş Yakası,60 Korsan Bere,61 Ateş Krampon,62 Yılan Kuyruğu,63 Kral Yakası,64 Uzay Kaskı,65 Kızıl Tilki Kuyruğu,66 Zırh Yakası,67 Gökkuşağı Krampon,68 Aslan Şapkası,69 Elmas Kolye,70 Samuray Kaskı,71 Neon Krampon,72 Gölge Kuyruğu,73 Büyücü Yakası,74 Kraliçe Tacı,75 Kedi Kuyruğu,76 Roket Yakası,77 Sivri Buzul Krampon,78 Panda Şapkası,79 Altın Zincir"""
+# l efsanevi (altın), s süper (mor/kırmızı), r nadir (mavi) — kart renkleri
+R=('lsrll'+'rlsss')*2+'ssrll'+'rlsss'+'lsrsl'+'rlsss'+'lsrll'+'srslr'+'lsssl'+'rrsls'+('lsrll'+'srslr')*2
+T=str.maketrans('çğıöşüÇĞİÖŞÜ','cgiosucgiosu')
+AD=[]
+for i,s in enumerate(NAD.split(',')):
+    n,ad=s.strip().split(' ',1);assert int(n)==i;AD.append((re.sub('[^a-z0-9]+','_',ad.translate(T).lower())+'_y',ad,R[i]))
+assert len(AD)==len(R)==80

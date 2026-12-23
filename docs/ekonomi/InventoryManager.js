@@ -1,4 +1,4 @@
-import { ACCESSORY_SLOTS } from './ItemDatabase.js?v=c2e15e466e';
+import { ACCESSORY_SLOTS } from './ItemDatabase.js?v=eedca566af';
 
 /**
  * Cüzdan, sahip olunan eşyalar, yükseltme ve kuşanma. DOM bilmez.
@@ -13,7 +13,7 @@ const fail = reason => ({ ok: false, reason });
 const isPositiveInt = n => Number.isInteger(n) && n > 0;
 
 export class InventoryManager {
-  /** @param {import('./ItemDatabase.js?v=c2e15e466e').ItemDatabase} db @param {import('./SaveManager.js?v=c2e15e466e').SaveManager} saveManager */
+  /** @param {import('./ItemDatabase.js?v=eedca566af').ItemDatabase} db @param {import('./SaveManager.js?v=eedca566af').SaveManager} saveManager */
   constructor(db, saveManager) {
     this.db = db;
     this.saves = saveManager;
@@ -104,6 +104,15 @@ export class InventoryManager {
     return result;
   }
 
+  /** Kale görünümü bir kez alınır; seviyesi ve parçası yoktur. */
+  addGoal(id) {
+    if (!this.db.getGoal(id)) return fail('UNKNOWN_ITEM');
+    if (this._find('goals', id)) return fail('ALREADY_OWNED');
+    this._d.goals.push({ id });
+    this._commit();
+    return { ok: true, outcome: 'NEW', id };
+  }
+
   /** Güç kartı: kullanım hakkı verir. Sahip olunan güçte kart sayısı kadar parça da ekler. */
   addPower(id, amount = 1, level = 1) {
     const def = this.db.getPower(id);
@@ -169,7 +178,7 @@ export class InventoryManager {
   /** Sonraki seviyenin bedeli. En üst seviyede ya da sahip değilken null. @param {'characters'|'accessories'|'powers'} table */
   getUpgradeCost(table, id) {
     const owned = this._find(table, id);
-    if (!owned) return null;
+    if (!owned || table === 'goals') return null;
     if (table === 'powers') {
       const next = this.db.getPower(id).levels.find(l => l.level === owned.level + 1);
       return next ? { level: next.level, shards: next.shardsRequired, coins: next.coinCost } : null;
@@ -213,6 +222,14 @@ export class InventoryManager {
   unequipAccessory(slot) {
     if (!ACCESSORY_SLOTS.includes(slot)) return fail('INVALID_SLOT');
     this._d.equipped[slot + 'Id'] = '';
+    this._commit();
+    return { ok: true };
+  }
+
+  /** id = '' sahanın kendi kalesine döner. */
+  equipGoal(id) {
+    if (id && !this._find('goals', id)) return fail('NOT_OWNED');
+    this._d.equipped.goalId = id;
     this._commit();
     return { ok: true };
   }
@@ -272,6 +289,7 @@ export class InventoryManager {
     const leveled = o => ({ id: o.id, level: int(o.level, 1, maxLevel), shards: int(o.shards, 0) });
     d.characters = clean(d.characters, id => this.db.getCharacter(id), leveled);
     d.accessories = clean(d.accessories, id => this.db.getAccessory(id), leveled);
+    d.goals = clean(d.goals, id => this.db.getGoal(id), o => ({ id: o.id }));
     d.powers = clean(d.powers, id => this.db.getPower(id), o => ({ id: o.id, level: int(o.level, 1, maxPowerLevel), shards: int(o.shards, 0), stock: int(o.stock, 0) }));
     d.boosters = clean(d.boosters, id => this.db.getBooster(id), o => ({ id: o.id, count: int(o.count, 0) }));
     d.packTimers = clean(d.packTimers, id => this.db.getPack(id), o => ({ id: o.id, lastOpenedAt: int(o.lastOpenedAt, 0) }));
@@ -281,6 +299,7 @@ export class InventoryManager {
       const id = e[slot + 'Id'];
       if (id && (!this._find('accessories', id) || this.db.getAccessory(id).slot !== slot)) e[slot + 'Id'] = '';
     }
+    if (!this._find('goals', e.goalId)) e.goalId = '';
     e.powerIds = Array.from({ length: powerSlots }, (_, i) => {
       const id = e.powerIds[i];
       return this._find('powers', id) && e.powerIds.indexOf(id) === i ? id : '';

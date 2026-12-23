@@ -93,18 +93,24 @@ function kar_(c,t,on){c.fillStyle=on?'rgba(255,255,255,.8)':'rgba(255,255,255,.6
 /* ================= KALE =================
    Direkler saha resminden kesilmiştir. File her karede çözülen yaylı bir ağdır: top iterse esner, direğe vurunca titrer. */
 const KG=[null,null],KSX=1.1;
+/* Kale görünümleri (KALE, data.js): mağazadan alınır, oyuncunun savunduğu kaleye konur. Yalnız görüntüdür:
+   topun durduğu yer (agX) her zaman saha kalesinden (PA) hesaplanır, iki cihaz görünümden etkilenmez. */
+const KIM={};
+function kaleHazir(id){const g=KALE[id];if(!g)return true;let r=KIM[g.q];if(!r){r=KIM[g.q]={};for(const k of['a','o']){const m=new Image();m.onload=()=>r[k]=m;m.onerror=()=>{setTimeout(()=>{if(KIM[g.q]==r)delete KIM[g.q]},3000)};m.src='k/'+g.q+k+'.webp'}}return!!(r.a&&r.o)}
+const kaleNo=s=>{const e=M&&M.p&&M.p[s]&&M.p[s].P.eq,k=e&&e.k;return k&&KALE[k]&&kaleHazir(k)?k:''};
+const kaleKose=g=>{const P=[];for(let j=0;j<16;j+=2)P.push([g.n[j],g.n[j+1]]);return P};
 // köşe sırası: ön direk üst/alt, arka direk üst/alt, yan arka üst/alt, uzak arka üst/alt
-function kaleKur(T){for(const s of[0,1]){const sy=GHT/(T.m[1]-T.bar),P=[];for(let j=0;j<16;j+=2)P.push([GX+(T.n[j]-T.m[0])*KSX,G+(T.n[j+1]-T.m[1])*sy]);
- const[Nt,Nb,Ft,Fb,At,Ab,Ct,Cb]=P,ag=(a,b,d,e,nu,nv,al,w,on)=>{const N=(nu+1)*(nv+1),q={nu,nv,al,w,on,x0:new Float32Array(N),y0:new Float32Array(N),x:new Float32Array(N),y:new Float32Array(N),vx:new Float32Array(N),vy:new Float32Array(N)};
+function agKur(P){const[Nt,Nb,Ft,Fb,At,Ab,Ct,Cb]=P,ag=(a,b,d,e,nu,nv,al,w,on)=>{const N=(nu+1)*(nv+1),q={nu,nv,al,w,on,x0:new Float32Array(N),y0:new Float32Array(N),x:new Float32Array(N),y:new Float32Array(N),vx:new Float32Array(N),vy:new Float32Array(N)};
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,v=j/nv,n=j*(nu+1)+i;q.x0[n]=lerp(lerp(a[0],b[0],u),lerp(d[0],e[0],u),v);q.y0[n]=lerp(lerp(a[1],b[1],u),lerp(d[1],e[1],u),v)}return q};
- KG[s]={T,sy,P,a:0,va:0,b:0,vb:0,kar:[],
-  uzak:ag(Ct,Ft,Cb,Fb,7,13,.5,1.5),ust:ag(At,Ct,Nt,Ft,8,5,.6,1.5),arka:ag(At,Ct,Ab,Cb,9,14,.72,1.7),yan:ag(At,Nt,Ab,Nb,7,13,.95,2,1)}}}
+ return{uzak:ag(Ct,Ft,Cb,Fb,7,13,.5,1.5),ust:ag(At,Ct,Nt,Ft,8,5,.6,1.5),arka:ag(At,Ct,Ab,Cb,9,14,.72,1.7),yan:ag(At,Nt,Ab,Nb,7,13,.95,2,1)}}
+function kaleKur(T,s_){for(const s of s_==null?[0,1]:[s_]){const sy=GHT/(T.m[1]-T.bar),PA=[],id=kaleNo(s),S=KALE[id]||null;for(let j=0;j<16;j+=2)PA.push([GX+(T.n[j]-T.m[0])*KSX,G+(T.n[j+1]-T.m[1])*sy]);
+ const P=S?kaleKose(S):PA;KG[s]={T,sy,P,PA,S,id,a:0,va:0,b:0,vb:0,kar:[],...agKur(P)}}}
 const agList=K=>[K.uzak,K.ust,K.arka,K.yan];
 // (x,y) çevresini (ix,iy) hızıyla iter; koordinat sol kale düzenindedir
 function agVur(q,x,y,r,ix,iy){const w=q.nu+1;for(let j=1;j<q.nv;j++)for(let i=1;i<q.nu;i++){const n=j*w+i,d=((q.x0[n]-x)**2+(q.y0[n]-y)**2)/(r*r);if(d<6){const e=Math.exp(-d);q.vx[n]+=ix*e;q.vy[n]+=iy*e}}}
 function kaleVur(s,g,x,y){const K=KG[s];if(!K)return;const X=s?W-x:x;K.va+=g*6*(X>GX-30?-1:.6);K.vb+=g*270;for(const q of agList(K))agVur(q,X,y,70,rnd(60,-60)*g-60*g,g*330);
- agVur(K.ust,X,y,90,0,g*260);if(K.T.kar)for(let j=0;j<10+g*16;j++)fx({x:x+rnd(70,-70),y:y-6,vx:rnd(120,-120),vy:rnd(20,-160),g:620,tip:'kar',c:'#f4faff',s:rnd(9,4),om:rnd(1,.5),vr:5});
- else for(let j=0;j<5+g*7;j++)fx({x:x+rnd(20,-20),y,vx:rnd(200,-200),vy:-rnd(200),g:700,c:K.T.no>6?'#d9a05a':'#ffffff',s:rnd(6,3),om:rnd(.5,.25)})}
+ agVur(K.ust,X,y,90,0,g*260);if(K.T.kar&&!K.S)for(let j=0;j<10+g*16;j++)fx({x:x+rnd(70,-70),y:y-6,vx:rnd(120,-120),vy:rnd(20,-160),g:620,tip:'kar',c:'#f4faff',s:rnd(9,4),om:rnd(1,.5),vr:5});
+ else for(let j=0;j<5+g*7;j++)fx({x:x+rnd(20,-20),y,vx:rnd(200,-200),vy:-rnd(200),g:700,c:K.S?K.S.f:K.T.no>6?'#d9a05a':'#ffffff',s:rnd(6,3),om:rnd(.5,.25)})}
 // topun fileye ilk değdiği an: sert bir dalga yayılır
 function agCarp(s,x,y,vx,vy){const K=KG[s];if(!K)return;SES.ag();const g=clamp(Math.abs(vx)/700,.45,1.3);agVur(K.arka,x-30,y,62,-1500*g,vy*.5);agVur(K.yan,x-10,y,80,-420*g,260*g);agVur(K.uzak,x,y,90,-420*g,160*g);agVur(K.ust,x-20,y-60,110,-120*g,-520*g);K.va-=4.5*g;K.vb-=110*g}
 function agCoz(q,dt,K,s,t){const w=q.nu+1,k=2300,m=dt/2,b=M.top,bx=s?W-b.x:b.x,ic=M.hal!='oyun'&&bx<GX+6&&b.y>G-GHT-20;
@@ -115,13 +121,24 @@ function agCoz(q,dt,K,s,t){const w=q.nu+1,k=2300,m=dt/2,b=M.top,bx=s?W-b.x:b.x,i
 function kaleAdim(dt){for(const s of[0,1]){const K=KG[s];if(!K)continue;for(const q of agList(K))agCoz(q,dt,K,s,M.t+s*3);
  K.va+=(-K.a*900-K.va*7)*dt;K.a+=K.va*dt;K.vb+=(-K.b*1500-K.vb*9)*dt;K.b+=K.vb*dt}}
 // topun derinlik düzleminde arka filenin dinlenme yeri
-const agX=(s,y)=>{const K=KG[s];if(!K)return 0;const P=K.P,v=clamp((y-P[4][1])/(P[5][1]-P[4][1]),0,1);return lerp((P[4][0]+P[6][0])/2,(P[5][0]+P[7][0])/2,v)};
+const agX=(s,y)=>{const K=KG[s];if(!K)return 0;const P=K.PA,v=clamp((y-P[4][1])/(P[5][1]-P[4][1]),0,1);return lerp((P[4][0]+P[6][0])/2,(P[5][0]+P[7][0])/2,v)};
 function agCiz(c,q,T){const w=q.nu+1,X=n=>q.x0[n]+q.x[n],Y=n=>q.y0[n]+q.y[n];c.beginPath();
  // ipler düğümden düğüme hafif sarkar
  for(let j=0;j<=q.nv;j++)for(let i=0;i<=q.nu;i++){const n=j*w+i,x=X(n),y=Y(n);if(i<q.nu){const a=X(n+1),b=Y(n+1);c.moveTo(x,y);c.quadraticCurveTo((x+a)/2,(y+b)/2+2.6,a,b)}if(j<q.nv){c.moveTo(x,y);c.lineTo(X(n+w),Y(n+w))}}
  c.lineCap='round';c.globalAlpha=q.al*.55;c.lineWidth=q.w+1.9;c.strokeStyle='#0b1230';c.stroke();c.globalAlpha=q.al;c.lineWidth=q.w;c.strokeStyle=T.net;c.stroke();
  if(q.on){c.fillStyle='#ffffff';c.beginPath();for(let j=1;j<q.nv;j++)for(let i=1;i<q.nu;i++){const n=j*w+i,x=X(n),y=Y(n);c.moveTo(x+1.9,y);c.arc(x,y,1.9,0,TAU)}c.fill()}c.globalAlpha=1}
-function goal(c,s,on,T){let K=KG[s];if(!K||K.T!=T){kaleKur(T);K=KG[s]}const R=SR[SAHA.indexOf(T)],P=K.P,odun=T.no>6;c.save();if(s){c.translate(W,0);c.scale(-1,1)}
+const kaleTit=(c,K)=>{c.translate(GX-40,G);c.transform(1,0,K.a*.16,1+K.b*.0022,0,0);c.translate(-(GX-40),-G)};
+function kaleCiz(c,K,s,on){const S=K.S,P=K.P,r=KIM[S.q],T={net:S.f};c.save();if(s){c.translate(W,0);c.scale(-1,1)}
+ if(!on){c.fillStyle='rgba(6,8,28,.26)';poly(c,...P[1],...P[3],...P[7],...P[5]);c.fill();kaleTit(c,K);agCiz(c,K.uzak,T);agCiz(c,K.arka,T);agCiz(c,K.ust,T);c.drawImage(r.a,-12,270,300,420)}
+ else{kaleTit(c,K);agCiz(c,K.yan,T);c.drawImage(r.o,-12,270,300,420);kaleIsik(c,S,M?M.t:mt)}c.restore()}
+// mağaza ve dolap: bir kalenin bütün hâli, ara tuvalde saklanır
+const KON={};
+function kaleOn(id){const S=KALE[id];if(KON[id])return KON[id];if(!S||!kaleHazir(id))return null;const[v,c]=cvs(600,840),r=KIM[S.q],K=agKur(kaleKose(S)),T={net:S.f};c.scale(2,2);c.translate(12,-270);
+ for(const k of['uzak','arka','ust'])agCiz(c,K[k],T);c.drawImage(r.a,-12,270,300,420);agCiz(c,K.yan,T);c.drawImage(r.o,-12,270,300,420);return KON[id]=v}
+// ışıklı süsler: nefes alan parıltı, alevlerde yükselen kıvılcım
+function kaleIsik(c,S,t){if(!S.i.length)return;c.globalCompositeOperation='lighter';S.i.forEach(([x,y,r,k,kv],n)=>{const q=RM?.5:.5+.5*Math.sin(t*(kv?7.3:2.1)+n*2.4)*(kv?.6+.4*Math.sin(t*17+n):1);gl_(c,k,x,y,r*(.9+q*.16),.2+q*.26);
+ if(kv&&!HAFIF&&!RM)for(let j=0;j<4;j++){const u=(t*(.5+j*.07)+j*.27+n*.4)%1;gl_(c,k,x+Math.sin(j*5+t*2.2)*r*.3,y-r*.2-u*r*1.5,4.2*(1-u*.5),(1-u)*.9)}});c.globalCompositeOperation='source-over'}
+function goal(c,s,on,T){let K=KG[s];if(!K||K.T!=T||K.id!=kaleNo(s)){kaleKur(T,K&&K.T==T?s:null);K=KG[s]}if(K.S)return kaleCiz(c,K,s,on);const R=SR[SAHA.indexOf(T)],P=K.P,odun=T.no>6;c.save();if(s){c.translate(W,0);c.scale(-1,1)}
  // çarpınca bütün kale tabanından yaylanır
  const tit=()=>{c.translate(GX-40,G);c.transform(1,0,K.a*.16,1+K.b*.0022,0,0);c.translate(-(GX-40),-G)};
  const kare=(x0,x1)=>{if(!R||!R.hazir)return;const L=GX+(-10-T.m[0])*KSX,U=G+(480-T.m[1])*K.sy,S=492/246,a=(x0-L)/KSX*S,b=(x1-L)/KSX*S;c.drawImage(R.ka,Math.max(0,a),0,Math.min(R.ka.width,b)-Math.max(0,a),544,L+Math.max(0,a)/S*KSX,U,(Math.min(R.ka.width,b)-Math.max(0,a))/S*KSX,544/S*K.sy)};

@@ -1,4 +1,4 @@
-const fs=require('fs');const CH=new Function(fs.readFileSync('site/data.js','utf8')+';return CH')();
+const fs=require('fs');const[CH,KALE]=new Function(fs.readFileSync('site/data.js','utf8')+';return[CH,KALE]')();
 const RAR={7:'common',8:'rare',9:'legendary',10:'super'},B={common:[1,1,1],rare:[1.05,1.05,1.05],legendary:[1.12,1.1,1.1],super:[1.2,1.2,1.15]};
 const slug=s=>s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g,c=>({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u'})[c]).replace(/[^a-z0-9]+/g,'_');
 const bonus=([a,b,c])=>({coinMultiplier:a,fanMultiplier:b,xpMultiplier:c});
@@ -13,7 +13,7 @@ const accessories=[
  ...ac('tail',[['ip_kuyruk','İp Kuyruk','common',[0,0,0,.3],[1,1,1]],['tilki_kuyrugu','Tilki Kuyruğu','rare',[.3,0,0,.4],[1.02,1.02,1]],['anka_tuyu','Anka Tüyü','legendary',[.2,.5,0,.6],[1.04,1.06,1]],['karadelik','Karadelik Girdabı','super',[.3,.4,.4,1],[1.1,1.05,1.05]]])];
 // Gemini kartlarından gelen 70 eşya: stat, slot ve nadirlikten üretilir
 {const Y={h:'hat',s:'shoes',t:'tail',y:'collar'},Q={c:'common',r:'rare',l:'legendary',s:'super'},T={common:.35,rare:.8,legendary:1.5,super:2.4},K=['speed','jump','shotPower','size'],ANA={hat:1,shoes:0,tail:0,collar:3},r1=x=>Math.round(x*10)/10;
-for(const[n,y,q,id,name]of JSON.parse(fs.readFileSync('esya.json','utf8'))){const slot=Y[y],rarity=Q[q],b=T[rarity],s={speed:0,jump:0,shotPower:0,size:0},a=ANA[slot],k=(a+1+n%3)%4;s[K[a]]=r1(b*.62);s[K[k]]=r1(b*.38);const m=[0,.03,.06,.1][Object.keys(T).indexOf(rarity)],w=n%3;
+for(const[n,y,q,id,name]of JSON.parse(fs.readFileSync('araclar/esya.json','utf8'))){const slot=Y[y],rarity=Q[q],b=T[rarity],s={speed:0,jump:0,shotPower:0,size:0},a=ANA[slot],k=(a+1+n%3)%4;s[K[a]]=r1(b*.62);s[K[k]]=r1(b*.38);const m=[0,.03,.06,.1][Object.keys(T).indexOf(rarity)],w=n%3;
  accessories.push({id:'acc_'+id,name,slot,rarity,season:n<10?'kis':'',imageId:n,shopCoins:FY[rarity],assetKey:'a/'+n+'.webp',baseStats:s,bonus:bonus([1+(w==0?m:m/2),1+(w==1?m:m/2),1+(w==2?m:m/2)].map(x=>Math.round(x*100)/100))})}}
 // [id, ad, tür, nadirlik, açıklama, süre1, süreArtışı, bekleme1, beklemeAzalışı, şiddet1, şiddetArtışı]
 const powers=[
@@ -46,12 +46,14 @@ const packs=[
  pk('mega_aksesuar','Mega Aksesuar Paketi','special','diamonds',350,0,10,[D('accessory','legendary',50,3,6,1,1),D('accessory','super',50,2,5,1,1)]),
  pk('guc','Güç Paketi','power','coins',400,0,3,[D('power','common',62,1,1,2,4),D('power','rare',28,1,1,1,3),D('power','legendary',8,1,1,1,2),D('power','super',2,1,1,1,1)]),
  pk('guc_buyuk','Büyük Güç Paketi','power','diamonds',60,0,5,[D('power','common',30,1,2,3,6),D('power','rare',38,1,2,2,5),D('power','legendary',22,1,1,2,4),D('power','super',10,1,1,1,3)])];
+// Kale görünümleri: data.js içindeki KALE'den; altınla alınır
+const KFY={c:['common',500],r:['rare',1500],l:['legendary',3500],s:['super',7000]},goals=Object.entries(KALE).map(([id,g])=>({id,name:g.ad,rarity:KFY[g.r][0],imageId:g.q,shopCoins:KFY[g.r][1]}));
 const data={schemaVersion:1,
  config:{maxLevel:7,maxPowerLevel:5,powerSlots:3,levelDropDecay:.5},
  starter:{coins:1000,diamonds:100,characterId:'char_alev',accessoryIds:['acc_toprak_saha'],powerIds:['pow_ates_topu','pow_dev_top','pow_bomba'],powerStock:5},
  rarities:[['common','Sıradan','#8fa9dc',8,60,1],['rare','Nadir','#3a9bf0',6,150,1.6],['legendary','Efsanevi','#f7a01c',5,400,2.6],['super','Süper','#d64af0',4,900,4]].map(([id,name,color,duplicateShards,maxedCoins,upgradeCostMultiplier],order)=>({id,name,color,order,duplicateShards,maxedCoins,upgradeCostMultiplier})),
  levels:[[1,0,0,1],[2,10,200,1.06],[3,20,500,1.12],[4,40,1100,1.19],[5,80,2400,1.26],[6,150,5000,1.34],[7,300,10000,1.43]].map(([level,shardsRequired,coinCost,statMultiplier])=>({level,shardsRequired,coinCost,statMultiplier})),
- characters,accessories,powers:P,packs,
+ characters,accessories,goals,powers:P,packs,
  boosters:[['cift_altin','2x Altın','coinMultiplier',2,300],['cift_taraftar','2x Taraftar','fanMultiplier',2,250],['ekstra_sure','Ekstra Süre','extraTime',15,200],['dolu_enerji','Dolu Başla','startEnergy',100,350]].map(([id,name,effect,value,coinPrice])=>({id:'boost_'+id,name,effect,value,coinPrice})),
  currencyExchange:[['avuc','Bir Avuç Altın',10,1000],['kese','Altın Kesesi',45,5000],['sandik','Altın Sandığı',160,20000]].map(([id,name,diamonds,coins])=>({id:'exch_'+id,name,diamonds,coins})),
  scratchCards:[

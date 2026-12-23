@@ -17,7 +17,7 @@ const say = n => Math.round(n).toLocaleString('tr-TR'), renk = r => db.getRarity
 const urls = {}, SIMG = { altin: 'g/para.webp', elmas: 'g/gem.webp', kese: 'g/yigin.webp', sandik: 'g/sandik.webp' }, sim = n => `<img alt="" src="${SIMG[n] || (urls[n] ||= simge(n).toDataURL())}">`, ikon = id => `<img alt="" src="${urls[id] ||= gucIkon(id).toDataURL()}">`;
 const HATA = { NOT_ENOUGH_COINS: 'Altın yetmiyor', NOT_ENOUGH_DIAMONDS: 'Elmas yetmiyor', NOT_ENOUGH_SHARDS: 'Parça yetmiyor', ON_COOLDOWN: 'Paket henüz hazır değil' };
 const statTr = s => ({ hiz: s.speed, zip: s.jump, sut: s.shotPower, den: s.size });
-const eqOf = e => ({ g: e.glassesId, h: e.hatId, s: e.shoesId, t: e.tailId, y: e.collarId });
+const eqOf = e => ({ g: e.glassesId, h: e.hatId, s: e.shoesId, t: e.tailId, y: e.collarId, k: e.goalId || undefined });
 const aksGor = (id, sinif = '') => RES[id] ? `<img alt="" class="${sinif}" src="a/${RES[id].n}.webp">` : `<canvas data-t="accessory" data-id="${id}"></canvas>`;
 const bonusYaz = b => [['coinMultiplier', 'altın'], ['fanMultiplier', 'taraftar'], ['xpMultiplier', 'XP']].filter(([k]) => b[k] > 1.0001).map(([k, t]) => `+%${Math.round((b[k] - 1) * 100)} ${t}`).join(', ');
 const fiyat = (cur, n) => cur === 'free' ? 'Ücretsiz' : `<span class="pr">${sim(cur === 'coins' ? 'altin' : 'elmas')}${say(n)}</span>`;
@@ -37,7 +37,7 @@ function cuzdan() {
 
 /* ---------- Mağaza ---------- */
 const MASKOT = { pack_gunluk: ['Şampiyon', '#3fae6a'], pack_siradan: ['Korsan', '#7f9ad8'], pack_nadir: ['Ninja', '#2f8ff0'], pack_efsanevi: ['Aslan', '#f09a1c'], pack_super: ['Yıldırım', '#c03cf0'], pack_ozel_karakter: ['', '#e0a01c', 'p_kar2'], pack_ozel_aksesuar: ['', '#9a4ae0', 'p_aks2'], pack_mega_karakter: ['', '#b8641c', 'p_kar1'], pack_mega_aksesuar: ['', '#5a3ad0', 'p_aks1'], pack_guc: ['', '#e0503a'], pack_guc_buyuk: ['', '#7a3ce0'] };
-const SEK = [['ozel', 'Özel paketler', 'g/p_kar2'], ['aks', 'Aksesuarlar', 'a/60'], ['kis', 'Kış özel', 'a/0'], ['paket', 'Karakter paketi', 'g/p_kar1'], ['guc', 'Güç paketi', '', 'pow_ates_topu'], ['kazi', 'Kazı kazan', 'g/bpara'], ['takviye', 'Takviyeler', '', 'pow_zaman_yavaslat'], ['doviz', 'Elmas bozdur', 'g/elmas3']];
+const SEK = [['ozel', 'Özel paketler', 'g/p_kar2'], ['aks', 'Aksesuarlar', 'a/60'], ['kale', 'Kaleler', 'g/kale'], ['kis', 'Kış özel', 'a/0'], ['paket', 'Karakter paketi', 'g/p_kar1'], ['guc', 'Güç paketi', '', 'pow_ates_topu'], ['kazi', 'Kazı kazan', 'g/bpara'], ['takviye', 'Takviyeler', '', 'pow_zaman_yavaslat'], ['doviz', 'Elmas bozdur', 'g/elmas3']];
 const sekIkon = (r, g) => r ? `<img alt="" src="${r}.webp">` : ikon(g);
 let sekme = 'ozel', oran = '', paketGeri = 'magaza';
 // Folyo paket: tırtıklı kenar, parlama, içinden taşan karakter ya da güç ikonları
@@ -63,6 +63,7 @@ function magazaCiz() {
   cuzdan(); $('mgS').innerHTML = SEK.map(([k, a, r, g]) => `<button class="${k === sekme ? 'on' : ''}" data-s="${k}">${sekIkon(r, g)}${a}</button>`).join('');
   const urun = (c, ust, ad, p, b) => `<div class="urn" style="--c:${c}">${ust}<b>${ad}</b>${p}${b}</div>`, dug = (cur, n, a, y = '') => `<button class="bt ${cur === 'diamonds' ? 'mv' : cur === 'free' ? 'ys' : 'al'} ${cur !== 'free' && !inv.canAfford(cur, n) ? 'az' : ''}" ${a}>${y || fiyat(cur, n)}</button>`;
   const kok = $('mgR'); kartlar = []; window.KAR = sekme === 'kis'; $('magaza').classList.toggle('kis', sekme === 'kis');
+  if (sekme === 'kale') return kaleMagaza(kok);
   if (sekme === 'aks') return aksMagaza(kok); if (sekme === 'kis') return kisMagaza(kok);
   kok.innerHTML = (sekme === 'ozel' ? '<img class="tab_" src="g/t_paket.webp" alt="Özel kart paketleri">' : '') + `<div class="raf ${sekme === 'ozel' ? 'dort' : ['kazi', 'doviz', 'takviye', 'guc'].includes(sekme) ? 'orta_' : ''}"></div>`; const R = kok.lastChild;
   if (sekme === 'paket' || sekme === 'guc' || sekme === 'ozel') {
@@ -90,11 +91,36 @@ function aksDugme(d) {
 }
 const deneEq = d => ({ ...eqOf(inv.getEquipped()), ...(d ? { [SLOT[d.slot][1]]: d.id } : {}) });
 const canliAks = kok => [...kok.querySelectorAll('.ak canvas')].map(canli);
+// son gelenler rafın başında
+const aksRaf = () => { const L = db.data.accessories.filter(a => aSlot === 'hepsi' || a.slot === aSlot), y = a => a.imageId > 85; return [...L.filter(y), ...L.filter(a => !y(a))]; };
 function aksMagaza(kok) {
-  const T = db.data.accessories.filter(a => aSlot === 'hepsi' ? a.imageId >= 0 : a.slot === aSlot), ns = Math.ceil(T.length / 10); aSay = clamp(aSay, 0, ns - 1); const L = T.slice(aSay * 10, aSay * 10 + 10);
+  const T = aksRaf(), ns = Math.ceil(T.length / 10); aSay = clamp(aSay, 0, ns - 1); const L = T.slice(aSay * 10, aSay * 10 + 10);
   if (!T.some(a => a.id === aSec)) aSec = L[0].id; const d = db.getAccessory(aSec), k = db.getLevel(inv.getOwned('accessories', aSec)?.level || 1).statMultiplier;
   kok.innerHTML = `<div class="dkn"><div class="den"><div class="sah"><canvas></canvas></div><b>${esc(d.name)}</b><p>${nad(d.rarity)}. ${statYaz(d, k)}${bonusYaz(d.bonus) ? '. ' + bonusYaz(d.bonus) : ''}</p>${aksDugme(d)}</div><div class="sag"><div class="alt2">${AT.map(([s, a]) => `<button class="${s === aSlot ? 'on' : ''}" data-as="${s}">${a}</button>`).join('')}<span>${ns > 1 ? `<button data-sy="-1" aria-label="Önceki sayfa">‹</button>${aSay + 1}/${ns}<button data-sy="1" aria-label="Sonraki sayfa">›</button>` : ''}</span></div><div class="akg">${L.map(aksKart).join('')}</div></div></div>`;
   kartlar = [[kok.querySelector('.den canvas'), EKO.secili(), 1, 1, { eq: deneEq(d) }], ...canliAks(kok)];
+}
+/* ---------- Kale rafı ---------- */
+let kSay = 0, kSec = '', kNad = 'hepsi';
+const KT = [['hepsi', 'Hepsi'], ['common', 'Sıradan'], ['rare', 'Nadir'], ['legendary', 'Efsanevi'], ['super', 'Süper']];
+const kaleRaf = () => db.data.goals.filter(g => kNad === 'hepsi' || g.rarity === kNad).sort((a, b) => a.shopCoins - b.shopCoins);
+const kaleTak = id => inv.getEquipped().goalId === id;
+// kart: hazır olunca bir kez çizilir; ön: saha zemini, oynayan top ve ışıklarla canlı
+function kaleKart(c, on) {
+  const w = c.clientWidth, h = c.clientHeight, e = Math.min(2, devicePixelRatio || 1), W_ = w * e | 0, H_ = h * e | 0; if (!w) return; const id = c.dataset.id;
+  if (!on && c.width === W_ && c.height === H_ && c.dataset.son === id) return; const im = id ? kaleOn(id) : null;
+  if (c.width !== W_ || c.height !== H_) { c.width = W_; c.height = H_; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W_, H_);
+  if (!im) { if (id) { x.translate(W_ / 2, H_ / 2); x.rotate(mt * 4); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3 * e; x.beginPath(); x.arc(0, 0, 11 * e, 0, 4.4); x.stroke(); } return; }
+  const s = Math.min(W_ / 292, H_ / 412); x.translate(W_ / 2, H_ - 412 * s); x.scale(s, s); x.translate(-134, -270);
+  if (on) { golge(x, 130, 640, 130, .4); }
+  x.imageSmoothingQuality = 'high'; x.drawImage(im, -12, 270, 300, 420); if (on) { kaleIsik(x, KALE[id], mt); const b = RM ? 0 : Math.abs(Math.sin(mt * 2.6)) * 66; golge(x, 236, 668, 26 - b * .12, .45); x.drawImage(ballTex(mt * 2.2), 210, 616 - b, 52, 52); }
+  c.dataset.son = id;
+}
+const kaleTuval = (id, y = '') => `<canvas data-t="goal" data-id="${id}" ${y}></canvas>`;
+function kaleMagaza(kok) {
+  const T = kaleRaf(), ns = Math.ceil(T.length / 10); kSay = clamp(kSay, 0, ns - 1); const L = T.slice(kSay * 10, kSay * 10 + 10); if (!T.some(g => g.id === kSec)) kSec = L[0].id;
+  const d = db.getGoal(kSec), o = inv.getOwned('goals', kSec), t = kaleTak(kSec);
+  kok.innerHTML = `<div class="dkn"><div class="den"><div class="sah">${kaleTuval(kSec)}</div><b>${esc(d.name)}</b><p>${nad(d.rarity)} kale. Maçta savunduğun kalede görünür, güce etkisi yoktur.</p>${o ? `<button class="bt ${t ? '' : 'al'}" data-ktak="${d.id}">${t ? 'Çıkar' : 'Tak'}</button>` : `<button class="bt al ${inv.canAfford('coins', d.shopCoins) ? '' : 'az'}" data-kal="${d.id}">Satın al ${fiyat('coins', d.shopCoins)}</button>`}</div><div class="sag"><div class="alt2">${KT.map(([s, a]) => `<button class="${s === kNad ? 'on' : ''}" data-kn="${s}">${a}</button>`).join('')}<span>${ns > 1 ? `<button data-ks="-1" aria-label="Önceki sayfa">‹</button>${kSay + 1}/${ns}<button data-ks="1" aria-label="Sonraki sayfa">›</button>` : ''}</span></div><div class="akg">${L.map(g => { const v = inv.getOwned('goals', g.id), y = db.getRarity(g.rarity).order + 2; return `<button class="ak ${g.id === kSec ? 'secili' : ''} ${kaleTak(g.id) ? 'kusan' : ''}" style="--c:${renk(g.rarity)}" data-ks_="${g.id}" title="${esc(g.name)}"><span class="ik">${v ? '✓' : IK_.al}</span><span class="kr_">${kaleTuval(g.id)}</span><em>${esc(g.name)}</em><span class="yz" aria-label="${y} yıldız">${'★'.repeat(y)}<i>${'★'.repeat(5 - y)}</i></span><span class="ft">${v ? (kaleTak(g.id) ? 'Takılı' : 'Tak') : sim('altin') + say(g.shopCoins)}</span></button>`; }).join('')}</div></div></div>`;
+  kartlar = [[kok.querySelector('.den canvas'), c => kaleKart(c, 1)], ...[...kok.querySelectorAll('.ak canvas')].map(canli)];
 }
 function kisMagaza(kok) {
   const K = db.data.characters.filter(c => c.season === 'kis'), L = db.data.accessories.filter(a => a.season === 'kis'); if (!L.some(a => a.id === aSec)) aSec = L[0].id; const d = db.getAccessory(aSec), k = db.getLevel(inv.getOwned('accessories', aSec)?.level || 1).statMultiplier;
@@ -106,7 +132,12 @@ $('mgR').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.ak) { aSec = d.ak; SES.sec(); magazaCiz(); }
   if (d.as) { aSlot = d.as; aSay = 0; aSec = ''; magazaCiz(); }
-  if (d.sy) { const n = Math.ceil(db.data.accessories.filter(a => aSlot === 'hepsi' ? a.imageId >= 0 : a.slot === aSlot).length / 10); aSay = (aSay + +d.sy + n) % n; aSec = ''; const T = db.data.accessories.filter(a => aSlot === 'hepsi' ? a.imageId >= 0 : a.slot === aSlot); aSec = T[aSay * 10].id; magazaCiz(); }
+  if (d.sy) { const n = Math.ceil(aksRaf().length / 10); aSay = (aSay + +d.sy + n) % n; aSec = ''; const T = aksRaf(); aSec = T[aSay * 10].id; magazaCiz(); }
+  if (d.ks_) { kSec = d.ks_; SES.sec(); magazaCiz(); }
+  if (d.kn) { kNad = d.kn; kSay = 0; kSec = ''; magazaCiz(); }
+  if (d.ks) { const T = kaleRaf(), n = Math.ceil(T.length / 10); kSay = (kSay + +d.ks + n) % n; kSec = T[kSay * 10].id; magazaCiz(); }
+  if (d.kal && sonuc(store.buyItem('goals', d.kal))) { inv.equipGoal(d.kal); SES.hazir(); bildir('Satın aldın ve taktın', 1); magazaCiz(); }
+  if (d.ktak) { inv.equipGoal(kaleTak(d.ktak) ? '' : d.ktak); SES.sec(); magazaCiz(); }
   if (d.sat && sonuc(store.buyItem('accessories', d.sat))) { inv.equipAccessory(d.sat); SES.hazir(); bildir('Satın aldın ve taktın', 1); magazaCiz(); }
   if (d.tak) { giyili(d.tak) ? inv.unequipAccessory(db.getAccessory(d.tak).slot) : inv.equipAccessory(d.tak); SES.sec(); magazaCiz(); }
   if (d.yuk && sonuc(inv.upgrade('accessories', d.yuk))) { SES.hazir(); magazaCiz(); }
@@ -131,7 +162,7 @@ function odulKart(r, i) {
   const c = r.rarity ? renk(r.rarity) : r.type === 'coins' ? '#f0b02a' : '#3fb0ff', cv_ = r.type === 'character' || (r.type === 'accessory' && !RES[r.id]);
   return `<div class="od ${acN > 6 ? 'kck' : ''}" style="--c:${c};animation-delay:${i * .16}s"><span class="kr_">${cv_ ? `<canvas data-t="${r.type}" data-id="${r.id}"></canvas>` : (r.type === 'accessory' ? aksGor(r.id).replace('class="" ', '') : r.type === 'power' ? ikon(r.id) : sim(r.type === 'coins' ? (r.amount > 399 ? 'kese' : 'altin') : 'elmas')).replace('<img', '<img class="bg"')}</span><em>${r.name || (r.type === 'coins' ? 'Altın' : 'Elmas')}</em><i>${odulYazi(r)}</i></div>`;
 }
-const canli = c => c.dataset.t === 'character' ? [c, IX.get(c.dataset.id), .9, 1] : [c, EKO.secili(), 1, 1, { eq: { [SLOT[db.getAccessory(c.dataset.id).slot][1]]: c.dataset.id }}];
+const canli = c => c.dataset.t === 'goal' ? [c, k => kaleKart(k)] : c.dataset.t === 'character' ? [c, IX.get(c.dataset.id), .9, 1] : [c, EKO.secili(), 1, 1, { eq: { [SLOT[db.getAccessory(c.dataset.id).slot][1]]: c.dataset.id }}];
 function paketPatlat() {
   const p = $('acP'); if (!acR || p.className) return; const R = acR; acR = null; p.className = 'titre'; SES.guc();
   setTimeout(() => {
@@ -179,31 +210,32 @@ function kaziBitir() {
 
 /* ---------- Dolap ---------- */
 let dSek = 'characters', dSec = '', gSlot = 0;
-const DS = [['characters', 'Karakter', 's/3'], ['hat', 'Şapka', 'a/60'], ['glasses', 'Gözlük', 'a/82'], ['collar', 'Yaka', 'a/3'], ['shoes', 'Krampon', 'a/57'], ['tail', 'Kuyruk', 'a/74'], ['powers', 'Süper güç', '', 'pow_bomba']];
-const tablo = () => dSek === 'characters' ? 'characters' : dSek === 'powers' ? 'powers' : 'accessories';
-const liste = () => dSek === 'characters' ? db.data.characters : dSek === 'powers' ? db.data.powers : db.data.accessories.filter(a => a.slot === dSek);
-const takili = id => { const e = inv.getEquipped(); return id === e.characterId || e.powerIds.includes(id) || ACCESSORY_SLOTS.some(s => e[s + 'Id'] === id); };
+const DS = [['characters', 'Karakter', 's/3'], ['hat', 'Şapka', 'a/60'], ['glasses', 'Gözlük', 'a/82'], ['collar', 'Yaka', 'a/3'], ['shoes', 'Krampon', 'a/57'], ['tail', 'Kuyruk', 'a/74'], ['goals', 'Kale', 'g/kale'], ['powers', 'Süper güç', '', 'pow_bomba']];
+const tablo = () => dSek === 'characters' ? 'characters' : dSek === 'powers' ? 'powers' : dSek === 'goals' ? 'goals' : 'accessories';
+const liste = () => dSek === 'characters' ? db.data.characters : dSek === 'powers' ? db.data.powers : dSek === 'goals' ? db.data.goals : db.data.accessories.filter(a => a.slot === dSek);
+const takili = id => { const e = inv.getEquipped(); return id === e.characterId || id === e.goalId || e.powerIds.includes(id) || ACCESSORY_SLOTS.some(s => e[s + 'Id'] === id); };
 function dolapCiz() {
   cuzdan(); const e = inv.getEquipped(), T = tablo(), { stats, bonus } = calc.computeEquipped(), L = liste().slice().sort((a, b) => !!inv.getOwned(T, b.id) - !!inv.getOwned(T, a.id)), c = db.getCharacter(e.characterId);
   if (!liste().some(x => x.id === dSec)) dSec = (liste().find(x => takili(x.id)) || L[0]).id;
   $('dlS').innerHTML = DS.map(([k, a, r, g]) => `<button class="${k === dSek ? 'on' : ''}" data-s="${k}">${sekIkon(r, g)}${a}</button>`).join('');
   $('ben').innerHTML = `<div class="sah"><canvas></canvas></div><b>${esc(c.name)}</b><small>${nad(c.rarity)}, seviye ${inv.getOwned('characters', c.id).level}</small>${istat([stats.speed, stats.shotPower, stats.jump, stats.size], 1)}<small>${bonusYaz(bonus) || 'Maç sonu bonusu yok'}</small>`;
-  $('izg').innerHTML = L.map(d => { const o = inv.getOwned(T, d.id), m = o && inv.getUpgradeCost(T, d.id); return `<button class="kut ${o ? '' : 'yok'} ${takili(d.id) ? 'kusan' : ''} ${d.id === dSec ? 'secili' : ''}" style="--c:${renk(d.rarity)}" data-id="${d.id}">${o ? `<span class="lv">${o.level}</span>` : `<span class="kl">${ik('kilit')}</span>`}<span class="kr_">${T === 'powers' ? ikon(d.id) : T === 'accessories' ? aksGor(d.id, 'ag') : `<canvas data-t="character" data-id="${d.id}"></canvas>`}</span><em>${esc(d.name)}</em><i>${o ? (T === 'powers' ? o.stock + ' hak, ' : '') + (m ? `${o.shards}/${m.shards} parça` : 'En üst seviye') : nad(d.rarity)}</i>${m ? `<u style="--v:${Math.min(100, o.shards / m.shards * 100)}%"></u>` : ''}</button>`; }).join('');
+  $('izg').innerHTML = L.map(d => { const o = inv.getOwned(T, d.id), m = o && inv.getUpgradeCost(T, d.id); return `<button class="kut ${o ? '' : 'yok'} ${takili(d.id) ? 'kusan' : ''} ${d.id === dSec ? 'secili' : ''}" style="--c:${renk(d.rarity)}" data-id="${d.id}">${o ? (T === 'goals' ? '' : `<span class="lv">${o.level}</span>`) : `<span class="kl">${ik('kilit')}</span>`}<span class="kr_">${T === 'powers' ? ikon(d.id) : T === 'accessories' ? aksGor(d.id, 'ag') : T === 'goals' ? kaleTuval(d.id) : `<canvas data-t="character" data-id="${d.id}"></canvas>`}</span><em>${esc(d.name)}</em><i>${o && T === 'goals' ? (takili(d.id) ? 'Takılı' : 'Senin') : o ? (T === 'powers' ? o.stock + ' hak, ' : '') + (m ? `${o.shards}/${m.shards} parça` : 'En üst seviye') : nad(d.rarity)}</i>${m ? `<u style="--v:${Math.min(100, o.shards / m.shards * 100)}%"></u>` : ''}</button>`; }).join('');
   kartlar = [[$('ben').querySelector('canvas'), EKO.secili(), 1, 1, { eq: eqOf(e) }], ...[...$('izg').querySelectorAll('canvas')].map(canli)];
   // ayrıntı ve yükseltme
   const d = liste().find(x => x.id === dSec), o = inv.getOwned(T, dSec), m = o && inv.getUpgradeCost(T, dSec); let y = '';
   if (T === 'powers') { const lv = d.levels[(o?.level || 1) - 1]; y = `${d.description}. Etki ${String(lv.duration).replace('.', ',')} sn, bekleme ${String(lv.cooldown).replace('.', ',')} sn.`; }
+  else if (T === 'goals') y = `${nad(d.rarity)} kale. Maçta savunduğun kalede görünür, güce etkisi yoktur.`;
   else { const s = d.baseStats, k = db.getLevel(o?.level || 1).statMultiplier; y = [['hız', s.speed], ['şut', s.shotPower], ['zıplama', s.jump], ['boyut', s.size]].filter(q => q[1] > 0).map(([a, v]) => `${T === 'characters' ? '' : '+'}${(v * k).toFixed(1).replace('.', ',')} ${a}`).join(', ') + (bonusYaz(d.bonus) ? `. ${bonusYaz(d.bonus)}` : ''); }
   $('dty').innerHTML = (T === 'powers' ? `<div class="slt" style="flex:none">${e.powerIds.map((p, i) => `<button class="${i === gSlot ? 'on' : ''}" data-g="${i}" aria-label="${i + 1}. güç yuvası">${p ? ikon(p) : i + 1}</button>`).join('')}</div>` : '') + `<div><b>${esc(d.name)}</b><br>${y}</div>` +
-    (!o ? (T === 'accessories' ? `<button class="bt al ${inv.canAfford('coins', d.shopCoins) ? '' : 'az'}" data-al="${d.id}">Satın al ${fiyat('coins', d.shopCoins)}</button>` : `<span>${T === 'characters' && d.shopDiamonds ? 'Mağazada, Kış özel sekmesinde' : 'Paketlerden çıkar'}</span>`) : (T === 'accessories' && takili(dSec) ? `<button class="bt" data-c="${dSek}">Çıkar</button>` : '') + (m ? `<button class="bt ys ${o.shards < m.shards || !inv.canAfford('coins', m.coins) ? 'az' : ''}" data-y="1">Sv. ${m.level} ${fiyat('coins', m.coins)}</button>` : ''));
+    (!o ? (T === 'accessories' || T === 'goals' ? `<button class="bt al ${inv.canAfford('coins', d.shopCoins) ? '' : 'az'}" data-al="${d.id}">Satın al ${fiyat('coins', d.shopCoins)}</button>` : `<span>${T === 'characters' && d.shopDiamonds ? 'Mağazada, Kış özel sekmesinde' : 'Paketlerden çıkar'}</span>`) : ((T === 'accessories' || T === 'goals') && takili(dSec) ? `<button class="bt" data-c="${dSek}">Çıkar</button>` : '') + (m ? `<button class="bt ys ${o.shards < m.shards || !inv.canAfford('coins', m.coins) ? 'az' : ''}" data-y="1">Sv. ${m.level} ${fiyat('coins', m.coins)}</button>` : ''));
 }
 $('dlS').onclick = e => { const b = e.target.closest('button'); if (b) { dSek = b.dataset.s; dSec = ''; $('izg').scrollTop = 0; dolapCiz(); } };
 $('izg').onclick = e => {
   const b = e.target.closest('.kut'); if (!b) return; const id = b.dataset.id, T = tablo(), yer = $('izg').scrollTop; dSec = id;
-  if (inv.getOwned(T, id)) { if (T === 'characters') inv.equipCharacter(id); else if (T === 'accessories') inv.equipAccessory(id); else { inv.equipPower(gSlot, id); gSlot = (gSlot + 1) % 3; } SES.sec(); }
+  if (inv.getOwned(T, id)) { if (T === 'characters') inv.equipCharacter(id); else if (T === 'accessories') inv.equipAccessory(id); else if (T === 'goals') inv.equipGoal(id); else { inv.equipPower(gSlot, id); gSlot = (gSlot + 1) % 3; } SES.sec(); }
   dolapCiz(); $('izg').scrollTop = yer;
 };
-$('dty').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) gSlot = +b.dataset.g; if (b.dataset.c) inv.unequipAccessory(b.dataset.c); if (b.dataset.al && sonuc(store.buyItem('accessories', b.dataset.al))) { inv.equipAccessory(b.dataset.al); SES.hazir(); } if (b.dataset.y && sonuc(inv.upgrade(tablo(), dSec))) SES.hazir(); dolapCiz(); };
+$('dty').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) gSlot = +b.dataset.g; if (b.dataset.c) b.dataset.c === 'goals' ? inv.equipGoal('') : inv.unequipAccessory(b.dataset.c); if (b.dataset.al && sonuc(store.buyItem(tablo(), b.dataset.al))) { tablo() === 'goals' ? inv.equipGoal(b.dataset.al) : inv.equipAccessory(b.dataset.al); SES.hazir(); } if (b.dataset.y && sonuc(inv.upgrade(tablo(), dSec))) SES.hazir(); dolapCiz(); };
 
 /* ---------- Maça bağlanma ---------- */
 let secT = new Set();
@@ -224,10 +256,10 @@ EKO = {
   guclerim() { return inv.getEquipped().powerIds.filter(Boolean); },
   macHazirla(m, rakip, zor, bul) {
     const e = inv.getEquipped(), P = e.powerIds.filter(Boolean);
-    if (m === 'iki') return { ekA: { gucler: P.map(id => gucVer(id, 1, 99)) }, ekB: { gucler: P.map(id => gucVer(id, 1, 99)) } };
+    if (m === 'iki') return { ekA: { eq: e.goalId ? { k: e.goalId } : null, gucler: P.map(id => gucVer(id, 1, 99)) }, ekB: { gucler: P.map(id => gucVer(id, 1, 99)) } };
     const d = db.data.difficulties[zor], sv = bul ? bul.sv : 0, H = bul ? bul.guc.map(id => ({ id })) : db.data.powers.slice().sort(() => Math.random() - .5).slice(0, d.botPowers);
     this.akt = [...secT].filter(id => inv.consumeBooster(id).ok); const deg = f => this.akt.map(id => db.getBooster(id)).filter(b => b.effect === f).reduce((t, b) => t + b.value, 0);
-    return { ekA: { ...this.oyuncu(), stoklu: true, gucler: P.map(id => { const o = inv.getOwned('powers', id); return gucVer(id, o.level, o.stock); }) }, ekB: { eq: bul ? bul.eq : Object.fromEntries(['h', 's', 't', 'y'].filter(() => Math.random() < .2 + zor * .18).map(y => [y, pick(Object.keys(RES).filter(k => RES[k].yer === y))])), stats: Object.fromEntries(Object.entries(statTr(calc.computeCharacter(ID[rakip], sv || d.botLevel).stats)).map(([k, v]) => [k, v * d.botStatMultiplier])), gucler: H.map(q => gucVer(q.id, Math.min(5, sv || d.botLevel), 99)) }, ekSure: deg('extraTime'), dolu: deg('startEnergy') > 0 };
+    return { ekA: { ...this.oyuncu(), stoklu: true, gucler: P.map(id => { const o = inv.getOwned('powers', id); return gucVer(id, o.level, o.stock); }) }, ekB: { eq: bul ? bul.eq : Object.fromEntries(['h', 's', 't', 'y'].filter(() => Math.random() < .2 + zor * .18).map(y => [y, pick(Object.keys(RES).filter(k => RES[k].yer === y))]).concat(Math.random() < .25 + zor * .12 ? [['k', pick(Object.keys(KALE))]] : [])), stats: Object.fromEntries(Object.entries(statTr(calc.computeCharacter(ID[rakip], sv || d.botLevel).stats)).map(([k, v]) => [k, v * d.botStatMultiplier])), gucler: H.map(q => gucVer(q.id, Math.min(5, sv || d.botLevel), 99)) }, ekSure: deg('extraTime'), dolu: deg('startEnergy') > 0 };
   },
   macSonu(o) {
     const r = rewards.grant({ ...o, boosterIds: this.akt || [] }); this.akt = [];
@@ -237,4 +269,5 @@ EKO = {
 };
 $('oT').onclick = e => { const b = e.target.closest('button'); if (b) { const id = b.dataset.b; secT.has(id) ? secT.delete(id) : secT.add(id); EKO.takviyeCiz(); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-mg]'); if (!b) return; sekme = b.dataset.mg; oran = ''; if (ekran === 'magaza') magazaCiz(); else git('magaza'); });
+kaleHazir(inv.getEquipped().goalId); // kendi kalen maçtan önce insin
 if (ekran === 'menu') { cuzdan(); kah(); menuKart(); }

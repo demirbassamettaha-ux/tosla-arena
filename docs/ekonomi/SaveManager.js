@@ -40,10 +40,11 @@ export function createEmptySave() {
     coins: 0, diamonds: 0, fans: 0, xp: 0,
     characters: [],   // { id, level, shards }
     accessories: [],  // { id, level, shards }
+    goals: [],        // { id }
     powers: [],       // { id, level, shards, stock }
     boosters: [],     // { id, count }
     packTimers: [],   // { id, lastOpenedAt }
-    equipped: { characterId: '', glassesId: '', hatId: '', shoesId: '', tailId: '', collarId: '', powerIds: ['', '', ''] },
+    equipped: { characterId: '', glassesId: '', hatId: '', shoesId: '', tailId: '', collarId: '', goalId: '', powerIds: ['', '', ''] },
     savedAt: 0
   };
 }

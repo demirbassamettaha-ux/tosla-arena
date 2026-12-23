@@ -63,3 +63,9 @@ Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu 
 - `yer.py`: maske ve ön katman üretir. `yeni2.py`: köpekbalığı ve kardan adam resimleri; yer.py'den SONRA çalışır. `uret.cjs`: itemsData.json üretir.
 - İkisi de çalışma klasöründe `site/` ile yan yana durmayı bekler. yer.py `a/8` ve `a/28f`yi ezer; ardından yeni2.py şart.
 - `t.py`: Playwright yardımcı (yolu ortama göre düzelt), `t19.py` aksesuar kontrol sayfası, `t24.py` arama akışı testi. Ekonomi: `node --test` (test dosyaları `site/` ile yan yana durmalı).
+
+## 80 yeni aksesuar ve 30 kale görünümü
+- Aksesuarlar `a/86`–`a/165` (ön katman `<n>f`), kimlikleri `_y` ile biter. Üretim: `python araclar/aks80.py araclar/aks_kaynak .` (kesim, `RES` satırları, `araclar/esya.json`; adlar `ad80.py`), `can80.py` (canlandırma ve ışık), sonra `node araclar/uret.cjs`. Mağaza rafında yeniler başta (`aksRaf`).
+- Kaleler: `data.js` içindeki `KALE` (kimlik → q resim, ad, r nadirlik, f file rengi, i ışıklar, n file köşeleri). Resimler `k/<q>a.webp` (oyuncunun arkası) ve `k/<q>o.webp` (önü); ikisi de dünya konumunda x -12…288, y 270…690. Üretim: `python araclar/kal30.py araclar/kale_kaynak . "range(30)"`, `python araclar/kale_yaz.py .` (kal30_*.json'un durduğu klasörden), `node araclar/uret.cjs`.
+- Kale yalnız altınla alınır (`KFY` fiyatları uret.cjs'te), paketten çıkmaz, güce etkisi yoktur. Kayıt: `goals`, `equipped.goalId` ('' = sahanın kendi kalesi). Kıyafetle birlikte `eq.k` olarak taşınır; her oyuncunun kalesi savunduğu tarafta görünür (`kaleNo`), online'da `ekSuz` süzer.
+- Topun durduğu yer (`agX`) her zaman saha kalesinden (`KG[s].PA`) gelir. Görünümün köşelerini (`P`) oynanışta KULLANMA: cihazda resim inmemişse maç iki tarafta ayrışır.

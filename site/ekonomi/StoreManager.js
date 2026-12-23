@@ -101,9 +101,9 @@ export class StoreManager {
     });
   }
 
-  /** Raftan doğrudan satın alma: aksesuar altınla, sezon karakteri elmasla. @param {'characters'|'accessories'} table */
+  /** Raftan doğrudan satın alma: aksesuar ve kale altınla, sezon karakteri elmasla. @param {'characters'|'accessories'|'goals'} table */
   getShelfPrice(table, id) {
-    const def = table === 'characters' ? this.db.getCharacter(id) : this.db.getAccessory(id);
+    const def = table === 'characters' ? this.db.getCharacter(id) : table === 'goals' ? this.db.getGoal(id) : this.db.getAccessory(id);
     if (!def) return null;
     const currency = table === 'characters' ? 'diamonds' : 'coins', price = table === 'characters' ? def.shopDiamonds : def.shopCoins;
     return price > 0 ? { currency, price } : null;
@@ -116,6 +116,7 @@ export class StoreManager {
     return this.inventory.transaction(() => {
       const payment = this.inventory.spendCurrency(offer.currency, offer.price);
       if (!payment.ok) return payment;
+      if (table === 'goals') return this.inventory.addGoal(id);
       return table === 'characters' ? this.inventory.addCharacter(id, 1) : this.inventory.addAccessory(id, 1);
     });
   }

@@ -6,10 +6,11 @@ const TAK1='Gol Çalım Kafa Şut Tribün Fileler Korner Volkan Turbo Kaptan Efs
 const takma=()=>pick(TAK1)+pick(TAK2)+(Math.random()<.6?(Math.random()*98+1|0):'');
 const YERI={h:[],y:[],s:[],t:[],g:[]};for(const k in RES)YERI[RES[k].yer].push(k);const GZL=YERI.g;
 // Rastgele kıyafet; hazir verilirse yalnız inmiş resimlerden seçer
-function giydir(hazir){const E={},yer=['h','y','s','t'];for(const y of yer)if(Math.random()<.62)sec_(E,y,hazir);if(!E.h&&!E.y&&!E.s&&!E.t)sec_(E,pick(yer),hazir);if(Math.random()<.22)E.g=pick(GZL);return E}
+function giydir(hazir){const E={},yer=['h','y','s','t'];for(const y of yer)if(Math.random()<.62)sec_(E,y,hazir);if(!E.h&&!E.y&&!E.s&&!E.t)sec_(E,pick(yer),hazir);if(Math.random()<.22)E.g=pick(GZL);if(!hazir&&Math.random()<.45)E.k=pick(Object.keys(KALE));return E}
 function sec_(E,y,hazir){const L=hazir?YERI[y].filter(k=>hazir_(RES[k])):YERI[y];if(L.length)E[y]=pick(L)}
 const hazirK=i=>{const s=sprite(i);return maske(i)&&s.img?1:0};
-function araOnYukle(){for(const k in RES)hazir_(RES[k]);for(const c of CH)hazirK(c.i)}
+// adaylar yalnız inmiş kıyafetleri giyer: her yerden birkaç tane yeter, hepsini indirmek gereksiz
+function araOnYukle(){for(const y in YERI)for(let j=0;j<9;j++)hazir_(RES[pick(YERI[y])]);for(const c of CH)hazirK(c.i)}
 function aramaBasla(){let i;do i=pick(CH).i;while(i==ben_()||i==(AR.r&&AR.r.i));
  AR.r={i,takma:takma(),eq:giydir(),...(EKO?EKO.rakipUret(A.zor):{sv:1,guc:[]})};
  Object.assign(AR,{t:0,hal:'ara',sure:2.8+Math.random()*2.6,aday:null,son:-9,bt:0,gec:0});araOnYukle();adayDeg();
@@ -26,7 +27,7 @@ function kunye(c,x,o,al){const ch=CH[o.i],d=al=='left'?1:-1;txt(c,o.takma,x,496,
 function araCiz(dt){const c=X,g=gorus(),L=-g.ox/g.s-20,R=W+g.ox/g.s+20,U=-g.oy/g.s-20,D=U+vh/g.s+40;AR.t+=dt;const t=AR.t,bul=AR.hal=='bul';if(bul)AR.bt+=dt;const b=AR.bt;
  if(AR.hal=='ara'){// sona doğru yavaşlar
   const kal=AR.sure-t,ara=RM?.5:kal<.9?.26:.13;if(t-AR.son>ara){adayDeg();cal('tik',{v:.22,p:1.15})}
-  const r=AR.r,hz=hazirK(r.i)&&Object.values(r.eq).every(k=>!RES[k]||hazir_(RES[k]));if(t>AR.sure&&(hz||t>AR.sure+5))aramaBul()}
+  const r=AR.r,hz=hazirK(r.i)&&kaleHazir(r.eq.k)&&Object.values(r.eq).every(k=>!RES[k]||hazir_(RES[k]));if(t>AR.sure&&(hz||t>AR.sure+5))aramaBul()}
  const gir=1-Math.pow(1-Math.min(1,t/.45),3),sr=bul&&!RM?Math.max(0,.35-b)*30:0;c.save();c.translate(rnd(sr,-sr),rnd(sr,-sr));
  // iki renkli zemin
  const kx=y=>690-(y-U)/(D-U)*100;

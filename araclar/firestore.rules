@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /kayit/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['d']) && request.resource.data.d is string && request.resource.data.d.size() < 200000;
+    }
+    match /gecis/{id} {
+      allow get, delete: if id.size() == 32;
+      allow create: if request.auth != null && id.size() == 32
+        && request.resource.data.keys().hasOnly(['v']) && request.resource.data.v is string && request.resource.data.v.size() < 8000;
+    }
+  }
+}

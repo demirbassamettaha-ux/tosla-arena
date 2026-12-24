@@ -118,3 +118,9 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - 20 top: `itemsData.json` `balls`, `TOPG` (data.js), resimler `site/tp/`, üretici `araclar/top_yap.py`. Desen topla döner; ışık (`topIsik`) ve hale (`h` arka, `o` ön) dönmez. Çizim `gfx.js` `topCiz`.
 - Maçta tek oyuncunun topu varsa o kullanılır; ikisinin de varsa her santrada sıra değişir (`topNo`, `b.sk`). Online'da `eq.b` ile gider, iki tarafta aynıdır. Güce etkisi yoktur.
 - Yeni top: `top_yap.py` `T` listesine işlev, `TOPG` ve `balls` satırı.
+
+## Google hesabı
+- `site/hesap.js` (eşitleme, ekran), `site/fb/` (Firebase app+auth paketi, `ayar.js` proje bilgisi), `site/giris.html|js` (telefon uygulamasının tarayıcıdaki giriş sayfası), `araclar/firestore.rules` (kurallar, konsola yapıştırılır). `ayar.js` içindeki `apiKey` boşsa bölüm gizlidir.
+- Bulutta `kayit/<uid>` tek belge; her yazma `:commit` ile okunan sürüme bağlıdır. İki cihazda ayrı ilerleme varsa oyuncuya sorulur. Kayıt değişince sayfa yenilenir; o sırada `HSP.kpl` eski kaydın yazılmasını engeller.
+- WebView'da Google girişi yasak: uygulama `http://` adresini açar, kabuk bunu tarayıcıya verir. Belge `gecis/<rastgele>` üstünden şifreli döner. APK değişmez.
+- Deneme: firebase-tools@13 `emulators:start` (auth 9099, firestore 8088), `FB.emu=1`.

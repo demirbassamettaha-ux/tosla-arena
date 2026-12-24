@@ -196,3 +196,7 @@ body.dkt .tus{display:none}body.dkt :is(.nas,.aya){grid-template-columns:1fr}bod
 
 /* telefon: her karede yeniden boyanan süsler kapalı (sürekli kayan parıltı, canlı tuvallerin gölge süzgeci) */
 @media (pointer:coarse){.bt::after{animation:none!important}.urn>canvas,.vbg>canvas,.kpi,#acP{filter:none!important}#oyun{will-change:transform}}
+
+#hsG{display:grid;gap:1.1rem;justify-items:center;text-align:center}#hsG p{font-size:1.15rem;line-height:1.4;color:#e0d8fb;margin:0}#hsN{min-height:1.4em;text-align:center}.hsb svg,.hsg svg,.hsu svg{width:1.7rem;height:1.7rem;flex:none}.hsb{display:inline-flex;align-items:center;gap:.5rem}.hsb[hidden]{display:none}
+.hsg{display:inline-flex;align-items:center;gap:.8rem;padding:.9rem 1.6rem;border-radius:.8rem;background:#fff;color:#1f1f1f;font:600 1.2rem Barlow,sans-serif}.hsg:disabled{opacity:.6}.hsn{font:700 3.4rem/1 var(--b);letter-spacing:.7rem;color:#ffd23f}.hsu{display:flex;align-items:center;gap:.9rem;text-align:left}.hsu svg{width:2.4rem;height:2.4rem}.hsu b{display:block;font:700 1.7rem/1.1 var(--b)}.hsu small{font-size:1rem;opacity:.85}
+.hsi{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%}.hsk{display:grid;gap:.6rem;padding:1rem;border-radius:1rem;background:rgba(12,5,42,.45)}.hsk>b{font:700 1.5rem/1 var(--b)}.hsk ul{list-style:none;margin:0;padding:0;font-size:1.1rem}.hsk li{display:flex;justify-content:space-between;padding:.12rem 0}.hsk li span{opacity:.75}

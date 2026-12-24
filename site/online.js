@@ -63,7 +63,7 @@ function macYukle(b,ben){const L=OD.lb,i=SAHA.findIndex(s=>s.no===b.sh);if(i<0||
  const bak=()=>{if(OD.lb!=L||!L.mac||L.mac.n!=b.n||AG.on)return;const t=performance.now()-L.mac.t,hz=sahneHazir(i)&&hazirK(b.a)&&hazirK(b.b)&&E.every(e=>kaleHazir(e.eq.k)&&Object.values(e.eq).every(k=>!RES[k]||hazir_(RES[k])));
   if(hz&&L.yk!=b.n){L.yk=b.n;lobiYay();lobiBak()}if(t>25000){L.mac=null;L.bs=null;L.yk=0;L.hz=false;haber('Maç açılamadı, tekrar deneyin');lobiYay();return}setTimeout(bak,120)};bak();lobiYay();if(ekran=='lobi')lobiCiz()}
 function macBaslat(){const L=OD.lb,{b,ben,i,E}=L.mac,ek=e=>({eq:e.eq,...(e.stats?{stats:e.stats}:{}),gucler:e.gc.map(g=>EKO.gucYap(g[0],g[1]))});mod='on';
- macKur({mod:'on',a:b.a,b:b.b,ekA:ek(E[0]),ekB:ek(E[1]),saha:SAHA[i],zor:1,sure:[45,75,120].includes(b.su)?b.su:75,ben,adlar:[temiz(b.ad?.[0])||'Oyuncu',temiz(b.ad?.[1])||'Rakip']});birik=0;
+ macKur({mod:'on',tkr:true,a:b.a,b:b.b,ekA:ek(E[0]),ekB:ek(E[1]),saha:SAHA[i],zor:1,sure:[45,75,120].includes(b.su)?b.su:75,ben,adlar:[temiz(b.ad?.[0])||'Oyuncu',temiz(b.ad?.[1])||'Rakip']});birik=0;
  AG.cek=()=>{const r=lobiRakip();if(r&&r.presence.m&&r.presence!==AG.sp){AG.sp=r.presence;AG.al(r.presence.m)}if(!r||AG.durak>1)lobiBak();if(AG.durak>15&&!M.terk)agTerk(OD.R.connected()?'Rakip bağlantıyı kaybetti':'Bağlantın koptu',OD.R.connected())};
  AG.gonder=m=>{L.oda?.pres(L.macY?{m}:(L.macY=1,{m,ek:null,bs:null})).catch(()=>{})};L.macY=0;AG.basla({ben,tohum:b.th|0,n:b.n});SES.carp(640);git('mac');yayin()}
 function agTerk(s,kz){if(!M||M.bildi||M.terk)return;M.terk=s;M.kz=kz;M.bildi=1;macBitti()}

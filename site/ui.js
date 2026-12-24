@@ -17,8 +17,9 @@ const statim=()=>{const Z=mod!='iki'&&EKO?EKO.oyuncu():null;return Z?[Z.stats.hi
 /* ================= KLAVYE ================= */
 const bas={};let bekle=null;
 const EK={sol:'ArrowLeft',sag:'ArrowRight',zip:'ArrowUp',tos:'ArrowDown',vur:'Space',guc:'Enter'};
-function girdi(n){const o={};for(const k of EY)o[k]=bas[A.tus[n][k]]||(M.mod!='iki'&&(bas[A.tus[1][k]]||bas[EK[k]]))?1:0;return o}
-addEventListener('keydown',e=>{sesAc();if(bekle){e.preventDefault();const[n,k]=bekle;bekle=null;if(e.code!='Escape'){for(const q of A.tus)for(const z of EY)if(q[z]==e.code)q[z]=A.tus[n][k];A.tus[n][k]=e.code;yaz_()}tuslar();return}
+const DK={on:false};// dokunmatik düğmeler (dokun.js)
+function girdi(n){const o={};for(const k of AGT)o[k]=bas[A.tus[n][k]]||(M.mod!='iki'&&(bas[A.tus[1][k]]||bas[EK[k]]))?1:0;return o}
+addEventListener('keydown',e=>{sesAc();if(bekle){e.preventDefault();const[n,k]=bekle;bekle=null;if(e.code!='Escape'){for(const q of A.tus)for(const z of AGT)if(q[z]==e.code)q[z]=A.tus[n][k];A.tus[n][k]=e.code;yaz_()}tuslar();return}
  if(ekran=='mac'){if(e.code=='Escape'||e.code=='KeyP'&&!A.tus.some(q=>Object.values(q).includes('KeyP'))){e.preventDefault();if(M&&M.hal!='bitti')git('mola');return}if(!e.ctrlKey&&!e.metaKey)e.preventDefault();bas[e.code]=1;return}
  if(e.code=='Escape'){if(ekran=='mola')git('mac');else if(ekran=='ara'){if(AR.hal=='ara')$('araI').click()}else if(ekran=='lobi')$('lbCik').click();else if(ekran!='menu'&&ekran!='ac'&&ekran!='kazi')git('menu');return}
  if(ekran=='menu'&&!e.target.closest?.('button')&&(e.code=='ArrowLeft'||e.code=='ArrowRight'))kahDeg(e.code=='ArrowLeft'?-1:1);
@@ -59,7 +60,7 @@ $('deste').onclick=e=>{const b=e.target.closest('.krt');if(!b)return;let i=+b.da
 for(const n of[0,1])$('t'+n).onclick=()=>{if(n&&mod=='bot'){aramaBasla();return}taraf=n;sek=CH[n?A.sec[1]:ben_()].yil;secCiz()};
 document.querySelector('.alt_').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){A[b.dataset.k]=+b.dataset.v;yaz_();secCiz()}});
 $('basla').onclick=()=>{if(mod=='kupa'){K={tur:0,r:[7,8,9,10].map(y=>pick(CH.filter(c=>c.yil==y&&c.i!=ben_())).i)};git('kupa')}else if(mod=='bot')aramaBasla();else mac()};
-function mac(){const kp=mod=='kupa',bt_=mod=='bot'&&AR.r,rk=kp?K.r[K.tur]:bt_?bt_.i:A.sec[1],z_=kp?K.tur:A.zor,E=EKO?EKO.macHazirla(mod,rk,z_,bt_):{};macKur({mod,a:ben_(),b:rk,...E,saha:sahneSec(),zor:z_,sure:A.sure+(E.ekSure||0)});birik=0;git('mac')}
+function mac(){const kp=mod=='kupa',bt_=mod=='bot'&&AR.r,rk=kp?K.r[K.tur]:bt_?bt_.i:A.sec[1],z_=kp?K.tur:A.zor,E=EKO?EKO.macHazirla(mod,rk,z_,bt_):{};macKur({mod,a:ben_(),b:rk,...E,saha:sahneSec(),zor:z_,sure:A.sure+(E.ekSure||0),tkr:A.tkr!==false});birik=0;git('mac')}
 /* --- kupa --- */
 const TUR=['Son 16','Çeyrek final','Yarı final','Final'];
 function kupaCiz(){$('kupB').textContent=TUR[K.tur];$('yol').innerHTML=K.r.map((i,n)=>`<div class="${n<K.tur?'gecti':n==K.tur?'simdi':''}">${kart(CH[i])}${n<K.tur?'Geçildi':TUR[n]}</div>`).join('');kartlar=[...$('yol').querySelectorAll('.krt')].map(k=>[k.querySelector('canvas'),+k.dataset.i,.86,1])}

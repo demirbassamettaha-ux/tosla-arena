@@ -108,7 +108,19 @@ const KALE={"goal_siber_kalkan":{"q":0,"ad":"Siber Kalkan","r":"l","f":"#dcecff"
 "goal_tropik_plaj":{"q":29,"ad":"Tropik Plaj","r":"c","f":"#fff2d0","i":[],"n":[48.0,405.8,48.0,651.3,208.0,399.5,208.0,628.7,10.1,437.3,-0.6,638.7,161.6,418.4,136.6,604.7]}};
 // kale30 son
 let EKO=null; // ekonomi köprüsü: magaza.js doldurur
-const TUS0=[{sol:'KeyA',sag:'KeyD',zip:'KeyW',tos:'KeyS',vur:'KeyF',guc:'KeyG',g0:'Digit1',g1:'Digit2',g2:'Digit3'},{sol:'ArrowLeft',sag:'ArrowRight',zip:'ArrowUp',tos:'ArrowDown',vur:'KeyK',guc:'KeyL',g0:'KeyI',g1:'KeyO',g2:'KeyP'}];
+const TUS0=[{sol:'KeyA',sag:'KeyD',zip:'KeyW',tos:'KeyS',vur:'KeyF',guc:'KeyG',g0:'Digit1',g1:'Digit2',g2:'Digit3',i0:'Digit4',i1:'Digit5',i2:'Digit6',i3:'Digit7'},{sol:'ArrowLeft',sag:'ArrowRight',zip:'ArrowUp',tos:'ArrowDown',vur:'KeyK',guc:'KeyL',g0:'KeyI',g1:'KeyO',g2:'KeyP',i0:'Digit8',i1:'Digit9',i2:'Digit0',i3:'Minus'}];
 const TN={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Boşluk',Enter:'Enter',ShiftLeft:'Sol Shift',ShiftRight:'Sağ Shift',ControlLeft:'Sol Ctrl',ControlRight:'Sağ Ctrl',Semicolon:'Ş',Quote:'İ',Comma:'Ö',Period:'Ç',BracketLeft:'Ğ',BracketRight:'Ü',Slash:'.'};
 const tusAd=c=>TN[c]||c.replace(/^Key|^Digit/,'').replace('Numpad','Num ');
-const ZOR=[{ad:'Kolay',re:.3,no:75,hz:.8,ak:.25},{ad:'Orta',re:.17,no:38,hz:.93,ak:.5},{ad:'Zor',re:.09,no:16,hz:1,ak:.8},{ad:'Efsane',re:.045,no:6,hz:1.06,ak:1}];
+/* Çılgın maç kuralları. g top, oy oyuncu yerçekimi; ol karakter, tr top ölçüsü; sek sekme; fr zemin tutuşu; hz hız; zp zıplama; en enerji; cift çift zıplama; son2 son 20 saniye goller iki sayılır */
+const KRL0={g:1,oy:1,ol:1,tr:1,sek:.76,fr:1,hz:1,zp:1,en:1,cift:0,son2:0},KRL=Object.fromEntries([
+ ['ay','Ay maçı','Yerçekimi yarıya iner, top süzülür','#9fc4ff',{g:.5,oy:.55,zp:.86}],
+ ['dev','Dev kafalar','İki oyuncu da kocaman','#ff9a5a',{ol:1.4,zp:1.05}],
+ ['cuce','Cüceler ligi','İki oyuncu da minicik','#8dffa8',{ol:.68,hz:1.06}],
+ ['devtop','Dev top','Top karakter kadar büyük','#ffd23f',{tr:2,g:.86}],
+ ['lastik','Lastik top','Top yerden hiç durmadan seker','#ff7ad1',{sek:.97}],
+ ['buz','Buz pisti','Zemin kaygan, durmak zor','#8fe4ff',{fr:.16,hz:1.12}],
+ ['cift','Çift zıplama','Havadayken bir kez daha zıpla','#c8a4ff',{cift:1}],
+ ['enerji','Güç yağmuru','Enerji altı kat hızlı dolar','#ffb01f',{en:6}],
+ ['turbo','Turbo','Herkes çok hızlı','#ff5470',{hz:1.42,zp:1.06}],
+ ['son','Çifte son','Son 20 saniyede goller iki sayılır','#ffc93a',{son2:1}]].map(([id,ad,ac,c,o])=>[id,{...KRL0,id,ad,ac,c,...o}]));
+const ZOR=[{ad:'Kolay',re:.36,no:90,hz:.78,ak:.18},{ad:'Orta',re:.2,no:44,hz:.92,ak:.48},{ad:'Zor',re:.11,no:20,hz:.99,ak:.76},{ad:'Efsane',re:.03,no:3,hz:1.09,ak:1}];

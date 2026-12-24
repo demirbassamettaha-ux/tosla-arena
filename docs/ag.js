@@ -4,8 +4,9 @@
    farklı çıkarsa o kareye dönülüp yeniden oynatılır. Kurucu ara sıra denetim noktası yollar, sapma olursa durum eşitlenir. */
 let KR=null;const krnd=(a=1,b=0)=>b+(KR?KR():Math.random())*(a-b);// oynanışı etkileyen rastgelelik: online'da iki tarafta aynıdır
 const AG={on:false,N:128,GEC:2,ONDE:26,f:0,ben:0,n:0,gir:[{},{}],tekrar:false,sayac:{geri:0,esit:0,enUzun:0}};
-const AG_CANLI=new Set(['fx','yz','sars','flash','coş','bildi','saha','iz','ch','lv','eq','ekA','ekB','ben','adlar','kz','terk']);// geri sarılmayan alanlar
-const agBit=o=>EY.reduce((t,k,i)=>t|(o[k]?1<<i:0),0),agTus=b=>{const o={};EY.forEach((k,i)=>o[k]=b>>i&1);return o};
+const AG_CANLI=new Set(['fx','yz','sars','flash','coş','bildi','saha','iz','ch','lv','eq','ekA','ekB','ben','adlar','kz','terk','kural','tkr','ifs']);// geri sarılmayan alanlar
+const AGT=[...EY,'i0','i1','i2','i3'];// ağdan geçen tuşlar
+const agBit=o=>AGT.reduce((t,k,i)=>t|(o[k]?1<<i:0),0),agTus=b=>{const o={};AGT.forEach((k,i)=>o[k]=b>>i&1);return o};
 function agKlon(o,h){if(o===null||typeof o!='object')return o;let r=h.get(o);if(r)return r;r=Array.isArray(o)?[]:{};h.set(o,r);for(const k in o)r[k]=AG_CANLI.has(k)?o[k]:agKlon(o[k],h);return r}
 const agKaydet=()=>({m:agKlon(M,new Map()),birik});
 function agYukle(s){const m=s.m,h=new Map([[m,M],[m.p[0],M.p[0]],[m.p[1],M.p[1]],[m.top,M.top]]);
@@ -39,7 +40,7 @@ AG.paket=function(){const o={n:this.n,f:this.f,k:this.sonO,b:this.ack+1,g:agSik(
 AG.al=function(m){if(!m||m.n!==this.n||typeof m.f!='number')return;
  if(m.f>this.rf){this.rf=m.f;this.fark=this.al_?lerp(this.fark,this.f-m.f,.12):this.f-m.f;this.fark2=+m.a||0;this.al_++}
  if(m.k>this.ack&&m.k<=this.sonB)this.ack=m.k;
- if(typeof m.g=='string'&&m.g.length<3000){let i=m.b|0;for(const q of m.g.split('_')){const[v,c]=q.split('.').map(x=>parseInt(x,36));if(!(v>=0&&v<4096&&c>0&&c<1000))break;for(let j=0;j<c;j++,i++)if(i==this.sonO+1&&i<this.f+400){this.onun[i]=v;this.sonO=i;if(i<this.f&&this.kul[i]!==v)this.geri=Math.min(this.geri,i)}}}
+ if(typeof m.g=='string'&&m.g.length<3000){let i=m.b|0;for(const q of m.g.split('_')){const[v,c]=q.split('.').map(x=>parseInt(x,36));if(!(v>=0&&v<1<<13&&c>0&&c<1000))break;for(let j=0;j<c;j++,i++)if(i==this.sonO+1&&i<this.f+400){this.onun[i]=v;this.sonO=i;if(i<this.f&&this.kul[i]!==v)this.geri=Math.min(this.geri,i)}}}
  if(this.ben==0){if(m.i>this.istek)this.istek=m.i;if(this.anlik&&m.y>=this.anlik.F){this.uyg=Math.max(this.istek,m.y);this.anlik=null}}else{if(Array.isArray(m.d))this.den=m.d;if(m.s&&m.s.F>this.uyg)this.anlik=m.s}};
 const agOzet=(F,m)=>[F,Math.round(m.top.x),Math.round(m.top.y),Math.round(m.p[0].x),Math.round(m.p[0].y),Math.round(m.p[1].x),Math.round(m.p[1].y),m.p[0].gol*100+m.p[1].gol,m.hal];
 AG.esitle=function(){if(this.ben==0)return;
@@ -47,7 +48,7 @@ AG.esitle=function(){if(this.ben==0)return;
  const s=this.anlik;if(s&&s.F<this.f&&s.F<=this.sonO+1){const k=this.kay[s.F%this.N];this.anlik=null;if(!k||k.f!=s.F){this.uyg=s.F;this.iste=s.F+1;return}
   const once=this.f;agYukle(k);try{durumAc(s.d)}catch{}this.kay[s.F%this.N]={f:s.F,...agKaydet()};const L=[M.p[0],M.p[1],M.top];void L;this.uyg=s.F;this.iste=0;this.sayac.esit++;this.f=once;this.oynat(s.F)}};
 // Tam durum: yalnız sapma görülünce yollanır
-const AG_M=['sure','t','hal','ht','yavas','sine','altin','say','kale','klon','bomba','zaman','hs','golc','kf'],AG_YOK=new Set(['P','ch','iz','bot','g','lv','kim_','gucler']);
+const AG_M=['sure','t','hal','ht','yavas','sine','altin','say','kale','klon','bomba','zaman','hs','golc','kf','golN','atl'],AG_YOK=new Set(['P','ch','iz','bot','g','lv','kim_','gucler','ifs']);
 function durumPaket(s){const m=s.m,p=m.p,w=(o,d)=>{if(typeof o=='number')return Number.isFinite(o)?Math.round(o*1e4)/1e4:0;if(o===undefined)return null;if(o===null||typeof o!='object')return o;if(o===p[0])return'@0';if(o===p[1])return'@1';if(d>5)return null;if(Array.isArray(o))return o.map(q=>w(q,d+1));const r={};for(const k in o)if(!AG_YOK.has(k))r[k]=w(o[k],d+1);return r},A_=o=>{const r={};for(const k in o)if(!AG_YOK.has(k))r[k]=w(o[k],1);return r};
  const mm={};for(const k of AG_M)mm[k]=w(m[k],1);return{m:mm,p:p.map(q=>({...A_(q),gu:q.gucler.map(g=>[w(g.cd),w(g.ak),w(g.cdm||0)])})),t:A_(m.top),b:s.birik}}
 function durumAc(d){const c=o=>o==='@0'?M.p[0]:o==='@1'?M.p[1]:o===null||typeof o!='object'?o:Array.isArray(o)?o.map(c):Object.fromEntries(Object.entries(o).map(([k,v])=>[k,c(v)]));
@@ -59,4 +60,4 @@ AG.gecikme=function(){return Math.max(0,Math.round((this.fark+this.fark2)/2*1000
 AG.ciz=function(c){const L=[M.p[0],M.p[1],M.top];L.forEach((q,i)=>{q.x+=this.duz[i][0];q.y+=this.duz[i][1]});try{macCiz(c)}finally{L.forEach((q,i)=>{q.x-=this.duz[i][0];q.y-=this.duz[i][1]})}
  if(this.durak>.5&&ekran=='mac'){c.fillStyle='rgba(8,3,28,.55)';c.fillRect(-900,-900,3200,2600);txt(c,'Rakip bekleniyor',640,330,74,'#fff');txt(c,'Bağlantı yavaşladı ya da rakip sekmeyi arkaya aldı',640,392,30,'#cfc6ea')}
  else if(ekran=='mac'){const g=this.gecikme(),r=g<80?'#36d889':g<160?'#ffc93a':'#ff5470';for(let i=0;i<3;i++){c.fillStyle=i<(g<80?3:g<160?2:1)?r:'rgba(255,255,255,.22)';c.fillRect(1236+i*8,34-i*6,5,8+i*6)}}};
-AG.isim=function(c){M.p.forEach((p,i)=>{const b=i==this.ben,y=p.y-(p.don>0?272:214)*p.ol;if(M.hal=='gol')return;txt(c,M.adlar[i],p.x,y-(b?14:0),24,b?'#ffe27a':'#ffd3da',{st:5});if(b){poly(c,p.x-8,y,p.x+8,y,p.x,y+10);c.fillStyle='#ffc93a';c.strokeStyle='#0b0522';c.lineWidth=5;c.lineJoin='round';c.stroke();c.fill()}})};
+AG.isim=function(c){M.p.forEach((p,i)=>{const b=i==this.ben,y=p.y-(p.don>0?272:214)*p.ol;if(M.hal=='gol'||p.ifa)return;txt(c,M.adlar[i],p.x,y-(b?14:0),24,b?'#ffe27a':'#ffd3da',{st:5});if(b){poly(c,p.x-8,y,p.x+8,y,p.x,y+10);c.fillStyle='#ffc93a';c.strokeStyle='#0b0522';c.lineWidth=5;c.lineJoin='round';c.stroke();c.fill()}})};

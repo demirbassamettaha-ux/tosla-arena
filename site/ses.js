@@ -29,7 +29,7 @@ function cal(n,o={}){if(!ac)return;const c=o.k||1;if(c>1){let i;do i=Math.random
 const tx=()=>M?M.top.x:640;
 const SES={vur(g=1){cal('vur',{k:3,v:.8*g,x:tx()})},kafa(g=.7){cal('kafa',{k:2,v:g,x:tx()})},sek(v){cal('sek',{k:2,v:.12+.6*v,p:.92+.14*v,x:tx()})},
  direk(g=1){cal('direk',{v:.85*g,x:tx(),s:.02})},uuu(){cal('uuu',{v:.8,s:.03})},ag(){cal('ag',{v:.85,x:tx()})},adim(x,v=.2){cal('adim',{k:4,v:v*.8,x,s:.09})},zip(x){cal('zip',{v:.42,x})},kon(x,v){cal('kon',{v:.2+.5*v,x})},
- savur(x){cal('savur',{v:.3,x,s:.08})},tos(x){cal('tos',{v:.62,x})},carp(x){cal('carp',{v:.9,x:x??tx()})},duduk(n=1){cal(n>1?'duduk3':'duduk1',{v:.6,s:.01})},
+ savur(x){cal('savur',{v:.3,x,s:.08})},ifa(x){cal('sec',{v:.75,p:1.35,x,s:.15})},kay(x){cal('savur',{v:.2,p:.62,x,s:.12})},tos(x){cal('tos',{v:.62,x})},carp(x){cal('carp',{v:.9,x:x??tx()})},duduk(n=1){cal(n>1?'duduk3':'duduk1',{v:.6,s:.01})},
  say(son){cal(son?'saat':'davul',{v:son?.8:.75,s:0})},gol(){cal('gol',{v:1,s:.02});cal('duduk1',{v:.4,d:.75,s:.01})},hazir(){cal('hazir',{v:.7,s:.02})},guc(){cal('sinema',{v:.95,s:0})},
  patla(){cal('patla',{v:.9})},buz(){cal('buz',{v:.85,x:tx()})},simsek(){cal('simsek',{v:.95,x:tx()})},tik(){cal('tik',{v:.6})},sec(){cal('sec',{v:.7})},
  kazan(){cal('kazan',{v:.8,s:0});cal('alkis',{v:.7,d:.3})},kaybet(){cal('kaybet',{v:.7,s:0})},

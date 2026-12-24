@@ -1,4 +1,4 @@
-import { pickWeighted, pickUniform, randomInt } from './WeightedRandom.js?v=eedca566af';
+import { pickWeighted, pickUniform, randomInt } from './WeightedRandom.js?v=ffb888ea25';
 
 /**
  * Mağaza: paket açma, takviye satın alma, elmas bozdurma. DOM bilmez.
@@ -13,8 +13,8 @@ const POOL_TABLES = { character: 'characters', accessory: 'accessories', power: 
 
 export class StoreManager {
   /**
-   * @param {import('./ItemDatabase.js?v=eedca566af').ItemDatabase} db
-   * @param {import('./InventoryManager.js?v=eedca566af').InventoryManager} inventory
+   * @param {import('./ItemDatabase.js?v=ffb888ea25').ItemDatabase} db
+   * @param {import('./InventoryManager.js?v=ffb888ea25').InventoryManager} inventory
    * @param {{random?:()=>number, now?:()=>number}} [options]
    */
   constructor(db, inventory, { random = Math.random, now = Date.now } = {}) {

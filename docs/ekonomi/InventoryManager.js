@@ -1,4 +1,4 @@
-import { ACCESSORY_SLOTS } from './ItemDatabase.js?v=0427ad547d';
+import { ACCESSORY_SLOTS } from './ItemDatabase.js?v=292a1a2c97';
 
 /**
  * Cüzdan, sahip olunan eşyalar, yükseltme ve kuşanma. DOM bilmez.
@@ -13,7 +13,7 @@ const fail = reason => ({ ok: false, reason });
 const isPositiveInt = n => Number.isInteger(n) && n > 0;
 
 export class InventoryManager {
-  /** @param {import('./ItemDatabase.js?v=0427ad547d').ItemDatabase} db @param {import('./SaveManager.js?v=0427ad547d').SaveManager} saveManager */
+  /** @param {import('./ItemDatabase.js?v=292a1a2c97').ItemDatabase} db @param {import('./SaveManager.js?v=292a1a2c97').SaveManager} saveManager */
   constructor(db, saveManager) {
     this.db = db;
     this.saves = saveManager;

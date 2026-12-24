@@ -102,7 +102,7 @@ const KG=[null,null],KSX=1.1;
 /* Kale görünümleri (KALE, data.js): mağazadan alınır, oyuncunun savunduğu kaleye konur. Yalnız görüntüdür:
    topun durduğu yer (agX) her zaman saha kalesinden (PA) hesaplanır, iki cihaz görünümden etkilenmez. */
 const KIM={};
-function kaleHazir(id){const g=KALE[id];if(!g)return true;let r=KIM[g.q];if(!r){r=KIM[g.q]={};for(const k of['a','o']){const m=new Image();m.onload=()=>r[k]=m;m.onerror=()=>{setTimeout(()=>{if(KIM[g.q]==r)delete KIM[g.q]},3000)};m.src='k/'+g.q+k+'.webp'}}return!!(r.a&&r.o)}
+function kaleHazir(id){const g=KALE[id];if(!g)return true;let r=KIM[g.q];if(!r){r=KIM[g.q]={};const C=KALECAN[g.q],L=['a','o'];if(C){if(C.p)L.push('p');if(C.i)L.push('i')}r.n=L.length;r.y=0;for(const k of L){const m=new Image();m.onload=()=>{r[k]=m;r.y++};m.onerror=()=>{setTimeout(()=>{if(KIM[g.q]==r)delete KIM[g.q]},3000)};m.src='k/'+g.q+k+'.webp?2'}}return r.y==r.n}
 const kaleNo=s=>{const e=M&&M.p&&M.p[s]&&M.p[s].P.eq,k=e&&e.k;return k&&KALE[k]&&kaleHazir(k)?k:''};
 const kaleKose=g=>{const P=[];for(let j=0;j<16;j+=2)P.push([g.n[j],g.n[j+1]]);return P};
 // köşe sırası: ön direk üst/alt, arka direk üst/alt, yan arka üst/alt, uzak arka üst/alt
@@ -135,15 +135,71 @@ function agCiz(c,q,T){if(c.gx){c.ag(q,q.w+1.9,'#0b1230',q.al*.55);c.ag(q,q.w,T.n
  if(q.on){c.fillStyle='#ffffff';c.beginPath();for(let j=1;j<q.nv;j++)for(let i=1;i<q.nu;i++){const n=j*w+i,x=X(n),y=Y(n);c.moveTo(x+1.9,y);c.arc(x,y,1.9,0,TAU)}c.fill()}c.globalAlpha=1}
 const kaleTit=(c,K)=>{c.translate(GX-40,G);c.transform(1,0,K.a*.16,1+K.b*.0022,0,0);c.translate(-(GX-40),-G)};
 function kaleCiz(c,K,s,on){const S=K.S,P=K.P,r=KIM[S.q],T={net:S.f};c.save();if(s){c.translate(W,0);c.scale(-1,1)}
- if(!on){c.fillStyle='rgba(6,8,28,.26)';poly(c,...P[1],...P[3],...P[7],...P[5]);c.fill();kaleTit(c,K);agCiz(c,K.uzak,T);agCiz(c,K.arka,T);agCiz(c,K.ust,T);c.drawImage(r.a,-12,270,300,420)}
- else{kaleTit(c,K);agCiz(c,K.yan,T);c.drawImage(r.o,-12,270,300,420);if(!KIsus)kaleIsik(c,S,M?M.t:mt)}c.restore()}
-// mağaza ve dolap: bir kalenin bütün hâli, ara tuvalde saklanır
+ if(!on){c.fillStyle='rgba(6,8,28,.26)';poly(c,...P[1],...P[3],...P[7],...P[5]);c.fill();kaleTit(c,K);agCiz(c,K.uzak,T);agCiz(c,K.arka,T);agCiz(c,K.ust,T);c.drawImage(r.a,-12,270,300,420);if(!KIsus)kaleCanli(c,S,0,M?M.t:mt,K.a)}
+ else{kaleTit(c,K);agCiz(c,K.yan,T);c.drawImage(r.o,-12,270,300,420);if(!KIsus)kaleCanli(c,S,1,M?M.t:mt,K.a)}c.restore()}
+// mağaza ve dolap: bir kalenin durgun hâli, ara tuvalde saklanır (a: arka katman, o: ön katman); hareketli parçalar aralarına canlı çizilir
 const KON={};
-function kaleOn(id){const S=KALE[id];if(KON[id])return KON[id];if(!S||!kaleHazir(id))return null;const[v,c]=cvs(600,840),r=KIM[S.q],K=agKur(kaleKose(S)),T={net:S.f};c.scale(2,2);c.translate(12,-270);
- for(const k of['uzak','arka','ust'])agCiz(c,K[k],T);c.drawImage(r.a,-12,270,300,420);agCiz(c,K.yan,T);c.drawImage(r.o,-12,270,300,420);return KON[id]=v}
+function kaleOn(id){const S=KALE[id];if(KON[id])return KON[id];if(!S||!kaleHazir(id))return null;const r=KIM[S.q],K=agKur(kaleKose(S)),T={net:S.f},yeni=()=>{const[v,c]=cvs(600,840);c.scale(2,2);c.translate(12,-270);return[v,c]},[a,c]=yeni(),[o,d]=yeni();
+ for(const k of['uzak','arka','ust'])agCiz(c,K[k],T);c.drawImage(r.a,-12,270,300,420);agCiz(d,K.yan,T);d.drawImage(r.o,-12,270,300,420);return KON[id]={a,o}}
+function kaleTam(c,id,t){const k=kaleOn(id);if(!k)return false;const S=KALE[id];c.drawImage(k.a,-12,270,300,420);kaleCanli(c,S,0,t,0);c.drawImage(k.o,-12,270,300,420);kaleCanli(c,S,1,t,0);return true}
 // ışıklı süsler: nefes alan parıltı, alevlerde yükselen kıvılcım
-function kaleIsik(c,S,t){if(!S.i.length)return;c.globalCompositeOperation='lighter';S.i.forEach(([x,y,r,k,kv],n)=>{const q=RM?.5:.5+.5*Math.sin(t*(kv?7.3:2.1)+n*2.4)*(kv?.6+.4*Math.sin(t*17+n):1);gl_(c,k,x,y,r*(.9+q*.16),.2+q*.26);
- if(kv&&!HAFIF&&!RM)for(let j=0;j<4;j++){const u=(t*(.5+j*.07)+j*.27+n*.4)%1;gl_(c,k,x+Math.sin(j*5+t*2.2)*r*.3,y-r*.2-u*r*1.5,4.2*(1-u*.5),(1-u)*.9)}});c.globalCompositeOperation='source-over'}
+function kaleIsik(c,S,t){S.i.forEach(([x,y,r,k,kv],n)=>{const q=RM?.5:.5+.5*Math.sin(t*(kv?7.3:2.1)+n*2.4)*(kv?.6+.4*Math.sin(t*17+n):1);c.globalCompositeOperation='lighter';gl_(c,k,x,y,r*(.9+q*.16),.2+q*.26);c.globalCompositeOperation='source-over';
+ if(kv&&!RM)for(let j=0,m=HAFIF?2:5;j<m;j++){const u=(t*(.5+j*.07)+j*.27+n*.4)%1;gl_(c,k,x+Math.sin(j*5+t*2.2)*r*.3,y-r*.2-u*r*1.5,5*(1-u*.5),(1-u)*.95)}})}
+/* --- kale canlandırması ---
+   Hareketli parçalar (alev, bayrak, fener, yaprak, kanat, top) resimden ayrılmıştır (KALECAN, araclar/kale_can.py): alev, bayrak ve yaprak
+   hazır karelerden film gibi oynar, fener ile kanat askı noktasında salınır. Işıyan yerler (neon, lav, buz) ayrı bir resimdir, üstünde dalga gezer.
+   KSUS: kaleye özel süsler; yerler 600x840 kale resminin pikselidir. Hepsi yalnız görüntüdür. */
+const KISI={0:'akim',3:'parla',4:'lav',6:'akim',10:'akim',12:'parla',13:'lav',16:'lav',23:'akim',26:'mum',28:'parla'};
+const KSUS={0:[['yildiz','#8ff4ff',[290,212,30],[455,262,16]]],1:[['toz','#e8c890',14,[10,480,560,780]]],2:[['yildiz','#fff0b0',[84,98,20],[410,118,20],[330,160,24],[212,262,18],[480,204,16]]],
+ 3:[['kar','#ffffff',16,[10,490,60,760]],['yildiz','#e6fbff',[256,96,26],[92,214,20],[418,212,20],[30,570,20],[462,590,20],[280,250,24]]],
+ 4:[['koz','#ffb04a',[60,430,40],[96,690,60],[450,640,40],[290,330,50],[440,250,40]]],
+ 6:[['yildiz','#fff6b0',[258,134,24],[190,186,18],[342,170,18]],['kivilcim','#ff5af0',[140,250],[440,250]]],
+ 7:[['yildiz','#fff0b0',[132,150,20],[386,146,20],[150,230,16],[370,226,16]]],
+ 8:[['koz','#c77bff',[90,90,40],[404,80,40]]],
+ 9:[['yildiz','#fff0b0',[273,122,26],[158,164,18],[370,166,18],[286,226,24],[92,210,16],[440,212,16]]],
+ 10:[['kivilcim','#7fd8ff',[62,366],[112,260]],['yildiz','#d8f6ff',[134,262,18],[448,240,18]]],
+ 11:[['yildiz','#ffffff',[24,180,24],[506,150,24],[108,150,18],[428,130,18],[52,546,18]]],
+ 12:[['kar','#ffffff',14,[10,470,80,780]],['damla','#c8f4ff',[194,412,320],[270,390,320],[340,384,320]],['yildiz','#ffffff',[130,240,22],[420,214,22],[120,790,24],[440,720,22]]],
+ 13:[['koz','#ffb04a',[74,250,40],[400,230,30],[280,330,60],[60,740,50],[430,720,40]],['damla','#ffae3a',[262,346,330],[210,338,360]]],
+ 14:[['yildiz','#fff6c0',[190,122,20],[340,128,20],[262,214,18]],['tuy','#ffffff',5,[20,470,150,760]]],
+ 15:[['yaprak','#ff9cc8',12,[0,540,200,800]]],
+ 16:[['koz','#a86bff',[80,180,40],[420,160,40],[266,220,20],[30,680,30],[470,690,30]]],
+ 17:[['konfeti','',16,[0,480,60,780]],['yildiz','#fff2a8',[62,520,30],[474,520,16]]],
+ 18:[['siren','#ff2a1c',[98,172,0],[413,154,1.6]]],
+ 20:[['gez','#ffffff',[[122,800],[122,300],[466,270],[452,740]]]],
+ 21:[['kar','#ffffff',20,[0,480,60,780]],['gez','#ffffff',[[124,800],[124,280],[440,262],[440,730]]]],
+ 22:[['yildiz','#fff0b0',[230,118,26],[112,176,18],[340,170,18],[242,248,24],[438,262,18]]],
+ 23:[['kivilcim','#7ff0ff',[100,300],[430,250]]],
+ 24:[['yildiz','#ffffff',[250,236,14]]],
+ 26:[['yarasa','#241436',[150,150,130,46,0],[380,120,110,40,2.2],[270,210,190,60,4]],['koz','#ffb04a',[72,330,30],[420,300,30]]],
+ 27:[['cim','#8fe05a',8,[20,460,700,800]]],
+ 28:[['yildiz','#ffe0ff',[255,96,28],[118,190,20],[400,190,20],[60,300,18],[440,280,18],[256,190,26]],['koz','#d98aff',[150,240,40],[360,240,40]]]};
+const ks_=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const kYagis={kar:[46,18,1],yaprak:[70,46,0],konfeti:[110,34,0],tuy:[42,60,0],toz:[-14,30,1],cim:[-26,40,0]};
+function kaleSus(c,L,t){for(const[y,k,...v]of L){
+ if(y=='yildiz'){v.forEach(([x,Y,r],n)=>{const u=(t/2.6+ks_(n*3.1+x))%1,q=u<.34?Math.sin(u/.34*Math.PI):0;if(q<.03)return;c.save();c.translate(x,Y);c.rotate(.2+u);c.globalCompositeOperation='lighter';gl_(c,k,0,0,r*.9,q*.6);for(let j=0;j<2;j++){c.save();c.rotate(j*Math.PI/2);c.scale(1,.1);gl_(c,'#ffffff',0,0,r*1.7*q,q);c.restore()}c.restore()})}
+ else if(y=='koz'){v.forEach(([x,Y,g],n)=>{const m=HAFIF?2:4;for(let j=0;j<m;j++){const h=ks_(n*7+j*1.7),u=(t*(.32+h*.2)+j/m+h)%1;gl_(c,k,x+(h-.5)*2*g+Math.sin(u*7+j*2+n)*12,Y-u*150,(9-6*u)*(.7+h*.6),Math.sin(u*Math.PI)**.6*.95)}})}
+ else if(y=='damla'){v.forEach(([x,Y,h],n)=>{const u=(t/2.4+n*.37)%1;if(u<.55){c.globalAlpha=.95;c.fillStyle=k;c.beginPath();c.ellipse(x,Y+u*5,4,3+u*9,0,0,TAU);c.fill()}else{const q=(u-.55)/.45,z=q*q*h;if(q<.93){c.globalAlpha=.95;c.fillStyle=k;c.beginPath();c.ellipse(x,Y+4+z,3.6,8,0,0,TAU);c.fill()}else{c.globalAlpha=(1-q)*10;c.strokeStyle=k;c.lineWidth=2.5;c.beginPath();c.ellipse(x,Y+h,8+(q-.93)*260,3,0,0,TAU);c.stroke()}}c.globalAlpha=1})}
+ else if(y=='siren'){for(const[x,Y,f]of v){const a=t*5.6+f,b=Math.cos(a),z=Math.sin(a),o=Math.max(0,b);// dönen lamba: ışık öne gelince parlar, yanlara huzme atar
+   for(const n of[-1,1]){const h=Math.max(0,z*n);if(h<.05)continue;c.save();c.translate(x+n*(24+h*64),Y);c.scale(1,.36);gl_(c,k,0,0,40+h*105,h*.8);c.restore()}
+   c.globalCompositeOperation='lighter';   gl_(c,k,x,Y,70+o*50,.3+o*.5);gl_(c,'#ffd9b0',x+z*18,Y+4,16+o*20,.35+o*.65);c.globalCompositeOperation='source-over'}}
+ else if(y=='gez'){const P=v[0],B=[];let T_=0;for(let j=1;j<P.length;j++){const l=Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]);B.push(l);T_+=l}let u=(t/4.2%1)*1.7*T_;if(u<T_){let j=0;while(u>B[j])u-=B[j++];const q=u/B[j],x=lerp(P[j][0],P[j+1][0],q),Y=lerp(P[j][1],P[j+1][1],q);c.save();c.globalCompositeOperation='lighter';c.translate(x,Y);c.rotate(Math.atan2(P[j+1][1]-P[j][1],P[j+1][0]-P[j][0]));c.scale(1,.3);gl_(c,k,0,0,58,.75);gl_(c,k,0,0,26,1);c.restore()}}
+ else if(y=='kivilcim'){v.forEach(([x,Y],n)=>{const u=(t*.8+n*.43)%1;if(u>.2)return;const s=Math.floor(t*22)+n*9;c.save();c.globalCompositeOperation='lighter';gl_(c,k,x,Y,46,.8);c.lineCap='round';for(const[w,q]of[[7,k],[2.5,'#ffffff']]){c.strokeStyle=q;c.lineWidth=w;c.globalAlpha=w>5?.5:1;c.beginPath();for(let j=0;j<3;j++){const a=ks_(s+j)*TAU;c.moveTo(x,Y);for(let i=1;i<4;i++)c.lineTo(x+Math.cos(a)*i*15+(ks_(s+j*5+i)-.5)*22,Y+Math.sin(a)*i*15+(ks_(s*2+j*3+i)-.5)*22)}c.stroke()}c.restore()})}
+ else if(y=='yarasa'){c.fillStyle=k;v.forEach(([x,Y,a,b,f])=>{const u=t*.9+f,X_=x+Math.sin(u)*a,Y_=Y+Math.sin(u*2.1+f)*b,k_=Math.sin(t*15+f*3),s=1.3+.3*Math.cos(u);c.save();c.translate(X_,Y_);c.scale(s,s);c.rotate(Math.cos(u)*.2);c.strokeStyle='#ff9a3a';c.lineWidth=2;c.beginPath();for(const n of[-1,1]){c.moveTo(0,-2);c.quadraticCurveTo(n*12,-14-k_*8,n*28,-6-k_*16);c.quadraticCurveTo(n*22,0-k_*6,n*18,5-k_*6);c.quadraticCurveTo(n*10,0,0,8)}c.fill();c.beginPath();c.ellipse(0,1,5,9,0,0,TAU);c.fill();c.beginPath();c.moveTo(-5,-5);c.lineTo(-4,-14);c.lineTo(0,-8);c.lineTo(4,-14);c.lineTo(5,-5);c.fill();c.restore();c.fillStyle='#ffcf4a';c.beginPath();c.arc(X_-2,Y_-3*s,1.4,0,TAU);c.arc(X_+2,Y_-3*s,1.4,0,TAU);c.fill();c.fillStyle=k})}
+ else{const[hz,sav,yv]=kYagis[y],n=HAFIF?v[0]>>1:v[0],[x0,x1,y0,y1]=v[1],H=y1-y0,D='#ff4a5a #ffd23a #3fd07a #48b4ff #ffffff'.split(' ');c.fillStyle=k||'#fff';// yağan ya da uçuşanlar
+  for(let j=0;j<n;j++){const h=ks_(j*2.7+x0),g=ks_(j*5.3+1),u=((t*hz*(.7+g*.6))/H+h*7+j/n)%1,q=(u+1)%1,Y=y0+q*H,x=x0+(j+.5)/n*(x1-x0)+Math.sin(t*(.7+g)+j*2)*sav,r=3+g*3.5;c.globalAlpha=Math.min(1,q*7,(1-q)*7)*(y=='toz'?.45:.95);
+   if(!k)c.fillStyle=D[j%5];c.beginPath();if(yv)c.arc(x,Y,y=='toz'?r*1.3:r,0,TAU);else{const a=t*(1+g)+j,z=Math.cos(t*(2+g*2)+j);y=='konfeti'?c.ellipse(x,Y,6,1.5+4*Math.abs(z),a,0,TAU):y=='tuy'?c.ellipse(x,Y,13,3+2*Math.abs(z),a*.4,0,TAU):y=='cim'?c.ellipse(x,Y,7,2,a,0,TAU):c.ellipse(x,Y,8,3+3.5*Math.abs(z),a,0,TAU)}c.fill()}c.globalAlpha=1}}}
+// ışıyan yerlerin üstünde gezen dalga: 35 yatay şerit, her biri kendi parlaklığıyla
+function kaleIsi(c,r,on,y,t){c.globalCompositeOperation='lighter';if(y=='mum'){const q=.45+.25*Math.sin(t*9.3)*Math.sin(t*5.1)+.2*Math.sin(t*2.7);c.globalAlpha=clamp(q,.1,1);c.drawImage(r.i,on*300,0,300,420,-12,270,300,420)}
+ else for(let j=0;j<35;j++){const v=j*12,q=y=='akim'?.12+.88*Math.max(0,Math.sin(v*.021+t*3.1))**4+.1*Math.sin(t*2.2):y=='lav'?.42+.36*Math.sin(v*.034-t*1.7)+.26*Math.sin(v*.083+t*2.3+on):.1+.95*Math.max(0,Math.sin(v*.0135-t*1.9))**14;if(q<.04)continue;c.globalAlpha=Math.min(1,q);c.drawImage(r.i,on*300,v,300,12,-12,270+v,300,12)}
+ c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+function kaleCanli(c,S,on,t,sar){const r=KIM[S.q],C=KALECAN[S.q],G_=on||0;if(RM)t=.4;if(C&&r&&r.y==r.n){
+ if(C.i)kaleIsi(c,r,G_,KISI[S.q],t);
+ if(C.p)for(const e of C.p){if(e.o!=G_)continue;const[sx,sy,w,h]=e.s,x=e.x/2-12,y=e.y/2+270,W_=e.w/2,H_=e.h/2;
+  if(e.t){c.save();if(e.t==2)c.translate(0,Math.sin(t*TAU/e.d)*e.g/2);else{const mx=e.m[0]/2-12,my=e.m[1]/2+270,a=t*TAU/e.d+e.f*TAU;c.translate(mx,my);c.rotate(e.t==3?t*TAU/e.d:e.g*Math.PI/180*(Math.sin(a)+.25*Math.sin(a*2.3+1))+clamp((sar||0)*1.6,-.3,.3));c.translate(-mx,-my)}c.drawImage(r.p,sx,sy,w,h,x,y,W_,H_);c.restore();continue}
+  // film: iki komşu kare birbirine karışır, geçiş belli olmaz
+  let f=((t/e.d+(e.f||0))%1)*(e.g?2*(e.n-1):e.n),i=f|0,q=f-i;const ks=n=>{n=e.g?(n<e.n?n:2*(e.n-1)-n):n%e.n;c.drawImage(r.p,sx+n%e.c*(w+6),sy+(n/e.c|0)*(h+6),w,h,x,y,W_,H_)};ks(i);if(!HAFIF&&q>.08&&!RM){c.globalAlpha=q;ks(i+1);c.globalAlpha=1}}}
+ if(on){if(S.q!=18)kaleIsik(c,S,t);const L=KSUS[S.q];if(L&&!RM){c.save();c.translate(-12,270);c.scale(.5,.5);kaleSus(c,L,t);c.restore()}}}
 function goal(c,s,on,T){let K=KG[s];if(!K||K.T!=T||K.id!=kaleNo(s)){kaleKur(T,K&&K.T==T?s:null);K=KG[s]}if(K.S)return kaleCiz(c,K,s,on);const R=SR[SAHA.indexOf(T)],P=K.P,odun=T.no>6;c.save();if(s){c.translate(W,0);c.scale(-1,1)}
  // çarpınca bütün kale tabanından yaylanır
  const tit=()=>{c.translate(GX-40,G);c.transform(1,0,K.a*.16,1+K.b*.0022,0,0);c.translate(-(GX-40),-G)};
@@ -168,4 +224,4 @@ const agDurgun=K=>{if(Math.abs(K.a)>.004||Math.abs(K.b)>.4||Math.abs(K.va)>.12||
 let KIsus=false;
 function goalH(c,s,on,T){const K=KG[s];if(!TEL||!K||K.T!=T||K.id!=kaleNo(s)||!agDurgun(K)||K.S&&!kaleHazir(K.id))return goal(c,s,on,T);const m=c.getTransform(),q=m.a,ad=s+'_'+on,hz=!!SR[SAHA.indexOf(T)]?.hazir;let o=KO[ad];
  if(!o||o.K!=K||o.hz!=hz||o.q>q*1.7||o.q<q*.6||Math.abs(o.q/q-1)>.04&&!(M.sine||M.hal=='gol'||M.hal=='tekrar'||M.sars)){const w=Math.ceil(KOW*q),h=Math.ceil(KOH*q);if(!o)o=KO[ad]={a:cvsG(w,h)};o.K=K;o.hz=hz;o.q=q;const a=o.a[0];boyG(a,w,h);const x=o.a[1],sx=s?W-KOX-KOW:KOX;x.setTransform(q,0,0,q,-sx*q,-KOY*q);KIsus=true;try{goal(x,s,on,T)}finally{KIsus=false}}
- const a=o.a[0];c.drawImage(a,s?W-KOX-KOW:KOX,KOY,a.width/o.q,a.height/o.q);if(on&&K.S){c.save();if(s){c.translate(W,0);c.scale(-1,1)}kaleIsik(c,K.S,M?M.t:mt);c.restore()}}
+ const a=o.a[0];c.drawImage(a,s?W-KOX-KOW:KOX,KOY,a.width/o.q,a.height/o.q);if(K.S){c.save();if(s){c.translate(W,0);c.scale(-1,1)}kaleCanli(c,K.S,on,M?M.t:mt,0);c.restore()}}

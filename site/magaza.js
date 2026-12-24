@@ -215,12 +215,13 @@ const kaleTak = id => inv.getEquipped().goalId === id;
 // kart: hazır olunca bir kez çizilir; ön: saha zemini, oynayan top ve ışıklarla canlı
 function kaleKart(c, on) {
   const w = c.clientWidth, h = c.clientHeight, e = Math.min(2, devicePixelRatio || 1), W_ = w * e | 0, H_ = h * e | 0; if (!w) return; const id = c.dataset.id;
-  if (!on && c.width === W_ && c.height === H_ && c.dataset.son === id) return; const im = id ? kaleOn(id) : null;
+  // küçük kartlar saniyede en çok 20 kare (telefonda 12) çizilir, görünmeyen kart çizilmez
+  const n_ = performance.now(); if (!on && c.width === W_ && c.height === H_ && c.dataset.son === id) { if (RM || n_ - (c.kz || 0) < (TEL ? 80 : 48)) return; const b = c.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return; } c.kz = n_; const im = id ? kaleOn(id) : null;
   if (c.width !== W_ || c.height !== H_) { c.width = W_; c.height = H_; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W_, H_);
   if (!im) { if (id) { x.translate(W_ / 2, H_ / 2); x.rotate(mt * 4); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3 * e; x.beginPath(); x.arc(0, 0, 11 * e, 0, 4.4); x.stroke(); } return; }
   const s = Math.min(W_ / 292, H_ / 412); x.translate(W_ / 2, H_ - 412 * s); x.scale(s, s); x.translate(-134, -270);
   if (on) { golge(x, 130, 640, 130, .4); }
-  x.imageSmoothingQuality = 'high'; x.drawImage(im, -12, 270, 300, 420); if (on) { kaleIsik(x, KALE[id], mt); const b = RM ? 0 : Math.abs(Math.sin(mt * 2.6)) * 66; golge(x, 236, 668, 26 - b * .12, .45); x.drawImage(ballTex(mt * 2.2), 210, 616 - b, 52, 52); }
+  x.imageSmoothingQuality = 'high'; kaleTam(x, id, mt); if (on) { const b = RM ? 0 : Math.abs(Math.sin(mt * 2.6)) * 66; golge(x, 236, 668, 26 - b * .12, .45); x.drawImage(ballTex(mt * 2.2), 210, 616 - b, 52, 52); }
   c.dataset.son = id;
 }
 const kaleTuval = (id, y = '') => `<canvas data-t="goal" data-id="${id}" ${y}></canvas>`;
@@ -228,7 +229,7 @@ function kaleMagaza(kok) {
   const T = kaleRaf(), ns = Math.ceil(T.length / 10); kSay = clamp(kSay, 0, ns - 1); const L = T.slice(kSay * 10, kSay * 10 + 10); if (!T.some(g => g.id === kSec)) kSec = L[0].id;
   const d = db.getGoal(kSec), o = inv.getOwned('goals', kSec), t = kaleTak(kSec);
   kok.innerHTML = `<div class="dkn"><div class="pnl den"><div class="sah">${kaleTuval(kSec)}</div><b>${esc(d.name)}</b><p>${nad(d.rarity)} kale. Maçta savunduğun kalede görünür, güce etkisi yoktur.</p>${o ? `<button class="bt ${t ? '' : 'al'}" data-ktak="${d.id}">${t ? 'Çıkar' : 'Tak'}</button>` : `<button class="bt al ${rafYeter('goals', d.id)}" data-kal="${d.id}">${rafFiyat('goals', d.id)}</button>`}</div><div class="sag"><div class="alt2 skm">${KT.map(([s, a]) => `<button class="${s === kNad ? 'on' : ''}" data-kn="${s}">${a}</button>`).join('')}<span>${ns > 1 ? `<button class="ib" data-ks="-1" aria-label="Önceki sayfa">${ik('geri')}</button>${kSay + 1}/${ns}<button class="ib" data-ks="1" aria-label="Sonraki sayfa">${ik('ileri')}</button>` : ''}</span></div><div class="akg">${L.map(g => { const v = inv.getOwned('goals', g.id), y = db.getRarity(g.rarity).order + 2; return `<button class="ak ${g.id === kSec ? 'secili' : ''} ${kaleTak(g.id) ? 'kusan' : ''}" style="--c:${renk(g.rarity)}" data-ks_="${g.id}" title="${esc(g.name)}"><span class="ik">${v ? '✓' : IK_.al}</span><span class="kr_">${kaleTuval(g.id)}</span><em>${esc(g.name)}</em><span class="yz" aria-label="${y} yıldız">${'★'.repeat(y)}<i>${'★'.repeat(5 - y)}</i></span><span class="ft">${v ? (kaleTak(g.id) ? 'Takılı' : 'Tak') : rafFiyat('goals', g.id)}</span>${!v && prog.isDeal('goals', g.id) ? '<i class="et ind">−%30</i>' : ''}</button>`; }).join('')}</div></div></div>`;
-  kartlar = [[kok.querySelector('.den canvas'), c => kaleKart(c, 1)], ...[...kok.querySelectorAll('.ak canvas')].map(canli)];
+  kartlar = [Object.assign([kok.querySelector('.den canvas'), c => kaleKart(c, 1)], { hep: 1 }), ...[...kok.querySelectorAll('.ak canvas')].map(canli)];
 }
 function kisMagaza(kok) {
   const K = db.data.characters.filter(c => c.season === 'kis'), L = db.data.accessories.filter(a => a.season === 'kis'); if (!L.some(a => a.id === aSec)) aSec = L[0].id; const d = db.getAccessory(aSec), k = db.getLevel(inv.getOwned('accessories', aSec)?.level || 1).statMultiplier;

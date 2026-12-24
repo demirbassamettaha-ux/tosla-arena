@@ -24,7 +24,10 @@ const bagla=(t,n,f)=>{g.activeTexture(g.TEXTURE7);g.bindTexture(g.TEXTURE_2D,t);
 const yukAyar=()=>{g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.pixelStorei(g.UNPACK_ALIGNMENT,4)};
 // ortak doku: küçük resimler, parıltılar, yazılar
 const AT=TEL||g.getParameter(g.MAX_TEXTURE_SIZE)<4096?2048:4096,atT=doku(AT,AT);let rf={x:0,y:0,h:0},nesil=1;
-const BY=1/AT,atSifir=()=>{nesil++;rf={x:12,y:0,h:12};bagla(atT,0,()=>{g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.texSubImage2D(g.TEXTURE_2D,0,0,0,8,8,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(256).fill(255))})};atSifir();
+const BY=1/AT,atSifir=()=>{nesil++;rf={x:12,y:0,h:12};
+ // eski resimlerin kalıntısı yeni resmin kenarına ince çizgi olarak sızmasın: atlas baştan silinir
+ const ob=g.getParameter(g.FRAMEBUFFER_BINDING),sc=g.isEnabled(g.SCISSOR_TEST),cc=g.getParameter(g.COLOR_CLEAR_VALUE),f=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,atT,0);g.disable(g.SCISSOR_TEST);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.bindFramebuffer(g.FRAMEBUFFER,ob);g.deleteFramebuffer(f);if(sc)g.enable(g.SCISSOR_TEST);g.clearColor(...cc);
+ bagla(atT,0,()=>{g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.texSubImage2D(g.TEXTURE_2D,0,0,0,8,8,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(256).fill(255))})};atSifir();
 function atYer(w,h){w+=2;h+=2;if(rf.x+w>AT){rf.x=0;rf.y+=rf.h;rf.h=0}if(rf.y+h>AT){bitir();atSifir();if(rf.x+w>AT){rf.x=0;rf.y+=rf.h;rf.h=0}}const r=[rf.x+1,rf.y+1];rf.x+=w;rf.h=Math.max(rf.h,h);return r}
 // renk geçişi satırları
 const grT=doku(256,128),grS=new Map();let grN=0;

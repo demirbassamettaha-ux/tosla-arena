@@ -43,8 +43,8 @@ const C_=[
 [36,'Hayalet',10,'#3df0a4','hayalet','Öte Dünya',[9,9,10,8],0,'hayal'],
 [37,'Dövüşçü',10,'#ff4550','pence','Yedi Yumruk',[10,10,9,7],[[172,155,31,24],[270,154,22,22]]],
 [38,'Zombi',10,'#9ccf5a','zehir','Çürük Isırık',[7,10,9,10],[[152,134,31,29],[267,137,24,27]]],
-[40,'Noel Baba',10,'#e8323c','cogul','Hediye Yağmuru',[7,9,8,10],[[165,151,24,13],[250,149,20,12]],'kar'],
-[41,'Noel Goblini',10,'#4fbf3a','isin','Zil Şakası',[10,9,10,6],[[183,131,29,24],[270,131,21,22]],'yildiz'],
+[40,'Noel Baba',10,'#e8323c','cogul','Hediye Yağmuru',[7,9,8,10],[[168,88,19,13],[257,85,16,12]],'kar'],
+[41,'Noel Goblini',10,'#4fbf3a','isin','Zil Şakası',[10,9,10,6],[[170,134,24,22],[264,137,18,20]],'yildiz'],
 [39,'Yıldırım',10,'#ffe13a','yildirim','Yıldırım Çarpması',[10,10,10,6],0,'simsek']];
 const CH=C_.map(([no,ad,yil,renk,guc,gad,st,g,sus],i)=>({i,no,ad,yil,renk,guc,gad,hiz:st[0],sut:st[1],zip:st[2],den:st[3],st,sus,
  goz:(g||[]).map(e=>[45+e[0]/2,80+e[1]/2,e[2]/2,e[3]/2])}));

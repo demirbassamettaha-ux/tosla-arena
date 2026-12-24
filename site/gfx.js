@@ -37,8 +37,8 @@ if(gl){
   float b=1.-smoothstep(0.,.08,abs(uv.x/256.*.8+uv.y/318.*.35-par.x));c.rgb+=(c.rgb*.7+.12*c.a)*b*par.y*smoothstep(.2,.6,mx);c.rgb=min(c.rgb,vec3(c.a));}
   if(tint.a>0.){float g=dot(c.rgb,vec3(.3,.55,.15));c.rgb=mix(c.rgb,(g*1.1*tint.rgb+tint.rgb*.22*c.a),tint.a);}
   if(sho.a>0.){float w=smoothstep(249.,266.,uv.y),g=dot(c.rgb,vec3(.3,.55,.15));c.rgb=mix(c.rgb,(sho.rgb*g*1.75+vec3(max(0.,g-.62)))*1.0,sho.a*w);c.rgb=min(c.rgb,vec3(c.a));}
-  c.rgb=mix(c.rgb,vec3(c.a),flash);float al=1.;if(mod>0||sil!=vec3(0)){vec2 q=clamp(ul,vec2(.5),vec2(255.5,317.5))/vec2(512.,318.);vec3 k=texture(msk,q).rgb;float yk=texture(msk,q+vec2(.5,0.)).r;
-   if(mod==1)al=1.-k.g;else if(mod==4)al=max(0.,1.-k.g-k.r);else if(mod==2)al=k.r;else if(mod==3)al=k.g;al*=1.-k.b*sil.x;al*=1.-yk*sil.y;}o=c*al;}`;
+  c.rgb=mix(c.rgb,vec3(c.a),flash);float al=1.;if(mod>0||sil!=vec3(0)){vec2 q=clamp(ul,vec2(.5),vec2(255.5,317.5))/vec2(512.,318.);vec3 k=texture(msk,q).rgb;vec2 yf=texture(msk,q+vec2(.5,0.)).rg;float yk=yf.r;
+   if(mod==1)al=max(1.-k.g,yf.g);else if(mod==4)al=max(0.,1.-k.g-k.r);else if(mod==2)al=k.r;else if(mod==3)al=k.g;al*=1.-k.b*sil.x;al*=1.-yk*sil.y;}o=c*al;}`;
  const mk=(ty,src)=>{const h=gl.createShader(ty);gl.shaderSource(h,src);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));return h};
  pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,vs));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);gl.useProgram(pr);
  for(const n of['sq','hd','sh','ha','sa','t','hs','ce','yon','bak','kas','par','nab','lod','b0','b1','s','e0','e1','tint','sho','bl','lo','flick','flash','mod','sil','msk'])U[n]=gl.getUniformLocation(pr,n);
@@ -56,7 +56,7 @@ function sprite(i){const k=CH[i].no;if(SP[k])return SP[k];const s=SP[k]={img:nul
   if(gl){s.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}};im.src=URL.createObjectURL(b)}).catch(()=>{delete SP[k]});return s}
 const Z4=[0,0,0,0];
-/* Bölge maskesi (m/<no>.webp): sol yarı R=yüz+saç, G=krampon, B=şapka altında kalan; sağ yarı R=yaka altında kalan. Yalnız aksesuar takılınca yüklenir. */
+/* Bölge maskesi (m/<no>.webp): sol yarı R=yüz+saç, G=krampon, B=şapka altında kalan; sağ yarı R=yaka altında kalan, G=krampon değişince de kalan kürk yaka. Yalnız aksesuar takılınca yüklenir. */
 const MSK={},YED={5:21,19:5,22:10,29:34,30:4}; // YED: sakalı ayakkabıya sarkanlar, tam başlıkta bu sıradaki karakterin kramponunu giyer
 function maske(i){const k=CH[i].no;if(MSK[k]!==undefined)return MSK[k];MSK[k]=null;fetch(`m/${k}.webp`).then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(im=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
  for(const[a,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,v);gl.activeTexture(gl.TEXTURE0);MSK[k]=t}).catch(()=>{delete MSK[k]});return null}
@@ -100,9 +100,9 @@ function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)retu
  const bas=EKZ?m=>{EKZ.yolla();EKZ.kurHedef(kt);const N=Math.round(VS*px);gl.viewport(Math.round((VX-KX)*px),Math.round((VY-KY)*px),N,N);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(pr);gl.uniform1i(U.mod,m);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0)}:m=>{const[x,y]=yerAl(bw,bh);gl.viewport(x-ox,y-oy,n,n);gl.uniform1i(U.mod,m);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);sirala(c,c=>c.drawImage(glc,x,GLN-y-bh,bw,bh,VX+ox/kk-AX,VY+VS-(oy+bh)/kk-AY,bw/kk,bh/kk))};
  const cene=()=>dusGolge(c,130+(P.hx||0),Math.min(CENE[ch.no],252)+3+(P.hy||0),74,30,.62);
  if(!mk){gl.uniform3f(U.sil,0,0,0);bas(0)}
- else{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mk);gl.activeTexture(gl.TEXTURE0);gl.uniform3f(U.sil,H&&!H.bas?1:0,Y?1:0,0);
+ else{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mk);gl.activeTexture(gl.TEXTURE0);gl.uniform3f(U.sil,H&&(!H.bas||TAC.has(H.n)&&SPK.has(ch.no))?1:0,Y?1:0,0);
   // arka katmanlar → boyun ve kafa → krampon → yaka önü → çene ve kafa → şapka önü
-  if(H&&H.o&&!H.agiz)resCiz(c,i,P,t,H,0);if(Y)resCiz(c,i,P,t,Y,0);if(K)resCiz(c,i,P,t,K,0);
+  if(H&&H.o&&!H.agiz)resCiz(c,i,P,t,H,0);if(Y)resCiz(c,i,P,t,Y,0);if((K||Y)&&!(H&&H.tam)&&BYN[ch.no])boyunCiz(c,P,BYN[ch.no]);if(K)resCiz(c,i,P,t,K,0);
   const T=H&&H.tam;if(K||Y||T){if(!T)bas(1);else if(H.agiz)bas(4);else if(H.n==8)karBoyun(c,P);if(K)resCiz(c,i,P,t,K,1);else{const y=T&&YED[CH[i].no],s2=y&&sprite(y-1),m2=y&&maske(y-1),v=s2&&s2.tex&&m2;if(v){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,m2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s2.tex);gl.uniform3f(U.sil,0,0,0)}bas(3)}if(Y)resCiz(c,i,P,t,Y,1,8);cene();if(!T)bas(2);
   // ağzı açık başlık (köpekbalığı): karakterin yüzü yalnız ağzın içinden görünür
   if(T&&H.agiz){resCiz(c,i,P,t,H,'b',9);sirala(c,c=>{c.save();sapkaTr(c,i,P,H);c.beginPath();for(let j=0;j<H.agiz.length;j+=2)c.lineTo(H.agiz[j],H.agiz[j+1]);c.closePath();c.restore();c.save();c.clip()});gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mk);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sp.tex);gl.uniform3f(U.sil,0,0,0);bas(2);sirala(c,c=>c.restore())}}else bas(0)}
@@ -152,7 +152,9 @@ function topYap(rot){// dönen küre: beş yüzlü yamalar
 /* ================= AKSESUAR IŞIKLARI =================
    Aksesuarların kendisi resimdir (a/<no>.webp). Burada yalnız üstlerindeki hareketli ışıklar çizilir. */
 const GZ0=[[133,157,15,9],[177,157,11,8]];
-const goz=i=>{const g=CH[i].goz;return g.length>1?g:g.length&&CH[i].ad!='Korsan'?[g[0],[g[0][0]+40,g[0][1]+1,g[0][2]*.8,g[0][3]*.9]]:GZ0};
+// Göz noktası olmayan (ya da göz bandı takan) karakterlerde gözlük ve başlığın oturacağı yer
+const GZA={2:[[137,163],[179,163]],6:[[130,138],[178,138]],8:[[130,138],[178,141]],12:[[126,161],[178,161]],13:[[127,163],[181,161]],28:[[120,152],[177,151]],36:[[129,144],[175,144]],39:[[136,160],[178,158]],40:[[129,128],[174,126]]};
+const goz=i=>{const g=CH[i].goz,z=GZA[CH[i].no];if(z)return z;return g.length>1?g:g.length&&CH[i].ad!='Korsan'?[g[0],[g[0][0]+40,g[0][1]+1,g[0][2]*.8,g[0][3]*.9]]:GZ0};
 const kon=(c,f,w=4)=>{if(f){c.fillStyle=f;c.fill()}c.lineJoin=c.lineCap='round';c.lineWidth=w;c.strokeStyle='#1a1026';c.stroke()};
 const oval=(c,x,y,a,b,r=0)=>{c.beginPath();c.ellipse(x,y,a,b,r,0,TAU)};
 const kor=(c,t,x,y,w,h,renk,n=6)=>{for(let j=0;j<n;j++){const q=(t*.6+j/n)%1;gl_(c,renk,x+((j*37)%w),y-q*h,8*(1-q)+1,1-q)}};
@@ -241,7 +243,7 @@ function simge(n,px=96){const k=n+px;if(SMC[k])return SMC[k];const[a,c]=cvs(px,p
  else if(n=='karakter'||n=='yildiz'){const y=n=='yildiz',i=CH.findIndex(q=>q.ad==(y?'Yıldırım':'Aslan'));c.beginPath();c.roundRect(-33,-46,66,92,9);kon(c,y?'#ff9cf0':'#ffe27a',5);c.beginPath();c.roundRect(-27,-40,54,80,6);c.fillStyle=rgr(c,0,0,52,'#ffffff',[.5,y?'#c03cf0':'#f0a01c'],[1,y?'#4a1080':'#8a4a08']);c.fill();c.save();c.clip();tam=drawChar(c,i,0,38,.24,1,{still:1},0);c.restore()}
  else{SIM[n](c);tam=!SGI[n]}if(tam)SMC[k]=a;return a}
 // Şapka takılıyken başın tepesi (sprite birimi, tabandan)
-const tepeY=(i,E)=>{const r=E&&RES[E.h],im=r&&aim(r.n);if(!im)return 0;const q=yerles_(r,i);return AY-q.cy+q.my*q.s+4};
+const tepeY=(i,E)=>{const r=E&&RES[E.h],im=r&&aim(r.n);if(!im)return 0;const q=yerles_(r,i);return AY-q.cy+q.my*q.s*(q.k||1)+4};
 
 /* ================= RESİMLİ AKSESUARLAR (a/<no>.webp) =================
    Çizim sırası: kuyruk → açık şapkanın arkası → karakter → krampon → yaka → kafa → şapka. Yaka ve krampon böylece çenenin altında kalır. */
@@ -309,7 +311,7 @@ const RES={
  acc_kurt_kuyrugu_y:R_(141,'t',{w:126,u:0.027,v:0.378,f:1,a:0.25}),
  acc_inci_kolye_y:R_(142,'y',{b:[40, 75, 250, 75],o:1,f:1.1,d:[0, 0]}),
  acc_celik_krampon_y:R_(143,'s',{b:[8, 132, 292, 186],o:1,f:1,d:[0, 0]}),
- acc_kedi_kulaklari_y:R_(144,'h',{b:[58, 190, 243, 185],o:0,f:1.04,d:[0, 0],bas:1}),
+ acc_kedi_kulaklari_y:R_(144,'h',{b:[58, 190, 243, 185],o:0,f:.92,d:[0, 0],bas:1}),
  acc_ates_yakasi_y:R_(145,'y',{b:[58, 130, 245, 130],o:1,f:1.15,d:[0, 0]}),
  acc_korsan_bere_y:R_(146,'h',{b:[85, 160, 288, 128],o:1,f:1.02,d:[0, 0]}),
  acc_ates_krampon_y:R_(147,'s',{b:[8, 150, 292, 204],o:1,f:1,d:[0, 0]}),
@@ -422,20 +424,32 @@ const RES={
 const CENE={0: 240.0, 1: 239.0, 2: 240.0, 3: 241.0, 4: 239.0, 5: 281.0, 6: 229.0, 7: 230.0, 8: 246.0, 9: 241.0, 10: 248.0, 11: 249.0, 12: 241.0, 13: 241.0, 14: 260.0, 15: 235.0, 16: 234.0, 17: 236.0, 18: 235.0, 19: 286.0, 20: 246.0, 21: 245.0, 22: 274.0, 23: 246.0, 24: 250.0, 25: 247.0, 26: 252.0, 27: 240.0, 28: 238.0, 29: 244.0, 30: 276.0, 32: 258.0, 33: 257.0, 35: 238.0, 36: 244.0, 37: 233.0, 38: 236.0, 39: 236.0, 40: 245.0, 41: 232.0};
 /* Şapkanın oturduğu eğri: sol x,y, orta x,y, sağ x,y (karakter no'suna göre) */
 const KAFA={0: [63.0, 132.0, 130.0, 121.0, 191.0, 124.0], 1: [60.0, 156.0, 122.0, 133.0, 197.0, 138.0], 2: [60.0, 140.0, 125.0, 126.0, 198.0, 136.0], 3: [44.0, 134.0, 128.0, 116.0, 202.0, 126.0], 4: [54.0, 130.0, 125.0, 113.0, 196.0, 118.0], 5: [60.0, 131.0, 125.0, 118.0, 199.0, 120.0], 6: [54.0, 125.0, 125.0, 110.0, 197.0, 117.0], 7: [67.0, 138.0, 125.0, 111.0, 198.0, 120.0], 8: [62.0, 136.0, 125.0, 117.0, 198.0, 121.0], 9: [58.0, 118.0, 130.0, 102.0, 204.0, 112.0], 10: [58.0, 151.0, 125.0, 138.0, 196.0, 142.0], 11: [46.0, 106.0, 125.0, 90.0, 206.0, 98.0], 12: [55.0, 138.0, 125.0, 124.0, 198.0, 133.0], 13: [55.0, 134.0, 125.0, 122.0, 200.0, 131.0], 14: [52.0, 142.0, 125.0, 116.0, 196.0, 126.0], 15: [62.0, 130.0, 125.0, 122.0, 195.0, 127.0], 16: [45.0, 117.0, 120.0, 100.0, 197.0, 112.0], 17: [54.0, 122.0, 128.0, 117.0, 204.0, 120.0], 18: [56.0, 126.0, 125.0, 112.0, 198.0, 121.0], 19: [66.0, 140.0, 125.0, 117.0, 190.0, 122.0], 20: [64.0, 130.0, 128.0, 113.0, 196.0, 122.0], 21: [66.0, 158.0, 122.0, 130.0, 188.0, 131.0], 22: [44.0, 124.0, 130.0, 98.0, 206.0, 114.0], 23: [54.0, 124.0, 125.0, 111.0, 200.0, 118.0], 24: [42.0, 128.0, 125.0, 107.0, 208.0, 122.0], 25: [56.0, 130.0, 125.0, 111.0, 202.0, 121.0], 26: [65.0, 157.0, 126.0, 123.0, 192.0, 145.0], 27: [60.0, 146.0, 125.0, 126.0, 194.0, 132.0], 28: [47.0, 141.0, 122.0, 117.0, 203.0, 124.0], 29: [61.0, 147.0, 125.0, 122.0, 193.0, 132.0], 30: [52.0, 120.0, 128.0, 104.0, 202.0, 112.0], 32: [66.0, 142.0, 128.0, 131.0, 196.0, 140.0], 33: [46.0, 122.0, 120.0, 102.0, 198.0, 114.0], 35: [66.0, 134.0, 125.0, 123.0, 198.0, 133.0], 36: [50.0, 112.0, 125.0, 94.0, 203.0, 104.0], 37: [62.0, 128.0, 125.0, 109.0, 207.0, 121.0], 38: [59.0, 119.0, 125.0, 101.0, 194.0, 112.0], 39: [62.0, 139.0, 125.0, 125.0, 192.0, 132.0], 40: [66.0, 122.0, 125.0, 99.0, 201.0, 107.0], 41: [66.0, 128.0, 125.0, 107.0, 194.0, 119.0]};
+// Başın tepesi (saç dahil) ve başın üstünden geçen bantların iç kemeri (resim pikseli): bant başa değecek kadar basılır
+const TEPE={0:56,1:39,2:42,3:31,4:54,5:35,6:40,7:43,8:23,9:29,10:65,11:66,12:66,13:58,14:53,15:51,16:44,17:39,18:62,19:31,20:34,21:43,22:62,23:67,24:52,25:40,26:17,27:35,28:48,29:33,30:67,32:45,33:72,35:35,36:39,37:52,38:54,39:30,40:26,41:18},KEMER={144:72,86:50,68:38,124:119};
+// Kendi şapkası olanlar taç takınca şapkasını çıkarır
+const SPK=new Set([3,5,8,19,20,21,26,27,29,32,35,40,41]),TAC=new Set([60,81,106,160]);
+// Yaka: deliği boynun ortasına oturur, genişliği boynu sarar, boyu kramponu kapatmayacak kadar basılır (q.k: dikey oran)
+const YB={x:115,y:224,w:78,alt:276,en:122};
+function yakaYer(r){const[x0,y0,x1,y1]=r.b,im=aim(r.n),W=im?im.width:300,H=im?im.height:240,my=(y0+y1)/2;let s=Math.min(YB.w*r.f/Math.hypot(x1-x0,y1-y0),(r.en||YB.en)/W);const D=(r.alt||YB.alt)-YB.y-r.d[1],h=(H-my)*s;let k=clamp(D/h,.74,1);if(h*k>D){const e=Math.max(D/(h*k),.86);s*=e}
+ return{s,k,A:.07-Math.atan2(y1-y0,x1-x0)*.75,cx:YB.x+r.d[0],cy:YB.y+r.d[1],mx:(x0+x1)/2,my}}
 // Aksesuarın iki ucunu karakterdeki iki noktaya oturtan ölçek, açı ve konum
-function yerles_(r,i){const k=KAFA[CH[i].no];let a,b;if(r.agiz){const g=goz(i),ey=(g[0][1]+g[1][1])/2,ce=Math.min(CENE[CH[i].no],250),s=Math.max(.5,Math.min(.64,Math.max((ce-ey)/170,(k[4]-k[0])/268)));return{s,A:0,cx:(k[0]+k[4])/2+5,cy:Math.min(ce,ey+164*s),mx:318,my:458}}if(r.yer=='h'){if(r.goz){const g=goz(i),y=(g[0][1]+g[1][1])/2;a=[k[0],y+3];b=[k[4],y-1]}else{a=[k[0]-2,k[1]];b=[k[4]+2,k[5]]}}else if(r.yer=='g'){const g=goz(i);a=[g[0][0],g[0][1]];b=[g[1][0],g[1][1]]}else if(r.yer=='s'){a=[62,277];b=[211,284]}else{a=[69,220];b=[137,229]}
- const[x0,y0,x1,y1]=r.b,A=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(y1-y0,x1-x0),s=Math.hypot(b[0]-a[0],b[1]-a[1])/Math.hypot(x1-x0,y1-y0)*r.f,im=r.tam&&aim(r.n);let cy=(a[1]+b[1])/2+r.d[1];if(im)cy=Math.max(cy,254-(im.height-(y0+y1)/2)*s);return{s,A,cx:(a[0]+b[0])/2+r.d[0],cy,mx:(x0+x1)/2,my:(y0+y1)/2}}
+function yerles_(r,i){if(r.yer=='y')return yakaYer(r);const k=KAFA[CH[i].no];let a,b;if(r.agiz){const g=goz(i),ey=(g[0][1]+g[1][1])/2,ce=Math.min(CENE[CH[i].no],250),s=Math.max(.5,Math.min(.64,Math.max((ce-ey)/170,(k[4]-k[0])/268)));return{s,A:0,cx:(k[0]+k[4])/2+5,cy:Math.min(ce,ey+164*s),mx:318,my:458}}if(r.yer=='h'){if(r.goz){const g=goz(i),y=(g[0][1]+g[1][1])/2;a=[k[0],y+3];b=[k[4],y-1]}else{a=[k[0]-2,k[1]];b=[k[4]+2,k[5]]}}else if(r.yer=='g'){const g=goz(i);a=[g[0][0],g[0][1]];b=[g[1][0],g[1][1]]}else{a=[62,277];b=[211,284]}
+ const[x0,y0,x1,y1]=r.b,A=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(y1-y0,x1-x0),s=Math.hypot(b[0]-a[0],b[1]-a[1])/Math.hypot(x1-x0,y1-y0)*r.f,im=r.tam&&aim(r.n);let cy=(a[1]+b[1])/2+r.d[1];if(im)cy=Math.max(cy,254-(im.height-(y0+y1)/2)*s);const my=(y0+y1)/2,ke=KEMER[r.n],tp=TEPE[CH[i].no]+2,kd=ke?clamp((cy-tp)/((my-ke)*s),r.goz?.64:.84,1):1;if(ke&&!r.goz)cy+=clamp(tp-(cy-(my-ke)*s*kd),0,30);return{s,k:kd,A,cx:(a[0]+b[0])/2+r.d[0],cy,mx:(x0+x1)/2,my}}
 // Şapkanın resim pikselinden sahneye dönüşümü (ağız kırpması için)
-function sapkaTr(c,i,P,r){const q=yerles_(r,i);c.scale(P.qx??1,P.qy??1);c.translate(-AX,-AY);kafaTr(c,P);c.translate(q.cx,q.cy);c.rotate(q.A);c.scale(q.s,q.s);c.translate(-q.mx,-q.my)}
+function sapkaTr(c,i,P,r){const q=yerles_(r,i);c.scale(P.qx??1,P.qy??1);c.translate(-AX,-AY);kafaTr(c,P);c.translate(q.cx,q.cy);c.rotate(q.A);c.scale(q.s,q.s*(q.k||1));c.translate(-q.mx,-q.my)}
 // Kardan adamın kramponun içine oturan kar boynu
 function karBoyun(c,P){sirala(c,c=>{c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX+(P.hx||0)*.4+(P.sx||0)*.4,-AY+(P.hy||0)*.4+(P.sy||0)*.4);c.beginPath();c.ellipse(112,240,36,25,.12,0,TAU);kon(c,lgr(c,64,0,150,0,'#9fc4e6','#f4f9ff','#c3d8ee'),4);c.restore()})}
+// Kendi boynu yaka ya da kramponla birlikte silinen karakterlerin boynu [ışıklı, gölgeli]
+const BYN={5:['#d98a5e','#8a4a34'],8:['#d08a5c','#7c4630'],15:['#d99a6a','#85502f'],19:['#c9c6d6','#7d7796'],21:['#eda878','#9c5a3c'],22:['#b5622a','#6d3416'],27:['#d99468','#8a5238'],28:['#c25a18','#7a3210'],32:['#a65f3c','#643322'],33:['#4a3730','#241a1a'],35:['#dc9a70','#8a5238'],37:['#edb48c','#a0664a'],4:['#cfc4dc','#7d7098'],29:['#cf8f62','#83502f'],40:['#e9a583','#a45c46'],41:['#93bf3e','#5d8a28'],26:['#b57445','#6d4028'],3:['#e2a06c','#96603c'],30:['#b9794c','#70442a']};
+function boyunCiz(c,P,r){sirala(c,c=>{c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX+(P.hx||0)*.6+(P.sx||0)*.3,-AY+(P.hy||0)*.6+(P.sy||0)*.3);c.translate(115,248);c.rotate((P.ha||0)*.6+(P.sa||0)*.2);c.translate(-115,-248);c.beginPath();c.moveTo(88,176);c.bezierCurveTo(86,200,84,222,79,246);c.lineTo(150,252);c.lineTo(154,184);c.closePath();kon(c,lgr(c,82,0,140,0,r[0],r[1]),4);c.restore()})}
 function resCiz(c,i,P,t,r,on,gol){const im=aim(on=='b'?r.n+'b':on&&r.o?r.n+'f':r.n);if(!im)return;const y=r.yer,q=yerles_(r,i);c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX,-AY);
  if(y=='s')ayakTr(c,P);else if(y=='y')yakaTr(c,P);else{kafaTr(c,P);
   // gözlük yüzle birlikte döner, şapka zıplayışta azıcık geç kalır
   if(y=='g')c.translate((P.yx||0)*4.6,(P.yy||0)*3.3+clamp((P.ly||0)*1.6,-2,2));else if(!r.tam)c.translate((P.yx||0)*1.2,clamp((P.ly||0)*2.2,-2.6,1.2))}
- c.translate(q.cx,q.cy);c.rotate(q.A);c.scale(q.s,q.s);const G_=gol&&golgeIm(on=='b'?r.n+'b':on&&r.o?r.n+'f':r.n);if(G_)sirala(c,c=>{c.globalCompositeOperation='source-atop';c.globalAlpha=.66;c.drawImage(G_,-q.mx-40,-q.my-40+gol/q.s);c.globalCompositeOperation='source-over';c.globalAlpha=1});
+ c.translate(q.cx,q.cy);c.rotate(q.A);c.scale(q.s,q.s*(q.k||1));const G_=gol&&golgeIm(on=='b'?r.n+'b':on&&r.o?r.n+'f':r.n);if(G_)sirala(c,c=>{c.globalCompositeOperation='source-atop';c.globalAlpha=.66;c.drawImage(G_,-q.mx-40,-q.my-40+gol/q.s);c.globalCompositeOperation='source-over';c.globalAlpha=1});
  let o;if(y=='s'){const f=(x,Y)=>{const a=Math.cos(-q.A)/q.s,b=Math.sin(-q.A)/q.s,u=x-q.cx,v=Y-q.cy;return[u*a-v*b+q.mx,u*b+v*a+q.my]};o={burun:[...f(160,300),...f(212,300)]}}
- aksCiz(c,im,r.n,P,t,-q.mx,-q.my,o);c.restore()}
+ const G=y=='g';if(G)sirala(c,c=>{c.save();c.beginPath();c.rect((KAFA[CH[i].no][0]+19-q.cx)/q.s,-900,1800,1800);c.clip()});
+ aksCiz(c,im,r.n,P,t,-q.mx,-q.my,o);if(G)sirala(c,c=>c.restore());c.restore()}
 function kuyrukCiz(c,i,P,t,r){const im=aim(r.n),w=r.w,h=w*im.height/im.width;c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX,-AY);c.translate(84+(P.hx||0)*.4+(r.d?r.d[0]:0),258+(P.hy||0)*.5+(r.d?r.d[1]:0));const k=KEK[r.n],ln=P.lag||0,l2=P.l2||0,ly=P.ly||0,sr=-ln*.7-l2*.5-ly*.55;
  c.rotate(r.don?t*r.don:r.a+Math.sin(t*2.1+i)*.045+sr*.13+(P.sa||0)*.18);if(r.don){const z=1+.05*Math.sin(t*2.6);c.scale(z,z)}if(r.f)c.scale(-1,1);const s=w/im.width;c.scale(s,s);
  const fn=r.f?-1:1,L=Math.hypot(im.width*Math.max(r.u,1-r.u),im.height*Math.max(r.v,1-r.v));aksCiz(c,im,r.n,P,t,-r.u*im.width,-r.v*im.height,k?{kok:[r.u*im.width,r.v*im.height,L,fn*(sr*k[3]+(P.sv||0)*.3)],kd:P.still?Z4:[k[0]*fn,k[1],k[2],0]}:{});c.restore()}

@@ -37,6 +37,10 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 ## Aksesuar oturtma
 - Maske: sol yarı R=yüz, G=krampon, B=şapka altında silinen; sağ yarı R=yaka altında silinen.
 - Sıra: kuyruk → arka katmanlar → boyun → krampon → yaka önü → yüz → gözlük → şapka önü.
+- Maske sağ yarı G = krampon değişince de kalan kürk/yaka (5, 8, 40, 41). Sağ yarıyı `araclar/yaka_maske.py` üretir; taban olarak DEĞİŞTİRİLMEMİŞ maskeleri ver (git'te 2871be6 `site/m`), yoksa üst üste işler.
+- Yaka: `yakaYer()` yaka deliğini boynun ortasına oturtur (`YB`), eni boyna göre, boyu krampon görünecek kadar basılır. Eşya başına `en`, `alt`, `f`, `d` verilebilir.
+- `TEPE` baş tepesi, `KEMER` taç bandı/kulaklık kemerinin iç üstü (başa değsin diye dikey basılır), `SPK`+`TAC` kendi şapkası olan karakterde taç takılınca şapka gizlenir, `BYN`+`boyunCiz()` yakanın içinden görünen boyun.
+- Göz noktaları `data.js` `goz`; gözlük ve başlık başka yere oturacaksa `gfx.js` `GZA`. Gözlük sapı başın dışına taşmasın diye kırpılır.
 - `gfx.js` içinde `RES` (b: oturma uçları, f: ölçek, d: kaydırma, goz/tam/bas/agiz), `KAFA` (şapka eğrisi), `yerles_()`.
 - Küçük ayar için `RES` değerlerini doğrudan `gfx.js`'te değiştir.
 

@@ -5,16 +5,16 @@ const HI='#0b0522',TKM=[['#7cc8ff','#2f7ff0','#143a9c'],['#ffa0ac','#e83e5c','#8
 const HD={g:[0,0],gt:[9,9],en:[0,0],son:0};// sayı değişimi ve çubuk yumuşatma, yalnız görüntü
 const kutu=(c,P,f,w=5)=>{poly(c,...P);c.lineJoin='round';c.lineWidth=w*2;c.strokeStyle=HI;c.stroke();c.fillStyle=f;c.fill()};
 // Portreler küçük tuvalde durur, dönüşümlü olarak birkaç karede bir yenilenir
-const PR=[cvs(1,1),cvs(1,1)];let PF=0;
+const PR=[cvsG(1,1),cvsG(1,1)];let PF=0;
 function portre(c,p,k,x,y,r){const m=c.getTransform(),q=Math.hypot(m.a,m.b),w=Math.ceil(r*2.7*q),h=Math.ceil(r*3*q),R=PR[k],[v,g]=R,d=p.dir;
- if(v.width!=w||v.height!=h||R.i!=p.i||(PF+k*3)%6==0){if(v.width!=w||v.height!=h){v.width=w;v.height=h}g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(q,0,0,q,w/2,h-r*q-2*q);g.save();g.beginPath();g.rect(-r*1.35,-r*2,r*2.7,r*2);g.arc(0,0,r-2,0,Math.PI);g.clip();
+ if(v.width!=w||v.height!=h||R.i!=p.i||(PF+k*3)%6==0){if(v.width!=w||v.height!=h)boyG(v,w,h);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(q,0,0,q,w/2,h-r*q-2*q);g.save();g.beginPath();g.rect(-r*1.35,-r*2,r*2.7,r*2);g.arc(0,0,r-2,0,Math.PI);g.clip();
   R.i=drawChar(g,p.i,d*2,r*1.92,r/98,d,{...idle(M.t,p.i),hx:0,bl:p.P.bl,lo:p.P.lo,br:p.P.br,ce:p.P.ce,gx:p.P.gx,gy:p.P.gy,tint:p.P.tint,eq:p.P.eq},M.t)?p.i:-1;g.restore()}
  c.drawImage(v,x-w/q/2,y-(h/q-r-2),w/q,h/q)}
 const tusK=(c,s,x,y,o=1)=>{c.font=`700 19px ${FN}`;const w=Math.max(24,c.measureText(s).width+13);c.globalAlpha=o;c.beginPath();c.roundRect(x-w/2-2.5,y-12.5,w+5,27,8);c.fillStyle=HI;c.fill();c.beginPath();c.roundRect(x-w/2,y-10,w,20,5.5);c.fillStyle='#b9aede';c.fill();c.beginPath();c.roundRect(x-w/2,y-10,w,17,5.5);c.fillStyle='#fff';c.fill();txt(c,s,x,y-.5,19,'#1a0f45',{st:0});c.globalAlpha=1};
 // telefonda tabela üç karede bir ara tuvale çizilir; sayı zıplarken her karede
 const SO={a:null,n:0,m:null};
-function skorH(c){if(!TEL)return skor(c);const q=c.getTransform().a,w=Math.ceil(1200*q),h=Math.ceil(132*q);if(!SO.a||SO.a[0].width!=w||SO.a[0].height!=h){SO.a=cvs(w,h);SO.n=0}if(SO.m!=M){SO.m=M;SO.n=0}
- const[A_,x]=SO.a;if(!(SO.n++%3)||Math.min(HD.gt[0],HD.gt[1])<.8||M.p.some((p,i)=>p.gol!=HD.g[p.dir>0?0:1])){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(q,0,0,q,-40*q,8*q);skor(x)}c.drawImage(A_,40,-8,w/q,h/q)}
+function skorH(c){if(!TEL)return skor(c);const q=c.getTransform().a,w=Math.ceil(1200*q),h=Math.ceil(132*q);if(!SO.a||SO.a[0].width!=w||SO.a[0].height!=h){SO.a=cvsG(w,h);SO.n=0}if(SO.m!=M){SO.m=M;SO.n=0}
+ const[A_,x]=SO.a;if(!(SO.n++%5)||Math.min(HD.gt[0],HD.gt[1])<.8||M.p.some((p,i)=>p.gol!=HD.g[p.dir>0?0:1])){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(q,0,0,q,-40*q,8*q);skor(x)}c.drawImage(A_,40,-8,w/q,h/q)}
 function skor(c){PF++;const m=M,T=12,dt=clamp(m.t-HD.son,0,.05);HD.son=m.t;
  for(const p of m.p){const k=p.dir>0?0:1,s=p.dir,R=TKM[k],X=u=>640-s*u,ben=AG.on?k==AG.ben:p.kim=='k';HD.en[k]=lerp(HD.en[k],p.arm>0?p.arm/6:p.en/100,Math.min(1,dt*9+.02));if(HD.g[k]!=p.gol){if(p.gol>HD.g[k])HD.gt[k]=0;HD.g[k]=p.gol}HD.gt[k]+=Math.max(dt,.008);
   const P=(...a)=>a.map((v,i)=>i%2?v:X(v)),dolu=p.en>=100||p.arm>0,rc=GUC[p.ch.guc][0];

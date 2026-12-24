@@ -5,7 +5,7 @@ const BX=-320,BY=-260,BW=1920,BH=1260,RW=1672,RUST=170,RH=941+RUST;
 const SR={};let SN=Math.random()*SAHA.length|0;
 const olc_=T=>{const k=(W/2-GX)/(RW/2-T.m[0]);return{k,x:W/2-RW/2*k,y:G-T.m[1]*k}}; // resim → dünya
 function sahneYukle(i){const T=SAHA[i];if(SR[i])return SR[i];const R=SR[i]={n:0};
- for(const[a,e]of[['bg',''],['tr','t'],['ka','k'],['rz','r']]){const m=new Image;m.onload=()=>{R[a]=m;if(++R.n==4)sahneKur(R,T)};m.onerror=()=>{delete SR[i]};m.src=`h/${T.no}${e}.webp`}return R}
+ for(const[a,e]of[['bg',''],['tr','t'],['ka','k'],['rz','r']]){const m=new Image;m.onload=()=>{R[a]=m;if(++R.n==4)sahneKur(R,T)};m.onerror=()=>{sahneSil(i)};m.src=`h/${T.no}${e}.webp`}return R}
 function sahneKur(R,T){const o=olc_(T),q=1.3,[t,c]=cvs(BW*q,BH*q);R.o=o;c.setTransform(q,0,0,q,-BX*q,-BY*q);c.imageSmoothingQuality='high';
  // resmin dışı: yanlar aynalanır, üst ve alt koyulaşır
  const y=o.y-RUST*o.k,w=RW*o.k,h=RH*o.k;c.fillStyle='#0e0730';c.fillRect(BX,BY,BW,BH);
@@ -23,11 +23,12 @@ let SS=(sahneYukle(SN),sahneSira());
 // menünün arkasındaki saha: 2 ya da 3 maçta bir, son oynanan sahaya geçer
 let MN=SN,MK=2+(Math.random()*2|0);
 function sahneSec(){if(sahneHazir(SS)||!sahneHazir(SN)){SN=SS;SS=sahneSira()}else sahneYukle(SS);
- if(--MK<1&&SN!=MN&&sahneHazir(SN)){MN=SN;MK=2+(Math.random()*2|0)}for(const i in SR)if(i!=SN&&i!=SS&&i!=MN)delete SR[i];return SAHA[SN]}
+ if(--MK<1&&SN!=MN&&sahneHazir(SN)){MN=SN;MK=2+(Math.random()*2|0)}for(const i in SR)if(i!=SN&&i!=SS&&i!=MN)sahneSil(i);return SAHA[SN]}
 
 const sahaIx=id=>SAHA.findIndex(s=>s.id==id);
 // belli bir saha: macera bölümleri
-function sahneKoy(id){SN=sahaIx(id);sahneYukle(SN);for(const i in SR)if(i!=SN&&i!=SS&&i!=MN)delete SR[i];return SAHA[SN]}
+function sahneSil(i){if(EKZ)EKZ.birak(SR[i]);delete SR[i]}
+function sahneKoy(id){SN=sahaIx(id);sahneYukle(SN);for(const i in SR)if(i!=SN&&i!=SS&&i!=MN)sahneSil(i);return SAHA[SN]}
 
 /* ================= RÜZGÂR =================
    Bayrak, flama, kumaş, çelenk, ışık ipi, ağaç ve palmiyeler resimden kesildi (h/<n>r.webp, RZ). Her parça kendi küçük
@@ -36,7 +37,7 @@ const RP=36,HV={yilbasi:1,gunduz:.85,gece:.9,karli:1.05,buz:1.1,sokak:.95,kale:1
 // esinti: sahayı soldan sağa geçen, hiç tam durmayan rüzgâr (0,25–1,3)
 const esinti=(t,x)=>{const q=t-x/620;return .8+.26*Math.sin(q*.8)+.18*Math.sin(q*1.7+1.3)+.12*Math.sin(q*3.1+.4)};
 let RT=null;
-function ruzgarKur(R,T){R.par=(RZ[T.no]||[]).map((d,i)=>{const[v,c]=cvs(d.w+RP*2,d.h+RP*2);return{...d,v,g:c,f:(i*2.39)%TAU,kur:0}});R.no=0;for(const o of R.par)ruzgarBuk(o,R.rz,0,1)}
+function ruzgarKur(R,T){if(EKZ){R.agi=EKZ.ruzgarAg((RZ[T.no]||[]).map((d,i)=>({...d,f:(i*2.39)%TAU})),R.rz,RW);return}R.par=(RZ[T.no]||[]).map((d,i)=>{const[v,c]=cvs(d.w+RP*2,d.h+RP*2);return{...d,v,g:c,f:(i*2.39)%TAU,kur:0}});R.no=0;for(const o of R.par)ruzgarBuk(o,R.rz,0,1)}
 // kıvrım gölgesi: yalnız kumaşın üstüne boyanır
 function kivrim(g,o,fn,dik,n){const L=dik?o.w:o.h,s=6;g.save();g.globalCompositeOperation='source-atop';g.translate(RP,RP);if(dik)g.transform(1,0,.22,1,0,0);else g.transform(1,.3,0,1,0,0);
  for(let i=-s*6;i<L+s*8;i+=s){const e=fn(clamp(i/L,0,1),i)*n;if(Math.abs(e)<.012)continue;g.fillStyle=e>0?`rgba(255,246,225,${e*(o.i||1)})`:`rgba(4,4,26,${-e*1.35})`;if(dik)g.fillRect(i,-RP*3,s,o.h+RP*6);else g.fillRect(-RP*3,i,o.w+RP*6,s)}g.restore()}
@@ -66,7 +67,7 @@ function ruzgarBuk(o,A,t,h){const{w,h:H_,g,f}=o,[ax,ay]=o.a,e=esinti(t,o.x)*h;g.
   for(let i=0;i<w;i+=2){const d=(i-cx)/R_,a=Math.abs(d)**1.5,q=Math.min(2,w-i);T.drawImage(A,ax+i,ay,q,H_,RP+i,RP+a*e*R_/75*(6.5*Math.sin(t*2+f+(d<0?1.1:0))+2.8*Math.sin(t*5+Math.abs(d)*5+f)),q,H_)}
   for(let j=-RP;j<H_+RP;j+=2){const d=(j-cy)/R_,a=Math.abs(d)**1.3;g.drawImage(RT.canvas,0,RP+j,o.v.width,2,a*e*R_/75*(3+5.5*Math.sin(t*2+f+.5)+1.6*Math.sin(t*4.4+d*4)),RP+j,o.v.width,2)}}}
 function ruzgarAra(w,h){if(!RT||RT.canvas.width<w||RT.canvas.height<h)RT=cvs(Math.max(w,RT?RT.canvas.width:380),Math.max(h,RT?RT.canvas.height:280))[1];return RT}
-function ruzgarCiz(c,R,T,t){const N=R.par.length,h=HV[T.id]||1,pay=Math.ceil(N/(HAFIF?4:TEL?2:SEV>2?1:2));for(let i=0;i<pay;i++){const o=R.par[R.no=(R.no+1)%N];ruzgarBuk(o,R.rz,t,h)}
+function ruzgarCiz(c,R,T,t){if(EKZ){const{k,x}=R.o;EKZ.ruzgarBas(c,R,t,HV[T.id]||1);for(const s of[0,1]){const E=s?x+RW*k:x;c.fillStyle=s?lgr(c,E,0,E+300,0,'rgba(5,8,26,0)','rgba(5,8,26,.85)'):lgr(c,E-300,0,E,0,'rgba(5,8,26,.85)','rgba(5,8,26,0)');c.fillRect(s?E:BX,BY,s?BX+BW-E:E-BX,BH)}return}const N=R.par.length,h=HV[T.id]||1,pay=Math.ceil(N/(HAFIF?4:TEL?2:SEV>2?1:2));for(let i=0;i<pay;i++){const o=R.par[R.no=(R.no+1)%N];ruzgarBuk(o,R.rz,t,h)}
  const{k,x,y}=R.o;for(const o of R.par)c.drawImage(o.v,x+(o.x-RP)*k,y+(o.y-RP)*k,o.v.width*k,o.v.height*k);
  // resmin dışında kalan yanlar aynadır: kenara yakın parçalar orada da çizilir, sonra yanlar koyulaşır
  for(const s of[0,1]){const E=s?x+RW*k:x;c.save();c.beginPath();c.rect(s?E:BX,BY,s?BX+BW-E:E-BX,BH);c.clip();c.translate(2*E,0);c.scale(-1,1);for(const o of R.par)if(s?o.x+o.w>RW-280:o.x<280)c.drawImage(o.v,x+(o.x-RP)*k,y+(o.y-RP)*k,o.v.width*k,o.v.height*k);c.restore();
@@ -127,7 +128,7 @@ function kaleAdim(dt){for(const s of[0,1]){const K=KG[s];if(!K)continue;for(cons
  K.va+=(-K.a*900-K.va*7)*dt;K.a+=K.va*dt;K.vb+=(-K.b*1500-K.vb*9)*dt;K.b+=K.vb*dt}}
 // topun derinlik düzleminde arka filenin dinlenme yeri
 const agX=(s,y)=>{const K=KG[s];if(!K)return 0;const P=K.PA,v=clamp((y-P[4][1])/(P[5][1]-P[4][1]),0,1);return lerp((P[4][0]+P[6][0])/2,(P[5][0]+P[7][0])/2,v)};
-function agCiz(c,q,T){const w=q.nu+1,X=n=>q.x0[n]+q.x[n],Y=n=>q.y0[n]+q.y[n];c.beginPath();
+function agCiz(c,q,T){if(c.gx){c.ag(q,q.w+1.9,'#0b1230',q.al*.55);c.ag(q,q.w,T.net,q.al);return}const w=q.nu+1,X=n=>q.x0[n]+q.x[n],Y=n=>q.y0[n]+q.y[n];c.beginPath();
  // ipler düğümden düğüme hafif sarkar
  for(let j=0;j<=q.nv;j++)for(let i=0;i<=q.nu;i++){const n=j*w+i,x=X(n),y=Y(n);if(i<q.nu){const a=X(n+1),b=Y(n+1);c.moveTo(x,y);c.quadraticCurveTo((x+a)/2,(y+b)/2+2.6,a,b)}if(j<q.nv){c.moveTo(x,y);c.lineTo(X(n+w),Y(n+w))}}
  c.lineCap='round';c.globalAlpha=q.al*.55;c.lineWidth=q.w+1.9;c.strokeStyle='#0b1230';c.stroke();c.globalAlpha=q.al;c.lineWidth=q.w;c.strokeStyle=T.net;c.stroke();
@@ -156,7 +157,7 @@ function goal(c,s,on,T){let K=KG[s];if(!K||K.T!=T||K.id!=kaleNo(s)){kaleKur(T,K&
 /* ================= TELEFON ÖNBELLEĞİ =================
    Arka plan iki karede bir ara tuvale çizilir, durgun file de resim olarak saklanır; ikisi de yalnız görüntüdür. */
 const AO={k:'',a:null,n:0},KO={};
-function arenaH(c,T,t,hype){const m=c.getTransform(),s=m.a,z=M&&(M.sine||M.hal=='gol'||M.hal=='tekrar'||M.sars>4);if(!TEL||z||TK.ic)return drawArena(c,T,t,hype);
+function arenaH(c,T,t,hype){const m=c.getTransform(),s=m.a,z=M&&(M.sine||M.hal=='gol'||M.hal=='tekrar'||M.sars>4);if(!TEL||EKZ||z||TK.ic)return drawArena(c,T,t,hype);
  // ekranda görünen bölge ve kamera payı
  const P=36,cw=c.canvas.width,x0=Math.max(BX,-m.e/s-P),x1=Math.min(BX+BW,(cw-m.e)/s+P),y0=Math.max(BY,-m.f/s-P),y1=Math.min(BY+BH,(c.canvas.height-m.f)/s+P),k=[T.id,!!SR[SAHA.indexOf(T)]?.hazir,cw,c.canvas.height,Math.round(s*60)].join();
  if(AO.k!=k||AO.x0>-m.e/s&&AO.x0>BX||AO.x1<(cw-m.e)/s&&AO.x1<BX+BW){Object.assign(AO,{k,x0,x1,y0,y1,s,n:0});const w=Math.ceil((x1-x0)*s),h=Math.ceil((y1-y0)*s);if(!AO.a)AO.a=cvs(w,h);else if(AO.a[0].width!=w||AO.a[0].height!=h){AO.a[0].width=w;AO.a[0].height=h}}
@@ -166,5 +167,5 @@ const KOX=-72,KOY=254,KOW=346,KOH=440;
 const agDurgun=K=>{if(Math.abs(K.a)>.004||Math.abs(K.b)>.4||Math.abs(K.va)>.12||Math.abs(K.vb)>12)return false;for(const q of agList(K))for(let i=0;i<q.x.length;i++)if(Math.abs(q.x[i])>1.6||Math.abs(q.y[i])>1.2||Math.abs(q.vx[i])>16||Math.abs(q.vy[i])>10)return false;return true};
 let KIsus=false;
 function goalH(c,s,on,T){const K=KG[s];if(!TEL||!K||K.T!=T||K.id!=kaleNo(s)||!agDurgun(K)||K.S&&!kaleHazir(K.id))return goal(c,s,on,T);const m=c.getTransform(),q=m.a,ad=s+'_'+on,hz=!!SR[SAHA.indexOf(T)]?.hazir;let o=KO[ad];
- if(!o||o.K!=K||o.hz!=hz||o.q>q*1.7||o.q<q*.6||Math.abs(o.q/q-1)>.04&&!(M.sine||M.hal=='gol'||M.hal=='tekrar'||M.sars)){const w=Math.ceil(KOW*q),h=Math.ceil(KOH*q);if(!o)o=KO[ad]={a:cvs(w,h)};o.K=K;o.hz=hz;o.q=q;const a=o.a[0];a.width=w;a.height=h;const x=o.a[1],sx=s?W-KOX-KOW:KOX;x.setTransform(q,0,0,q,-sx*q,-KOY*q);KIsus=true;try{goal(x,s,on,T)}finally{KIsus=false}}
+ if(!o||o.K!=K||o.hz!=hz||o.q>q*1.7||o.q<q*.6||Math.abs(o.q/q-1)>.04&&!(M.sine||M.hal=='gol'||M.hal=='tekrar'||M.sars)){const w=Math.ceil(KOW*q),h=Math.ceil(KOH*q);if(!o)o=KO[ad]={a:cvsG(w,h)};o.K=K;o.hz=hz;o.q=q;const a=o.a[0];boyG(a,w,h);const x=o.a[1],sx=s?W-KOX-KOW:KOX;x.setTransform(q,0,0,q,-sx*q,-KOY*q);KIsus=true;try{goal(x,s,on,T)}finally{KIsus=false}}
  const a=o.a[0];c.drawImage(a,s?W-KOX-KOW:KOX,KOY,a.width/o.q,a.height/o.q);if(on&&K.S){c.save();if(s){c.translate(W,0);c.scale(-1,1)}kaleIsik(c,K.S,M?M.t:mt);c.restore()}}

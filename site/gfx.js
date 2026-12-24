@@ -3,8 +3,8 @@
    Her karakter tek resimdir; ince bir ağa oturtulup kafa, krampon, saç ve göz kapakları ayrı ayrı oynatılır.
    Birimler sprite birimidir: krampon tabanının ortası (136.3, 314.5). */
 const AX=136.3,AY=314.5,VX=-84,VY=-80,VS=436;let GLN=872;
-const glc=document.createElement('canvas');glc.width=glc.height=GLN;
-const gl=glc.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:true});
+const glc=EKZ?EKZ.cv:document.createElement('canvas');if(!EKZ)glc.width=glc.height=GLN;
+const gl=EKZ?EKZ.g:glc.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:true});
 let pr,U={},nIdx=0;
 if(gl){
  const vs=`#version 300 es
@@ -14,7 +14,7 @@ if(gl){
   q.y+=ce.x*smoothstep(ce.y-52.,ce.y,p.y)*(1.-smoothstep(ce.y,ce.y+26.,p.y))*smoothstep(62.,96.,p.x);
   vec2 a=don((q-vec2(122.,246.))*vec2(1.-hs*.7,1.+hs),ha)+vec2(122.,246.)+hd,b=don(burun(q)-vec2(102.,240.),sa)+vec2(102.,240.)+sh;
   q=mix(a,b,w);q=vec2(136.3,314.5)+(q-vec2(136.3,314.5))*sq;
-  gl_Position=vec4((q.x-(${VX}.))/${VS}.*2.-1.,1.-(q.y-(${VY}.))/${VS}.*2.,0,1);}`;
+  gl_Position=vec4((q.x-(${VX}.))/${VS}.*2.-1.,(1.-(q.y-(${VY}.))/${VS}.*2.)*${EKZ?'-1.':'1.'},0,1);}`;
  const fs=`#version 300 es
  precision highp float;centroid in vec2 uv;centroid in float kv;out vec4 o;uniform sampler2D s,msk;uniform vec2 yon,bak,kas,par;uniform float nab,lod;uniform vec4 e0,e1,tint,sho;uniform float bl,lo,t,flick,flash;uniform int mod;uniform vec3 sil;
  // katman elle verilir: bükülünce katlanan ince üçgenler en bulanık katmandan renk alıp leke bırakmasın
@@ -48,7 +48,7 @@ if(gl){
  nIdx=ix.length;gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
  const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
- aksKur(gl,mk);gl.useProgram(pr);gl.uniform1i(U.s,0);gl.uniform1i(U.msk,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.SCISSOR_TEST);
+ aksKur(gl,mk);if(EKZ)EKZ.geri=pr;gl.useProgram(pr);gl.uniform1i(U.s,0);gl.uniform1i(U.msk,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.SCISSOR_TEST);
 }
 const SP={};
 function sprite(i){const k=CH[i].no;if(SP[k])return SP[k];const s=SP[k]={img:null,tex:null};
@@ -64,9 +64,9 @@ function maske(i){const k=CH[i].no;if(MSK[k]!==undefined)return MSK[k];MSK[k]=nu
    Karakter ve üstündekiler önce ortak bir tuvalde birleşir: her parça altındakine gölge düşürür, bütün gövde aynı ışığı alır,
    en dışa tek bir koyu çizgi çekilir. Aksesuar bu yüzden yapıştırma değil, resmin parçası gibi durur. */
 // Tuvalden tuvale her kopya bütün tuvali taşır: küçük çizilen karakter küçük takımı kullanır
-const KN=1180,KTK={};let ktN=0,ktT,kt,krT,kr,ksT,ks;const kn_=cvs_(1,1)[1];
-function kanSec(n){const N=n<=320?320:n<=512?512:n<=800?800:KN;if(N==ktN)return;ktN=N;const k=KTK[N]??=[...cvs_(N,N),...cvs_(N,N),...cvs_(N,N)];[ktT,kt,krT,kr,ksT,ks]=k}kanSec(KN);
-function glBoy(n){if(!gl||GLN==n)return;bosalt();GLN=n;glc.width=glc.height=n}
+const KN=1180,KTK={};let ktN=0,ktT,kt,krT,kr,ksT,ks;const kn_=EKZ?new EKZ.Tv(0,0):cvs_(1,1)[1];
+function kanSec(n){if(EKZ){const N=n<=320?320:n<=512?512:n<=800?800:KN;ktN=N;const h=EKZ.havuz,k='h'+N+'_'+h.n++;ktT=kt=KTK[k]??=new EKZ.Tv(N,N);return}const N=n<=320?320:n<=512?512:n<=800?800:KN;if(N==ktN)return;ktN=N;const k=KTK[N]??=[...cvs_(N,N),...cvs_(N,N),...cvs_(N,N)];[ktT,kt,krT,kr,ksT,ks]=k}kanSec(KN);
+function glBoy(n){if(!gl||EKZ||GLN==n)return;bosalt();GLN=n;glc.width=glc.height=n}
 function cvs_(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
 let ISIK={ust:'#d9cfff',alt:'#2a1470'},HAFIF=0;// sahneye göre değişir; HAFIF: yavaş cihazda ışık ve çizgi sadeleşir
 const YAY=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];
@@ -80,8 +80,8 @@ function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)retu
  const E=P.eq,var_=y=>{const q=E&&RES[E[y]];return q&&hazir_(q)?q:null},TK=var_('t'),H=var_('h'),K=var_('s'),Y=var_('y');
  // yalnız dolu bölge işlenir (kuyruk sola, şapka yukarı ve yana taşar)
  const KX=TK?-150:-58,KY=H?-190:-44,KG=(H?372:Y||K?316:296)-KX,KU=350-KY;
- const m=o.getTransform(),px=Math.min(clamp(Math.hypot(m.a,m.b),.12,KN/560-.02),HAFIF?1.05:9),kw=Math.ceil(KG*px),kh=Math.ceil(KU*px);kanSec(Math.max(kw,kh)+2);let c=kt;
- c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,ktN,ktN);
+ const m=o.getTransform(),px=Math.min(clamp(Math.hypot(m.a,m.b),.12,KN/560-.02),HAFIF?1.05:9,EKZ?Math.min((glc.width-3)/KG,(glc.height-3)/KU,o.gx?9:1.5):9),kw=Math.ceil(KG*px),kh=Math.ceil(KU*px);kanSec(Math.max(kw,kh)+2);let c=kt;
+ if(EKZ){EKZ.yolla();kt.temiz();kt.sifirla();gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr)}else{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,ktN,ktN)}
  const tb=[px,0,0,px,(AX-KX)*px,(AY-KY)*px];c=kn_;c.setTransform(...tb);// buradan bosalt'a kadar c yalnız konum hesabıdır, çizim sirala ile kt'ye gider
  if(TK){kuyrukCiz(c,i,P,t,TK);dusGolge(c,92,258,66,58,.7)}
  if(!sp.tex)sirala(c,c=>c.drawImage(sp.img,-AX,-AY,256,318));else{
@@ -97,7 +97,7 @@ function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)retu
  gl.uniform1f(U.flick,P.still?0:ch.sus=='ates'&&ch.ad=='Alev'?1:ch.sus=='simsek'?.35:0);
  const mk=(H||K||Y)&&maske(i);
  const kk=n/VS,ox=Math.max(0,Math.floor((KX-VX)*kk)),oy=Math.max(0,Math.floor((VY+VS-350)*kk)),bw=Math.min(n-ox,Math.ceil(KG*kk)+1),bh=Math.min(n-oy,Math.ceil(KU*kk)+1);
- const bas=m=>{const[x,y]=yerAl(bw,bh);gl.viewport(x-ox,y-oy,n,n);gl.uniform1i(U.mod,m);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);sirala(c,c=>c.drawImage(glc,x,GLN-y-bh,bw,bh,VX+ox/kk-AX,VY+VS-(oy+bh)/kk-AY,bw/kk,bh/kk))};
+ const bas=EKZ?m=>{EKZ.yolla();EKZ.kurHedef(kt);const N=Math.round(VS*px);gl.viewport(Math.round((VX-KX)*px),Math.round((VY-KY)*px),N,N);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(pr);gl.uniform1i(U.mod,m);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0)}:m=>{const[x,y]=yerAl(bw,bh);gl.viewport(x-ox,y-oy,n,n);gl.uniform1i(U.mod,m);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);sirala(c,c=>c.drawImage(glc,x,GLN-y-bh,bw,bh,VX+ox/kk-AX,VY+VS-(oy+bh)/kk-AY,bw/kk,bh/kk))};
  const cene=()=>dusGolge(c,130+(P.hx||0),Math.min(CENE[ch.no],252)+3+(P.hy||0),74,30,.62);
  if(!mk){gl.uniform3f(U.sil,0,0,0);bas(0)}
  else{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mk);gl.activeTexture(gl.TEXTURE0);gl.uniform3f(U.sil,H&&!H.bas?1:0,Y?1:0,0);
@@ -107,6 +107,11 @@ function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)retu
   // ağzı açık başlık (köpekbalığı): karakterin yüzü yalnız ağzın içinden görünür
   if(T&&H.agiz){resCiz(c,i,P,t,H,'b',9);sirala(c,c=>{c.save();sapkaTr(c,i,P,H);c.beginPath();for(let j=0;j<H.agiz.length;j+=2)c.lineTo(H.agiz[j],H.agiz[j+1]);c.closePath();c.restore();c.save();c.clip()});gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mk);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sp.tex);gl.uniform3f(U.sil,0,0,0);bas(2);sirala(c,c=>c.restore())}}else bas(0)}
  const Z=var_('g');if(Z&&!(H&&H.tam))resCiz(c,i,P,t,Z,1,5);if(mk&&H)resCiz(c,i,P,t,H,1,10)}
+ if(EKZ){const q={ust:ISIK.ust,alt:ISIK.alt,y0:60-KY,yb:AY-56,cw:1.5*px,px,kn:!HAFIF&&px>.6?.22:0};
+  if(o.gx)EKZ.karBas(o,kt,kw,kh,KX-AX,KY-AY,kw/px,kh/px,q);
+  else{// menü kartı: yüzeyin köşesinde birleşir, karttaki tuvale kopyalanır; yüzey aynı karede baştan çizilir
+   const E=EKZ.X;E.save();E.setTransform(1,0,0,1,0,0);E.globalAlpha=1;E.kl=null;EKZ.bitir();gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,glc.height-kh-1,kw+1,kh+1);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);EKZ.karBas(E,kt,kw,kh,0,0,kw,kh,{...q,y0:q.y0*px,yb:q.yb*px});EKZ.bitir();E.restore();o.drawImage(glc,0,0,kw,kh,KX-AX,KY-AY,kw/px,kh/px)}
+  if(E&&!P.still)aksIsik(o,i,P,t);o.restore();return true}
  bosalt();c=kt;c.setTransform(...tb);
  // ortak ışık: tepeden sahne ışığı, tabana doğru sahnenin gölgesi
  const D=(q,t,x,y)=>q.drawImage(t,0,0,kw,kh,x,y,kw,kh);c.globalCompositeOperation='source-atop';
@@ -124,7 +129,7 @@ const rgr=(c,x,y,r,...s)=>{const g=c.createRadialGradient(x,y,0,x,y,r);s.forEach
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 const poly=(c,...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(p[i],p[i+1]):c.moveTo(p[i],p[i+1]);c.closePath()};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function txt(c,s,x,y,px,fill,o={}){c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';
+function txt(c,s,x,y,px,fill,o={}){if(c.gx){c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';return c.yazi(s,x,y,c.font,c.textAlign,c.textBaseline,fill,o.st===0?null:o.sc||'#140b2e',o.st||px*.16,'round',px*.07)}c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';
  if(o.st!==0){c.lineWidth=o.st||px*.16;c.strokeStyle=o.sc||'#140b2e';c.strokeText(s,x,y+px*.07)}c.fillStyle=fill;c.fillText(s,x,y+px*.07)}
 const GLOW={};
 function glow(col){if(GLOW[col])return GLOW[col];const[c,x]=cvs(64,64);x.fillStyle=rgr(x,32,32,32,hexA(col,1),[.25,hexA(col,.62)],[.6,hexA(col,.16)],[1,hexA(col,0)]);x.fillRect(0,0,64,64);return GLOW[col]=c}
@@ -132,7 +137,9 @@ const gl_=(c,col,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(glow(col),x-r,y-r,r*2,
 
 /* ================= TOP ================= */
 const[bcv,bx]=cvs(128,128);
-function ballTex(rot){// dönen küre: beş yüzlü yamalar
+const TOPK=[];// telefonda dönüşün 40 karesi saklanır
+function ballTex(rot){if(!EKZ)return topYap(rot);const n=((Math.round(rot/TAU*40)%40)+40)%40;if(TOPK[n])return TOPK[n];topYap(n/40*TAU);const[k,c]=cvs(128,128);c.drawImage(bcv,0,0);return TOPK[n]=k}
+function topYap(rot){// dönen küre: beş yüzlü yamalar
  const c=bx,R=58;c.clearRect(0,0,128,128);c.save();c.translate(64,64);c.beginPath();c.arc(0,0,R,0,TAU);c.fillStyle='#f6f7fc';c.fill();c.clip();
  const ph=(1+Math.sqrt(5))/2,vv=[];for(const a of[-1,1])for(const b of[-ph,ph])vv.push([0,a,b],[a,b,0],[b,0,a]);const n=Math.hypot(1,ph),ct=Math.cos(.5),stt=Math.sin(.5),cr=Math.cos(rot),sr=Math.sin(rot);
  for(let v of vv){v=v.map(q=>q/n);v=[v[0],v[1]*ct-v[2]*stt,v[1]*stt+v[2]*ct];const p=[v[0]*cr-v[1]*sr,v[0]*sr+v[1]*cr,v[2]];if(p[2]<-.18)continue;

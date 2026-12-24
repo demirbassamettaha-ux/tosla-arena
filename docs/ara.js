@@ -18,7 +18,7 @@ function aramaBasla(){let i;do i=pick(CH).i;while(i==ben_()||i==(AR.r&&AR.r.i));
 function adayDeg(){const L=CH.filter(c=>c.i!=(AR.aday&&AR.aday.i)&&hazirK(c.i));AR.aday={i:(L.length?pick(L):CH[AR.r.i]).i,eq:giydir(true)};AR.son=AR.t}
 function aramaBul(){const c=CH[AR.r.i];AR.hal='bul';AR.bt=0;$('araI').hidden=true;$('araD').textContent=`Rakip bulundu: ${AR.r.takma}, ${c.ad}`;SES.carp(900);SES.hazir()}
 $('araI').onclick=()=>{AR.hal='yok';git(alt=='serbest'?'sec':alt=='cilgin'?'cilgin':'menu')};
-const [arT,arC]=cvs(760,900);// solgun adayın ara tuvali
+const [arT,arC]=cvsG(760,900);// solgun adayın ara tuvali
 function solgun(c,i,P,x,y,q,t){const k=2;arC.setTransform(1,0,0,1,0,0);arC.globalCompositeOperation='source-over';arC.clearRect(0,0,760,900);drawChar(arC,i,380,840,q*k,-1,P,t);
  arC.globalCompositeOperation='source-atop';arC.fillStyle='rgba(168,150,190,.36)';arC.fillRect(0,0,760,900);arC.globalCompositeOperation='source-over';c.save();c.globalAlpha=.9;c.drawImage(arT,x-380/k,y-840/k,760/k,900/k);c.restore()}
 function kunye(c,x,o,al){const ch=CH[o.i],d=al=='left'?1:-1;txt(c,o.takma,x,496,30,'#ffffffcc',{al,st:5});txt(c,ch.ad,x,538,60,'#fff',{al});

@@ -51,3 +51,14 @@ function odak(dx,dy){const kok=!$('odul').hidden?$('odul'):$(ekran);if(!kok)retu
 addEventListener('keydown',e=>{if(bekle||ekran=='mac'||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;const y={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code];if(y){e.preventDefault();odak(...y)}},true);
 addEventListener('pointerdown',()=>document.body.classList.remove('kf'),true);
 dokKur();
+/* --- telefon ve açık kalan uygulama --- */
+// Android geri tuşu: oyunda bir adım geri gider, 1 dönerse kabuk uygulamadan çıkabilir
+function geriTus(){if(ekran=='menu'&&$('odul').hidden)return 1;dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));return 0}
+// Uygulama açık kalmışken oyun güncellendiyse ana ekranda yeni sürüme geçer (açılışta zaten index.html bakıyor)
+let surT=Date.now();
+async function surumBak(){if(!window.SURUM||ekran!='menu'||!$('odul').hidden||Date.now()-surT<18e4)return;surT=Date.now();try{const r=await fetch('surum.txt?'+surT,{cache:'no-store'}),v=r.ok?(await r.text()).trim():'';if(/^[0-9a-f]{10}$/.test(v)&&v!=SURUM&&ekran=='menu'&&!location.search.includes(v))location.replace('?s='+v)}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)surumBak();if(KABA&&ac)document.hidden?ac.suspend():ac.resume()});// telefonda arka plandayken ses susar
+// Uygulamada klavye ekranın altını kaplar: yazılan kutu yukarı alınır
+if(UYG){let yk=null,z=0;const yaz=e=>e?.matches?.('input:not([type=range])'),in_=()=>{if(yk)yk.style.translate='';yk=null};
+ addEventListener('focusin',e=>{if(!yaz(e.target))return;clearTimeout(z);in_();yk=$(ekran);yk.style.translate='0 '+Math.min(0,innerHeight*.16-e.target.getBoundingClientRect().top)+'px'});
+ addEventListener('focusout',()=>{clearTimeout(z);z=setTimeout(()=>{if(!yaz(document.activeElement))in_()},300)})}// hemen inerse basılan düğme parmağın altından kaçar

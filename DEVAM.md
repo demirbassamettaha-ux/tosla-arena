@@ -7,6 +7,11 @@ Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu 
 - Güncelleme: `site/` içinde değiştir, `python3 araclar/site_yap.py docs`, commit ve push. Birkaç dakikada yayına girer; oyun açılınca `surum.txt` ile kendini son sürüme çeker.
 - Eski ev bir Claude artifact'i ("Tosla Arena", `site/` ile aynı dosyalar). Kayıtlar tarayıcıda ve adrese bağlıdır (`tosla-arena`, `tosla-ekonomi`, `tosla-online`), iki adres arasında taşınmaz.
 
+## Telefon uygulaması (`android/`)
+- `docs/tosla-arena.apk`, indirme adresi: https://demirbassamettaha-ux.github.io/tosla-arena/tosla-arena.apk. İçinde oyun yok: tam ekran, yan duran bir kabuk her açılışta canlı adresi açar. Oyun güncellenince APK'ya dokunmak gerekmez.
+- Kabuk değişirse `AndroidManifest.xml` içinde `versionCode` artır, `android/yap.sh` ile AYNI imzayla derle, `docs/` içine koy. İmza dosyası depoda yok, kullanıcıda ("tosla-imza"); yoksa ondan iste. Başka imzayla çıkan APK üstüne kurulmaz, silip kurmak kaydı siler.
+- Oyundaki karşılığı `dokun.js` sonu: `geriTus()` (Android geri tuşu), `surumBak()` (açık kalan oyun ana ekranda yeni sürüme geçer, bilgisayarda da), `UYG` (kimlikte `ToslaApp`), `Uyg.kopya` köprüsü. Kayıt cihaza bağlıdır, bilgisayarla ortak değildir.
+
 ## Kurallar
 - Özgün oyun: kendi adı, sahaları, müziği. Kafa Topu 2'nin görseli, adı, metni kopyalanmaz. Kahraman (31) ve Buz Prensesi (34) bilinen karakterlere çok benzediği için bilerek dışarıda.
 - Karakterlerin eli yok. Yazı tipleri Teko + Barlow Semi Condensed (Türkçe harf için).

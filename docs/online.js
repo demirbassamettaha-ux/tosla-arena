@@ -109,7 +109,7 @@ $('onHizli').onclick=()=>{OD.ara=OD.ara?0:performance.now();OD.es=null;agBak()};
 $('onF').onsubmit=e=>{e.preventDefault();const k=$('onGir').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!kodMu(k,5))return haber('Lobi kodu 5 haneli olmalı');$('onGir').value='';lobiGir(k)};
 $('onAF').onsubmit=e=>{e.preventDefault();istekAt($('onArk').value);$('onArk').value=''};
 $('onAd').onchange=()=>{OB.ad=temiz($('onAd').value)||'Oyuncu'+OB.k.slice(0,3);obYaz();$('onAd').value=OB.ad;yayin()};
-const kopya=async s=>{try{await navigator.clipboard.writeText(s);haber('Kod kopyalandı: '+s)}catch{haber('Kod: '+s)}};$('onKopya').onclick=()=>kopya(OB.k);$('lbKopya').onclick=()=>kopya(OD.lb?.kod||'');
+const kopya=async s=>{try{if(window.Uyg?.kopya)Uyg.kopya(s);else await navigator.clipboard.writeText(s);haber('Kod kopyalandı: '+s)}catch{haber('Kod: '+s)}};$('onKopya').onclick=()=>kopya(OB.k);$('lbKopya').onclick=()=>kopya(OD.lb?.kod||'');
 $('lbB').onclick=()=>{const L=OD.lb;if(!L)return;if(L.kur)lobiBasla();else{L.hz=!L.hz;lobiYay();lobiCiz()}};$('lbCik').onclick=()=>{lobiCik();git('online')};
 const lbKah=d=>{kahDeg(d);if(!OD.lb.kur&&OD.lb.hz)OD.lb.hz=false;lobiYay();lobiCiz()};$('lbG').onclick=()=>lbKah(-1);$('lbI').onclick=()=>lbKah(1);
 /* --- bağlan --- */

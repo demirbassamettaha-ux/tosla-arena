@@ -31,7 +31,7 @@ addEventListener('pointerdown',()=>sesAc());
 /* ================= EKRANLAR =================
    Her ekranın çizimi SCR'dedir; kendi dosyaları ekler (modlar.js, ilerleme.js, magaza.js). */
 const SCR={};
-function git(e){const onc=ekran;ekran=e;for(const s of document.querySelectorAll('.ek'))s.classList.toggle('on',s.id==e);for(const k in bas)bas[k]=0;document.activeElement?.blur?.();
+function git(e){const onc=ekran;ekran=e;if(e=='menu'&&typeof surumBak=='function')surumBak();for(const s of document.querySelectorAll('.ek'))s.classList.toggle('on',s.id==e);for(const k in bas)bas[k]=0;document.activeElement?.blur?.();
  if(e=='menu'){M=null;mMod='menu';ortam(0,0);mod='bot'}
  if(typeof OD!='undefined')onEkran(e,onc);if(EKO)EKO.ekran(e,onc);SCR[e]?.(onc);if(typeof dokCiz!='undefined')dokCiz();$('antP').hidden=!(e=='mac'&&M?.alt=='ant')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SES.tik();const d=b.dataset;if(d.git)git(d.git);if(d.md)modGit(d.md)});
@@ -66,9 +66,10 @@ function tuslar(){const b='<span></span><b>1. oyuncu</b><b>2. oyuncu</b>';$('tus
  for(const[i,k]of[['aSv','sv'],['aMv','mv']]){$(i).value=(A[k]??1)*100;$(i).style.setProperty('--v',(A[k]??1)*100+'%')}
  $('kolD').textContent=typeof kolAd=='function'&&kolAd()||'Oyun kolu takarsan kendiliğinden çalışır.'}
 $('tusA').onclick=e=>{const b=e.target.closest('button');if(b){bekle=[+b.dataset.n,b.dataset.e];tuslar()}};
+const UYG=/ToslaApp/.test(navigator.userAgent);// telefon uygulamasının içinde miyiz (android/)
 const anahtar=k=>{if(k=='ses')A.ses=!A.ses;if(k=='muz')A.muz=!A.muz;sesDuzey();yaz_();tuslar()};
 for(const[i,k,q]of[['aSv','sv','ses'],['aMv','mv','muz']]){$(i).oninput=()=>{A[k]=$(i).value/100;$(i).style.setProperty('--v',$(i).value+'%');if(A[k]&&!A[q])A[q]=true;sesDuzey()};$(i).onchange=()=>{yaz_();tuslar();if(k=='sv')SES.sec()}}
-$('aZ').onclick=()=>{A.sar=A.sar===false;yaz_();tuslar()};$('aF').hidden=!document.documentElement.requestFullscreen;$('aF').onclick=()=>{const e=document;(e.fullscreenElement?e.exitFullscreen():e.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}))).catch(()=>haber('Tam ekran bu görünümde açılamadı'))};document.addEventListener('fullscreenchange',()=>{if(ekran=='ayar')tuslar()});
+$('aZ').onclick=()=>{A.sar=A.sar===false;yaz_();tuslar()};$('aF').hidden=UYG||!document.documentElement.requestFullscreen;$('aF').onclick=()=>{const e=document;(e.fullscreenElement?e.exitFullscreen():e.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}))).catch(()=>haber('Tam ekran bu görünümde açılamadı'))};document.addEventListener('fullscreenchange',()=>{if(ekran=='ayar')tuslar()});
 $('aS').onclick=()=>anahtar('ses');$('aM').onclick=()=>anahtar('muz');$('aR').onclick=()=>{A.tkr=A.tkr===false;yaz_();tuslar()};$('aD').onclick=()=>{A.dok=!DK.on;yaz_();dokKur();tuslar()};$('aT').onclick=()=>{A.tus=JSON.parse(JSON.stringify(TUS0));yaz_();tuslar()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-anh]');if(b)anahtar(b.dataset.anh)});
 

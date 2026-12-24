@@ -1,6 +1,6 @@
 # Tosla Arena – devam notu (yeni sohbetteki Claude için)
 
-Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu oyunu; bota karşı, online, aynı PC'de 2 kişi, kupa. Oyunu sohbetten artifact olarak oynuyor. İleride Unity'ye taşınacak.
+Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu oyunu; lig, online, macera, çılgın maç, kupa, serbest, aynı PC'de 2 kişi, antrenman. İleride Unity'ye taşınacak.
 
 ## Canlı oyun
 - Kendi adresi: https://demirbassamettaha-ux.github.io/tosla-arena/ (GitHub Pages, `main` dalı `/docs`). Kaynak `site/`, çıktı `docs/` (elle düzenleme).
@@ -12,11 +12,21 @@ Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu 
 - Karakterlerin eli yok. Yazı tipleri Teko + Barlow Semi Condensed (Türkçe harf için).
 
 ## Dosyalar (`site/`, derleme adımı yok)
-- `stil.css` bütün görünüm (1rem = 16px @1280×720, eğik plakalar, altın=ana eylem, mavi=sen, mercan=rakip, yeşil=kazanç) · `index.html` ekranlar + `i-…` SVG simgeleri · `data.js` karakterler, sahalar, zorluk · `oyun.js` maç motoru, bot, süper güçler
-- `gfx.js` çizim: WebGL ile karakter, aksesuar katmanları, ikonlar · `sahne.js` sahalar, kaleler, file · `ui.js` menü, seçim, kupa, ana döngü
-- `ara.js` sahte rakip arama ekranı (rakip baştan üretilir: `AR.r`) · `magaza.js` (modül) mağaza, dolap, paket, kazı kazan, `EKO` köprüsü
-- `ekonomi/*` DOM'dan bağımsız saf mantık + `itemsData.json` (Unity JsonUtility uyumlu: null ve sözlük yok, satır şeması aynı)
-- `s/` 40 karakter · `a/<n>.webp` aksesuar, `a/<n>f.webp` ön katman, `a/28b.webp` köpekbalığı ağız içi, `a/70–85` gözlük, bayrak, bant, ayakkabı ve kuyruklar · `m/<no>.webp` bölge maskeleri · `g/` afiş/para/paket, `g/kupa.webp` · `ses/`, `f/`
+Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.html sonu). Aynı adı iki dosyada tanımlama: bütün dosyaları birleştirip `node --check` ile dene. Ana döngü (`don`) bütün dosyalar yüklenince başlar.
+- `index.html` ekranlar + `i-…` SVG simgeleri · `stil.css` bütün görünüm (1rem = 16px @1280×720; kalın koyu çerçeve `--k`, parlak düğmeler; altın=ana eylem, mavi=sen, mercan=rakip, yeşil=kazanç)
+- `data.js` karakterler, sahalar, zorluk (`ZOR`), çılgın kurallar (`KRL`), tuş adları · `oyun.js` maç motoru · `oyuncu.js` hareket ve vuruşlar · `bot.js` yapay zekâ · `tekrar.js` gol tekrarı ve ifadeler (`IFD`) · `hud.js` maç göstergeleri
+- `canlan.js`, `gfx.js`, `ruzgar.js`, `sahne.js`, `grafik.js` çizim · `ses.js` ses · `simgeler.js` lig armaları, madalyalar, ifade yüzleri, mod ve kural kartları
+- `ui.js` girdi, ekran geçişi (`git(ekran)` → `SCR[ekran]()`), menü, seçim, ayarlar, ana döngü · `modlar.js` modlar, lig, macera, çılgın maç, antrenman, kupa, maçı kurma (`mac()`) ve bitirme · `ilerleme.js` görevler, profil, maç sonu, ödül penceresi · `ara.js` sahte rakip arama · `dokun.js` ekran tuşları, oyun kolu, menüde yön tuşları · `ag.js` + `baglan.js` + `online.js` online
+- `magaza.js` (modül) mağaza, dolap, paket, kazı kazan ve `EKO` köprüsü (`EKO.prog` ilerleme, `EKO.inv` envanter, `EKO.store`)
+- `ekonomi/*` DOM'dan bağımsız saf mantık + `itemsData.json` (Unity JsonUtility uyumlu: null ve sözlük yok, iç içe dizi yok, satır şeması aynı). Dosya artık elle düzenlenir, `uret.cjs` çalıştırılırsa lig, görev, başarım, macera, antrenman ve ifade tabloları silinir.
+- `s/` 40 karakter · `a/` aksesuarlar · `m/<no>.webp` bölge maskeleri · `h/` sahalar · `g/` afiş, para, paket · `ses/`, `f/`
+
+## Modlar ve ilerleme
+- `mod` motorun türü (bot, iki, kupa, on), `alt` bota karşı maçın çeşidi (lig, serbest, macera, cilgin, ant). Yeni mod: `MODL` satırı, `modGit`, gerekiyorsa `SCR` ekranı.
+- `ekonomi/Progression.js`: lig puanı, günlük giriş, 3 günlük görev, 20 başarım, 30 macera bölümü, 6 antrenman, günün fırsatları (−%30). Her maç sonunda `EKO.macSonu(o)` → `prog.record(o)`. Sayılar `itemsData.json` içinde.
+- Lig puanı yalnız lig maçında ve online hızlı maçta değişir; yarıda bırakmak yenilgi sayılır. Bot gücü lig puanına göre sürekli artar (`zrKar`).
+- Online'da oynanışı etkileyen her yeni alan `AG_M`'ye, yalnız görüntü olan `AG_CANLI`'ya eklenir; oynanışta rastgelelik `krnd` ile. Lobi kuralı `L.kr`, ifadeler `ek.ifs` ile gider.
+- Dokunmatik ve oyun kolu `girdi()` içinde klavyeyle birleşir, online'da ayrıca iş gerekmez. `A.dok`: boş = otomatik, true/false = elle.
 
 ## Aksesuar oturtma
 - Maske: sol yarı R=yüz, G=krampon, B=şapka altında silinen; sağ yarı R=yaka altında silinen.
@@ -60,7 +70,7 @@ Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu 
 
 ## `araclar/`
 - `boya.cjs`: a/76, 77, 82–85 ve `bayrak.png` çizer. `yeni3.py <eski a/> <yeni a/>`: kenar temizliği ve a/70–75, 78–81. İkisi yeni2.py'den SONRA.
-- `yer.py`: maske ve ön katman üretir. `yeni2.py`: köpekbalığı ve kardan adam resimleri; yer.py'den SONRA çalışır. `uret.cjs`: itemsData.json üretir.
+- `yer.py`: maske ve ön katman üretir. `yeni2.py`: köpekbalığı ve kardan adam resimleri; yer.py'den SONRA çalışır. `uret.cjs`: itemsData.json'ın ilk hâlini üretmişti, artık çalıştırma. `e1–e4.test.mjs`: ekonomi testleri (`node --test`).
 - İkisi de çalışma klasöründe `site/` ile yan yana durmayı bekler. yer.py `a/8` ve `a/28f`yi ezer; ardından yeni2.py şart.
 - `t.py`: Playwright yardımcı (yolu ortama göre düzelt), `t19.py` aksesuar kontrol sayfası, `t24.py` arama akışı testi. Ekonomi: `node --test` (test dosyaları `site/` ile yan yana durmalı).
 

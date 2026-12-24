@@ -4,6 +4,9 @@
    Topun yolunu önceden hesaplar, yetişebileceği ilk noktayı seçer, oraya koşar. Zorluk: tepki süresi, göz yanılması, karar kalitesi. */
 const zr=p=>p.bot.z||M.botz||ZOR[M.zor];
 const HUY=[{ad:'Forvet',sal:.95,zip:.6,tos:.45,geri:.25},{ad:'Kaleci',sal:.3,zip:.55,tos:.2,geri:.85},{ad:'Akrobat',sal:.7,zip:1,tos:.3,geri:.45},{ad:'Boğa',sal:.75,zip:.35,tos:1,geri:.35},{ad:'Usta',sal:.6,zip:.7,tos:.55,geri:.55}];
+// golden sonra bazen ifade gösterir
+const BIF=[['sasir','uzgun','kizgin','sans'],['gul','kolay','gel','ates','kral','bravo']];
+function botIfade(p,atti){if(Math.random()<.5)p.ifa={n:ifBul(pick(BIF[+atti])).no,t:2},SES.ifa(p.x)}
 // topun yolu: yer, duvar ve üst direk hesaba katılır; [x,y,vx,vy] dizisi, adım .025 sn
 function topYolu(b,sn){const K=krl(),L=[];let x=b.x,y=b.y,vx=b.vx,vy=b.vy;const h=.025,r=b.r,ud=G-GHT;for(let t=0;t<sn;t+=h){L.push([x,y,vx,vy]);vy+=TOPYC*K.g*h;x+=vx*h;y+=vy*h;if(y>G-r){y=G-r;vy=-Math.abs(vy)*K.sek;if(vy>-60)vy=0;vx*=.985}if(x<r){x=r;vx=Math.abs(vx)*.7}if(x>W-r){x=W-r;vx=-Math.abs(vx)*.7}if((x<GX||x>W-GX)&&y<ud+r&&y>ud-r-30&&vy>0){y=ud-r-8;vy=-vy*.72}}return L}
 function bot(p,o,dt){const z=zr(p),B=p.bot,b=M.top,d=p.dir,g=p.g={},H=B.st||(B.st=pick(HUY));B.t-=dt/TEMPO;if(M.hal!='oyun')return;

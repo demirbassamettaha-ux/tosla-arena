@@ -25,6 +25,10 @@ let MN=SN,MK=2+(Math.random()*2|0);
 function sahneSec(){if(sahneHazir(SS)||!sahneHazir(SN)){SN=SS;SS=sahneSira()}else sahneYukle(SS);
  if(--MK<1&&SN!=MN&&sahneHazir(SN)){MN=SN;MK=2+(Math.random()*2|0)}for(const i in SR)if(i!=SN&&i!=SS&&i!=MN)delete SR[i];return SAHA[SN]}
 
+const sahaIx=id=>SAHA.findIndex(s=>s.id==id);
+// belli bir saha: macera bölümleri
+function sahneKoy(id){SN=sahaIx(id);sahneYukle(SN);for(const i in SR)if(i!=SN&&i!=SS&&i!=MN)delete SR[i];return SAHA[SN]}
+
 /* ================= RÜZGÂR =================
    Bayrak, flama, kumaş, çelenk, ışık ipi, ağaç ve palmiyeler resimden kesildi (h/<n>r.webp, RZ). Her parça kendi küçük
    tuvalinde ince şeritler hâlinde bükülür; kıvrımların ışığı ve gölgesi aynı dalgadan hesaplanır. Parçalar dönüşümlü yenilenir. */

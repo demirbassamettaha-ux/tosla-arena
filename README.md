@@ -1,6 +1,6 @@
 # Tosla Arena
 
-Klavyeyle oynanan 2D kafa futbolu: bota karşı, online, aynı bilgisayarda iki kişi ve kupa.
+2D kafa futbolu: lig, online, macera, çılgın maçlar, kupa ve aynı bilgisayarda iki kişi. Klavye, dokunmatik ekran ve oyun koluyla oynanır.
 
 Oyna: https://demirbassamettaha-ux.github.io/tosla-arena/
 

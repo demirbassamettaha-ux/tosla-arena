@@ -1,4 +1,4 @@
-import { pickWeighted, pickUniform, randomInt } from './WeightedRandom.js?v=ffb888ea25';
+import { pickWeighted, pickUniform, randomInt } from './WeightedRandom.js?v=d65c6b42bb';
 
 /**
  * Mağaza: paket açma, takviye satın alma, elmas bozdurma. DOM bilmez.
@@ -8,13 +8,15 @@ import { pickWeighted, pickUniform, randomInt } from './WeightedRandom.js?v=ffb8
  *   outcome: 'NEW' | 'LEVEL_UP' | 'SHARDS' | 'COINS' | 'STOCK' | 'CURRENCY'
  *   amount:  para miktarı ya da güç kullanım hakkı
  */
+/** Günün fırsatı fiyat oranı */
+const DEAL_RATE = 0.7;
 const fail = reason => ({ ok: false, reason });
 const POOL_TABLES = { character: 'characters', accessory: 'accessories', power: 'powers' };
 
 export class StoreManager {
   /**
-   * @param {import('./ItemDatabase.js?v=ffb888ea25').ItemDatabase} db
-   * @param {import('./InventoryManager.js?v=ffb888ea25').InventoryManager} inventory
+   * @param {import('./ItemDatabase.js?v=d65c6b42bb').ItemDatabase} db
+   * @param {import('./InventoryManager.js?v=d65c6b42bb').InventoryManager} inventory
    * @param {{random?:()=>number, now?:()=>number}} [options]
    */
   constructor(db, inventory, { random = Math.random, now = Date.now } = {}) {
@@ -101,12 +103,13 @@ export class StoreManager {
     });
   }
 
-  /** Raftan doğrudan satın alma: aksesuar ve kale altınla, sezon karakteri elmasla. @param {'characters'|'accessories'|'goals'} table */
+  /** Raftan doğrudan satın alma: aksesuar ve kale altınla, sezon karakteri elmasla. Günün fırsatında `isDeal` indirimi uygular. @param {'characters'|'accessories'|'goals'|'emotes'} table */
   getShelfPrice(table, id) {
-    const def = table === 'characters' ? this.db.getCharacter(id) : table === 'goals' ? this.db.getGoal(id) : this.db.getAccessory(id);
+    const def = table === 'characters' ? this.db.getCharacter(id) : table === 'goals' ? this.db.getGoal(id) : table === 'emotes' ? this.db.getEmote(id) : this.db.getAccessory(id);
     if (!def) return null;
     const currency = table === 'characters' ? 'diamonds' : 'coins', price = table === 'characters' ? def.shopDiamonds : def.shopCoins;
-    return price > 0 ? { currency, price } : null;
+    // günün fırsatı: indirimli fiyat bütün raflarda aynıdır
+    return price > 0 ? { currency, price: this.isDeal?.(table, id) ? Math.round(price * DEAL_RATE / 10) * 10 : price, fullPrice: price } : null;
   }
 
   buyItem(table, id) {
@@ -117,6 +120,7 @@ export class StoreManager {
       const payment = this.inventory.spendCurrency(offer.currency, offer.price);
       if (!payment.ok) return payment;
       if (table === 'goals') return this.inventory.addGoal(id);
+      if (table === 'emotes') return this.inventory.addEmote(id);
       return table === 'characters' ? this.inventory.addCharacter(id, 1) : this.inventory.addAccessory(id, 1);
     });
   }

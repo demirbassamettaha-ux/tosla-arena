@@ -113,6 +113,15 @@ export class InventoryManager {
     return { ok: true, outcome: 'NEW', id };
   }
 
+  /** İfade: bir kez alınır. */
+  addEmote(id) {
+    if (!this.db.getEmote(id)) return fail('UNKNOWN_ITEM');
+    if (this._find('emotes', id)) return fail('ALREADY_OWNED');
+    this._d.emotes.push({ id });
+    this._commit();
+    return { ok: true, outcome: 'NEW', id };
+  }
+
   /** Güç kartı: kullanım hakkı verir. Sahip olunan güçte kart sayısı kadar parça da ekler. */
   addPower(id, amount = 1, level = 1) {
     const def = this.db.getPower(id);
@@ -178,7 +187,7 @@ export class InventoryManager {
   /** Sonraki seviyenin bedeli. En üst seviyede ya da sahip değilken null. @param {'characters'|'accessories'|'powers'} table */
   getUpgradeCost(table, id) {
     const owned = this._find(table, id);
-    if (!owned || table === 'goals') return null;
+    if (!owned || table === 'goals' || table === 'emotes') return null;
     if (table === 'powers') {
       const next = this.db.getPower(id).levels.find(l => l.level === owned.level + 1);
       return next ? { level: next.level, shards: next.shardsRequired, coins: next.coinCost } : null;
@@ -234,6 +243,18 @@ export class InventoryManager {
     return { ok: true };
   }
 
+  /** Dört ifade yuvası hep doludur; başka yuvadaki ifade seçilirse ikisi yer değiştirir. */
+  equipEmote(slotIndex, id) {
+    const slots = this._d.equipped.emoteIds;
+    if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= slots.length) return fail('INVALID_SLOT');
+    if (!this._find('emotes', id)) return fail('NOT_OWNED');
+    const other = slots.indexOf(id);
+    if (other >= 0) slots[other] = slots[slotIndex];
+    slots[slotIndex] = id;
+    this._commit();
+    return { ok: true };
+  }
+
   /** id = '' slotu boşaltır. Güç başka slottaysa iki slot yer değiştirir. */
   equipPower(slotIndex, id) {
     const slots = this._d.equipped.powerIds;
@@ -249,7 +270,7 @@ export class InventoryManager {
   // ---------- Okuma (kopya döner) ----------
   getOwned(table, id) { const o = this._find(table, id); return o ? { ...o } : null; }
   getAllOwned(table) { return this._d[table].map(o => ({ ...o })); }
-  getEquipped() { const e = this._d.equipped; return { ...e, powerIds: [...e.powerIds] }; }
+  getEquipped() { const e = this._d.equipped; return { ...e, powerIds: [...e.powerIds], emoteIds: [...e.emoteIds] }; }
 
   // ---------- İç işler ----------
   get _d() { return this.saves.data; }
@@ -290,6 +311,9 @@ export class InventoryManager {
     d.characters = clean(d.characters, id => this.db.getCharacter(id), leveled);
     d.accessories = clean(d.accessories, id => this.db.getAccessory(id), leveled);
     d.goals = clean(d.goals, id => this.db.getGoal(id), o => ({ id: o.id }));
+    d.emotes = clean(d.emotes, id => this.db.getEmote(id), o => ({ id: o.id }));
+    const freeEmotes = this.db.data.emotes.filter(x => !x.shopCoins).map(x => x.id);
+    for (const id of freeEmotes) if (!this._find('emotes', id)) d.emotes.push({ id });
     d.powers = clean(d.powers, id => this.db.getPower(id), o => ({ id: o.id, level: int(o.level, 1, maxPowerLevel), shards: int(o.shards, 0), stock: int(o.stock, 0) }));
     d.boosters = clean(d.boosters, id => this.db.getBooster(id), o => ({ id: o.id, count: int(o.count, 0) }));
     d.packTimers = clean(d.packTimers, id => this.db.getPack(id), o => ({ id: o.id, lastOpenedAt: int(o.lastOpenedAt, 0) }));
@@ -300,6 +324,8 @@ export class InventoryManager {
       if (id && (!this._find('accessories', id) || this.db.getAccessory(id).slot !== slot)) e[slot + 'Id'] = '';
     }
     if (!this._find('goals', e.goalId)) e.goalId = '';
+    e.emoteIds = e.emoteIds.filter((id, i, a) => this._find('emotes', id) && a.indexOf(id) === i).slice(0, 4);
+    for (const id of [...freeEmotes, ...d.emotes.map(o => o.id)]) if (e.emoteIds.length < 4 && !e.emoteIds.includes(id)) e.emoteIds.push(id);
     e.powerIds = Array.from({ length: powerSlots }, (_, i) => {
       const id = e.powerIds[i];
       return this._find('powers', id) && e.powerIds.indexOf(id) === i ? id : '';

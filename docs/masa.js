@@ -29,3 +29,4 @@ async function masaSimge(d){
   }catch{}
   masaCiz();
 })();
+git('menu');// bütün ekranlar yüklendi

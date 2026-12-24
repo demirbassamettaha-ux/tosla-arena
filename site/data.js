@@ -109,7 +109,7 @@ const KALE={"goal_siber_kalkan":{"q":0,"ad":"Siber Kalkan","r":"l","f":"#dcecff"
 // kale30 son
 let EKO=null; // ekonomi köprüsü: magaza.js doldurur
 const TUS0=[{sol:'KeyA',sag:'KeyD',zip:'KeyW',tos:'KeyS',vur:'KeyF',guc:'KeyG',g0:'Digit1',g1:'Digit2',g2:'Digit3',i0:'Digit4',i1:'Digit5',i2:'Digit6',i3:'Digit7'},{sol:'ArrowLeft',sag:'ArrowRight',zip:'ArrowUp',tos:'ArrowDown',vur:'KeyK',guc:'KeyL',g0:'KeyI',g1:'KeyO',g2:'KeyP',i0:'Digit8',i1:'Digit9',i2:'Digit0',i3:'Minus'}];
-const TN={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Boşluk',Enter:'Enter',ShiftLeft:'Sol Shift',ShiftRight:'Sağ Shift',ControlLeft:'Sol Ctrl',ControlRight:'Sağ Ctrl',Semicolon:'Ş',Quote:'İ',Comma:'Ö',Period:'Ç',BracketLeft:'Ğ',BracketRight:'Ü',Slash:'.'};
+const TN={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Boşluk',Enter:'Enter',ShiftLeft:'Sol Shift',ShiftRight:'Sağ Shift',ControlLeft:'Sol Ctrl',ControlRight:'Sağ Ctrl',Semicolon:'Ş',Quote:'İ',Comma:'Ö',Period:'Ç',BracketLeft:'Ğ',BracketRight:'Ü',Slash:'.',Minus:'-',Equal:'=',Backquote:'"',Backslash:'\\',Tab:'Tab',CapsLock:'Caps',Backspace:'Sil'};
 const tusAd=c=>TN[c]||c.replace(/^Key|^Digit/,'').replace('Numpad','Num ');
 /* Çılgın maç kuralları. g top, oy oyuncu yerçekimi; ol karakter, tr top ölçüsü; sek sekme; fr zemin tutuşu; hz hız; zp zıplama; en enerji; cift çift zıplama; son2 son 20 saniye goller iki sayılır */
 const KRL0={g:1,oy:1,ol:1,tr:1,sek:.76,fr:1,hz:1,zp:1,en:1,cift:0,son2:0},KRL=Object.fromEntries([

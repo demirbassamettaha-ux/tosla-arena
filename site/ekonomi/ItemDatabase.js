@@ -17,7 +17,7 @@ export class ItemDatabase {
     this.data = data;
     this.config = data.config;
     this._index = {};
-    for (const table of ['rarities', 'characters', 'accessories', 'goals', 'powers', 'packs', 'boosters', 'currencyExchange', 'scratchCards']) {
+    for (const table of ['rarities', 'characters', 'accessories', 'goals', 'emotes', 'powers', 'packs', 'boosters', 'currencyExchange', 'scratchCards']) {
       this._index[table] = new Map(data[table].map(item => [item.id, item]));
     }
     const errors = this.validate();
@@ -38,6 +38,8 @@ export class ItemDatabase {
   getAccessory(id) { return this._index.accessories.get(id); }
   /** Kale görünümü: yalnız süs, statı ve seviyesi yok. */
   getGoal(id) { return this._index.goals.get(id); }
+  /** Maç içi ifade: yalnız süs. */
+  getEmote(id) { return this._index.emotes.get(id); }
   /** @returns {PowerDef|undefined} */
   getPower(id) { return this._index.powers.get(id); }
   getPack(id) { return this._index.packs.get(id); }
@@ -51,7 +53,7 @@ export class ItemDatabase {
     const { characters, accessories, goals, powers, packs, starter, levels, config } = this.data, errors = [];
     const check = (ok, message) => { if (!ok) errors.push(message); };
     for (const table in this._index) check(this._index[table].size === this.data[table].length, `${table}: tekrar eden id var`);
-    for (const item of [...characters, ...accessories, ...goals, ...powers]) check(this.getRarity(item.rarity), `${item.id}: bilinmeyen nadirlik "${item.rarity}"`);
+    for (const item of [...characters, ...accessories, ...goals, ...this.data.emotes, ...powers]) check(this.getRarity(item.rarity), `${item.id}: bilinmeyen nadirlik "${item.rarity}"`);
     for (const a of accessories) check(ACCESSORY_SLOTS.includes(a.slot), `${a.id}: bilinmeyen slot "${a.slot}"`);
     for (const g of goals) check(g.shopCoins > 0, `${g.id}: altın fiyatı olmalı`);
     for (const p of powers) check(p.levels.length === config.maxPowerLevel, `${p.id}: ${config.maxPowerLevel} seviye olmalı`);
@@ -78,6 +80,16 @@ export class ItemDatabase {
       for (const o of card.outcomes) if (pools[o.type]) check(pools[o.type].some(i => i.rarity === o.rarity), `${card.id}: ${o.type}/${o.rarity} havuzu boş`);
     }
     for (const pack of packs) if (pack.guaranteedRarity) check(pack.drops.some(d => d.type === 'character' && d.rarity === pack.guaranteedRarity), `${pack.id}: garanti edilen nadirlik pakette yok`);
+    // ilerleme tabloları: ödüller ve rakipler gerçekten var mı
+    const { league, daily, tasks, achievements, adventure, drills, emotes } = this.data;
+    const reward = (list, where) => { for (const r of list) check(r.type === 'booster' ? this.getBooster(r.id) : r.type === 'pack' ? this.getPack(r.id) : ['coins', 'diamonds', 'xp'].includes(r.type) && r.amount > 0, `${where}: ödül hatalı`); };
+    for (const t of league.tiers) reward(t.reward, `lig ${t.name}`);
+    for (const list of [...daily.login.map(g => g.rewards), daily.bonus, daily.drillBonus, adventure.bossReward]) reward(list, 'daily');
+    for (const t of [...tasks, ...drills]) { reward(t.reward, t.id); check(t.target > 0, `${t.id}: hedef hatalı`); }
+    for (const level of [0, 1, 2]) check(tasks.some(t => t.level === level), `tasks: ${level}. zorlukta görev yok`);
+    for (const a of achievements) check(a.targets.length === daily.achievementDiamonds.length && a.targets.every((t, i) => !i || t > a.targets[i - 1]), `${a.id}: hedefler hatalı`);
+    for (const r of adventure.regions) for (const l of r.levels) check(characters.some(c => c.spriteId === l.rival), `${r.name}: rakip ${l.rival} yok`);
+    check(emotes.filter(e => !e.shopCoins).length >= 4, 'emotes: en az dört bedava ifade olmalı');
     check(this.getCharacter(starter.characterId), 'starter: karakter bulunamadı');
     for (const id of starter.accessoryIds) check(this.getAccessory(id), `starter: ${id} bulunamadı`);
     for (const id of starter.powerIds) check(this.getPower(id), `starter: ${id} bulunamadı`);

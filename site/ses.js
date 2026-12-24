@@ -13,7 +13,7 @@ function sesAc(){if(ac){if(ac.state=='suspended')ac.resume();return}
   yuk=Promise.all(Object.keys(HAM).map(n=>HAM[n].then(b=>b&&ac.decodeAudioData(b)).then(b=>{if(!b)return;BF[n]=b;if(DONGU[n])dongu(n)}).catch(()=>{})))}catch{ac=null}}
 function dongu(n){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=BF[n];s.loop=true;s.loopStart=.15;s.loopEnd=.15+DONGU[n];g.gain.value=0;s.connect(g).connect(n=='muzik'?muG:trG);s.start(0,.15);DG[n]=g;if(n=='muzik')ortam(0,0)}
 const git_=(n,v,t=.3)=>{if(DG[n])DG[n].gain.setTargetAtTime(v,ac.currentTime,t)};
-function sesDuzey(){if(ac){const t=ac.currentTime;efG.gain.setTargetAtTime(A.ses?.85:0,t,.03);trG.gain.setTargetAtTime(A.ses?1:0,t,.1);muG.gain.setTargetAtTime(A.muz?.42:0,t,.1)}}
+function sesDuzey(){if(ac){const t=ac.currentTime;efG.gain.setTargetAtTime(A.ses?.85*(A.sv??1):0,t,.03);trG.gain.setTargetAtTime(A.ses?A.sv??1:0,t,.1);muG.gain.setTargetAtTime(A.muz?.42*(A.mv??1):0,t,.1)}}
 /* Tribün: h coşku 0…1, y topun kaleye yakınlığı 0…1 */
 let davT=0,davA=false;
 function ortam(h,y,mac=mMod=='mac'){if(!ac)return;const t=ac.currentTime;

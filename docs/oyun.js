@@ -16,7 +16,7 @@ function patla(x,y,c,n=16,v=360,o={}){for(let i=0;i<n;i++){const a=rnd(TAU),q=v*
 const halka=(x,y,c,s=130,om=.35)=>fx({x,y,c,tip:'halka',s:16,s2:s,om});
 const toz=(x,n=6,d=0)=>{if(AG.goster('iz'))adim(x,n);for(let i=0;i<n;i++)fx({x:x+rnd(24,-24),y:G-3,vx:rnd(120,-120)+d*130,vy:-rnd(80,10),tip:'duman',c:M.saha.gr,om:rnd(.55,.3),s:rnd(12,6),s2:rnd(30,18),a:.5})};
 const yaz=(s,x,y,c,px=54,om=1)=>{if(AG.goster('y'+s))M.yz.push({s,x,y,c,px,om,t:0})};
-const sars=v=>{if(!RM)M.sars=Math.max(M.sars,v)};
+const sars=v=>{if(!RM&&A.sar!==false)M.sars=Math.max(M.sars,v)};
 
 /* --- süper güçler: seviye değerleri itemsData.json'dan gelir (duration, cooldown, magnitude) --- */
 const olcu=p=>BOY*(1+clamp(p.ch.den-7,-4,6)*.035)*krl().ol;

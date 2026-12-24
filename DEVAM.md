@@ -26,6 +26,7 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - `ekonomi/Progression.js`: lig puanı, günlük giriş, 3 günlük görev, 20 başarım, 30 macera bölümü, 6 antrenman, günün fırsatları (−%30). Her maç sonunda `EKO.macSonu(o)` → `prog.record(o)`. Sayılar `itemsData.json` içinde.
 - Lig puanı yalnız lig maçında ve online hızlı maçta değişir; yarıda bırakmak yenilgi sayılır. Bot gücü lig puanına göre sürekli artar (`zrKar`).
 - Online'da oynanışı etkileyen her yeni alan `AG_M`'ye, yalnız görüntü olan `AG_CANLI`'ya eklenir; oynanışta rastgelelik `krnd` ile. Lobi kuralı `L.kr`, ifadeler `ek.ifs` ile gider.
+- Ayarlar `A` içinde: `sv`/`mv` ses ve müzik düzeyi, `sar` sarsıntı, `tkr` gol tekrarı, `gr` grafik. Antrenman ve iki kişilik maç istatistiğe yazılmaz.
 - Dokunmatik ve oyun kolu `girdi()` içinde klavyeyle birleşir, online'da ayrıca iş gerekmez. `A.dok`: boş = otomatik, true/false = elle.
 
 ## Aksesuar oturtma

@@ -224,7 +224,7 @@ function kaziAl(id) {
   y.globalCompositeOperation = 'destination-out'; y.lineCap = y.lineJoin = 'round'; y.lineWidth = 72;
 }
 const kn_ = e => { const b = $('kazU').getBoundingClientRect(); return [(e.clientX - b.left) / b.width * KW, (e.clientY - b.top) / b.height * KH]; }, para = e => { const c = $('kazC'); c.style.display = kz && !kz.bitti ? 'block' : 'none'; c.style.transform = `translate(${e.clientX}px,${e.clientY}px) rotate(${kz && kz.son ? Math.sin(performance.now() / 60) * 14 : 0}deg)`; };
-$('kazU').onpointerdown = e => { if (!kz || kz.bitti) return; e.target.setPointerCapture(e.pointerId); kz.son = kn_(e); kaziCiz(kz.son); };
+$('kazU').onpointerdown = e => { if (!kz || kz.bitti) return; try { e.target.setPointerCapture(e.pointerId); } catch { } kz.son = kn_(e); kaziCiz(kz.son); };
 $('kazU').onpointermove = e => { para(e); if (kz && kz.son && !kz.bitti) kaziCiz(kn_(e)); };
 $('kazU').onpointerleave = () => { if (!kz || !kz.son) $('kazC').style.display = 'none'; };
 $('kazU').onpointerup = $('kazU').onpointercancel = () => { if (!kz || kz.bitti) return; kz.son = null; const y = $('kazU').getContext('2d', { willReadFrequently: true }); let acik_ = 0; for (let i = 0; i < 9; i++) { const [l, t, w, h] = hucre(i), d = y.getImageData(l, t, w, h).data; let n = 0, q = 0; for (let k = 3; k < d.length; k += 164) { q++; if (d[k] < 60) n++; } if (n / q > .5) acik_++; } if (acik_ === 9) kaziBitir(); };
@@ -298,7 +298,8 @@ EKO = {
   macSonu(o) {
     if (o.mode === 'ant') return null;
     const pay = rewards.grant({ won: o.won, goals: o.goals, difficulty: o.difficulty, cupWon: o.cupWon, boosterIds: this.akt || [] }); this.akt = [];
-    return { pay, prog: prog.record(o) };
+    const hazir = () => prog.getAchievements().filter(a => a.ready), once = new Set(hazir().map(a => a.id)), p = prog.record(o); p.basarim = hazir().filter(a => !once.has(a.id));
+    return { pay, prog: p };
   },
   ekran(e, once) { cuzdan(); if (e === 'magaza') magazaCiz(); if (e === 'dolap') dolapCiz(); if (once === 'ac' || once === 'magaza') oran = ''; if (e !== 'magaza') window.KAR = false; }
 };

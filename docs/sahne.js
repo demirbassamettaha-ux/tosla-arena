@@ -94,7 +94,9 @@ function drawArena(c,T,t,hype){const i=SAHA.indexOf(T),R=SR[i],calm=RM?0:1;
  c.globalCompositeOperation='source-over';
  for(const[j,[a,b,g]]of(ALEV[T.no]||[]).entries())alev(c,X(a),Y(b),g*k,t+j*1.7);
  if(T.kar)kar_(c,t,0)}
-function alevCiz(c,R,T,t){const{k,x,y}=R.o;if(RM)t=.4;for(const e of SALEV[T.no]){const N=e.s.length/2,f=((t/e.d+e.f)%1)*N,i=f|0,q=f-i,X=x+e.x*k,Y=y+(e.y-RUST)*k,cz=n=>c.drawImage(R.al,e.s[n*2],e.s[n*2+1],e.w,e.h,X,Y,e.w*k,e.h*k);cz(i%N);if(!HAFIF&&q>.08&&!RM){c.globalAlpha=q;cz((i+1)%N);c.globalAlpha=1}}}
+function alevCiz(c,R,T,t){const{k,x,y}=R.o;if(RM)t=.4;for(const e of SALEV[T.no]){const N=e.s.length/2,f=((t/e.d+e.f)%1)*N,i=f|0,q=f-i,X=x+e.x*k,Y=y+(e.y-RUST)*k,cz=n=>c.drawImage(R.al,e.s[n*2],e.s[n*2+1],e.w,e.h,X,Y,e.w*k,e.h*k);hep=()=>{cz(i%N);if(!HAFIF&&q>.08&&!RM){c.globalAlpha=q;cz((i+1)%N);c.globalAlpha=1}};hep();
+ // resmin dışı aynadır: kenara yakın meşale orada da yanar
+ for(const E of[x,x+RW*k]){const A=2*E-X-e.w*k;if(A>BX+BW||A+e.w*k<BX)continue;c.save();c.translate(2*E,0);c.scale(-1,1);hep();c.restore()}}}
 // alevin çevresindeki ışık ve yükselen kıvılcımlar
 function alev(c,x,y,g,t){if(RM)t=.4;c.globalCompositeOperation='lighter';gl_(c,'#ff8a2a',x,y-g*.7,g*(2.7+.25*Math.sin(t*9)+.15*Math.sin(t*17)),.36+.06*Math.sin(t*13));c.globalCompositeOperation='source-over';
  if(!RM)for(let j=0,n=HAFIF?3:6;j<n;j++){const q=(t*(.42+j%3*.09)+j/n)%1;gl_(c,j%2?'#ffd98a':'#ff9a3a',x+Math.sin(j*9+t*2.2)*g*(.35+q*.4),y-g*.5-q*g*2.9,(4.6-q*2.2)*(g>45?1.25:1),(1-q)*.95)}}

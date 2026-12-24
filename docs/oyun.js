@@ -184,12 +184,17 @@ function macFiz(dt){const m=M;
   if(m.sine)break}
  return true}
 function devam(m){if(m.altin)return bitir();yerles(m.golc==m.p[0]?1:-1);m.hal='oyun';m.ht=0;SES.duduk()}
-const KAM={x:0};// kamera topu hafifçe izler
+/* Kamera yalnız görüntüdür, eşitlemeye girmez. Telefonda topu hafifçe izler. PC'de yakındır (KYK) ve kendi oyuncunla topu birlikte izler;
+   aynı bilgisayarda iki kişide iki oyuncunun ortasına bakar. Pay, iki kale ağzı da hep görünecek kadardır. */
+const KAM={x:0,y:0,m:null},KYK=1.12;
+function kamIzle(dt){const b=M.top;if(TEL){KAM.x+=(clamp((b.x-W/2)*.03,-13,13)-KAM.x)*(1-Math.exp(-dt*2.4));return}
+ const p=M.p,ox=M.mod=='iki'?(p[0].x+p[1].x)/2:p[AG.on?AG.ben:0].x,P=W/2-W/2/KYK-4,Q=H/2-H/2/KYK-2,hx=clamp(((ox*.6+b.x*.4)-W/2)*.24,-P,P),hy=clamp((b.y-150)/170*2-1,-.55,1)*Q;
+ if(KAM.m!=M){KAM.m=M;KAM.x=hx;KAM.y=hy;return}KAM.x+=(hx-KAM.x)*(1-Math.exp(-dt*4));KAM.y+=(hy-KAM.y)*(1-Math.exp(-dt*2.2))}
 function macGor(dt){const m=M;
  if(m.hal=='tekrar'){TK.adim(m,dt);m.flash=Math.max(0,m.flash-dt*2.4);m.sars=0;for(const f of m.fx){f.t+=dt*.6;f.vy+=f.g*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}m.fx=m.fx.filter(f=>f.t<f.om);ortam(.35,0);return}if(TK.o)TK.sil();
  kaleAdim(Math.min(.033,dt)*(m.hal=='gol'?Math.max(.55,m.yavas):1));m.coş=Math.max(0,m.coş-dt*.42);m.flash=Math.max(0,m.flash-dt*2.4);m.sars*=Math.exp(-dt*9);
  for(const f of m.fx){f.t+=dt;f.vy+=f.g*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.vr*dt}m.fx=m.fx.filter(f=>f.t<f.om);for(const y of m.yz)y.t+=dt;m.yz=m.yz.filter(y=>y.t<y.om);
- KAM.x+=(clamp((m.top.x-W/2)*.03,-13,13)-KAM.x)*(1-Math.exp(-dt*2.4));
+ kamIzle(dt);
  const v=Math.hypot(m.top.vx,m.top.vy);m.top.iz.unshift([m.top.x,m.top.y]);if(m.top.iz.length>12)m.top.iz.pop();m.top.v=v;if(m.tkr&&(m.hal=='oyun'||m.hal=='gol'&&m.ht<.8))TK.yaz(m);ortam(m.coş,m.hal=='oyun'?clamp((Math.abs(m.top.x-W/2)-190)/330,0,1):0)}
 function bitir(){M.hal='bitti';M.ht=0;SES.duduk(3);const[a,b]=M.p,k=a.gol>b.gol?a:b;k.mut=1;k.uz=0;const y=k==a?b:a;y.uz=1;y.mut=0;M.coş=1;for(const p of M.p)p.g={}}
 
@@ -251,7 +256,7 @@ function cizTop(c,cb=c,cf=c){const ca=c;c=cb;const b=M.top,s=b.sp,gz=s&&((s.k=='
  if(b.y<-30){poly(c,b.x-14,34,b.x+14,34,b.x,12);c.fillStyle='#ffd23f';c.fill();c.strokeStyle='#140b2e';c.lineWidth=4;c.stroke()}}
 function macCiz(c){if(M.hal=='tekrar'&&!TK.ic)return TK.ciz(c);const m=M,t=m.t,T=m.saha,tkr=TK.ic;ISIK={ust:T.lamp,alt:T.alt};c.save();
  // kamera
- const sbt=RM||!SEV||HAFIF,z0=sbt?1:1.022+Math.min(m.sars,16)*.0016,x0=sbt?W/2:W/2+KAM.x;let z=z0,cx=x0,cy=H/2;if(tkr)[z,cx,cy]=TK.kamera(m);else if(m.sine){const q=Math.min(1,m.sine.t*5);z=lerp(z0,RM?1.1:1.5,1-(1-q)**3);cx=lerp(x0,clamp(m.sine.p.x,430,W-430),q);cy=lerp(H/2,H-250,q)}else if(m.hal=='gol'&&m.ht<1.1&&!RM){const q=Math.sin(Math.min(1,m.ht/1.1)*Math.PI);z=z0+q*.16;cx=lerp(x0,m.top.x<W/2?380:900,q);cy=lerp(H/2,430,q)}
+ const sbt=RM||(TEL||!EKZ)&&(!SEV||HAFIF),y0=sbt||TEL?H/2:H/2+KAM.y,z0=sbt?1:(TEL?1.022:KYK)+Math.min(m.sars,16)*.0016,x0=sbt?W/2:W/2+KAM.x;let z=z0,cx=x0,cy=y0;if(tkr)[z,cx,cy]=TK.kamera(m);else if(m.sine){const q=Math.min(1,m.sine.t*5);z=lerp(z0,RM?1.1:1.5,1-(1-q)**3);cx=lerp(x0,clamp(m.sine.p.x,430,W-430),q);cy=lerp(y0,H-250,q)}else if(m.hal=='gol'&&m.ht<1.1&&!RM){const q=Math.sin(Math.min(1,m.ht/1.1)*Math.PI);z=z0+q*.16;cx=lerp(x0,m.top.x<W/2?380:900,q);cy=lerp(y0,430,q)}
  c.translate(W/2,H/2);c.scale(z,z);c.translate(-cx+rnd(m.sars,-m.sars),-cy+rnd(m.sars,-m.sars)*.6);
  const pg=PG.basla(c),cb=pg?pg.b:c,ca=pg?pg.a:c,cf=pg?pg.f:c;
  const N=pg?isikTopla(m):null,sn=pg?sinema(m,t):null;arenaH(cb,T,t,m.coş);if(pg){fisek(cb,m,N);sn.sim=simsek(cb,T,t);izCiz(cb,T,t)}goalH(ca,0,0,T);goalH(ca,1,0,T);

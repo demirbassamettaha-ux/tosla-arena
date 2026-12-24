@@ -98,6 +98,9 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - Parça sınırı değişirse `kale_can.py` içindeki `P` tablosu düzeltilir, araç özgün resimlerle yeniden çalıştırılır. Resim değişince `kaleHazir` içindeki `?2` artırılır.
 - `RM` (Ayarlar > Hareketi azalt; işletim sistemi ayarına bakılmaz) durgun kare; `HAFIF` kare karışımı kapalı, süsler yarı yarıya.
 
+## Saha meşaleleri (`sahne.js` alevCiz, `araclar/saha_alev.py`)
+7 (kale) ve 8 (çöl) numaralı sahalardaki 14 meşale 16 karelik filmdir: `SALEV` (data.js) + `h/<n>a.webp`. Saha resmi değişmez; `sahneKur` alevli yerlerin üstüne alevsiz yamaları koyar, `alevCiz` bayraklardan önce çizer, `alev` yalnız ışık ve kıvılcım ekler. Meşale yerleri araçtaki `M` tablosundadır.
+
 ## Karakter ve güç paketleri (`magaza.js`)
 - `FOLYO` paket başına renkler ve çevre süsü (k kıvılcım, s şimşek, y yıldız). `folyoYap()` gövdeyi bir kez çizip `FLK`'da saklar, `folyoCiz()` karakteri ve ışıkları üstüne koyar. Güç paketlerinde karakter yerine `GUCLER` ikonları çizilir. Özel paketler hazır resimle gelir.
 

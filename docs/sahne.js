@@ -5,8 +5,11 @@ const BX=-320,BY=-260,BW=1920,BH=1260,RW=1672,RUST=170,RH=941+RUST;
 const SR={};let SN=Math.random()*SAHA.length|0;
 const olc_=T=>{const k=(W/2-GX)/(RW/2-T.m[0]);return{k,x:W/2-RW/2*k,y:G-T.m[1]*k}}; // resim → dünya
 function sahneYukle(i){const T=SAHA[i];if(SR[i])return SR[i];const R=SR[i]={n:0};
- for(const[a,e]of[['bg',''],['tr','t'],['ka','k'],['rz','r']]){const m=new Image;m.onload=()=>{R[a]=m;if(++R.n==4)sahneKur(R,T)};m.onerror=()=>{sahneSil(i)};m.src=`h/${T.no}${e}.webp`}return R}
-function sahneKur(R,T){const o=olc_(T),q=1.3,[t,c]=cvs(BW*q,BH*q);R.o=o;c.setTransform(q,0,0,q,-BX*q,-BY*q);c.imageSmoothingQuality='high';
+ const L=[['bg',''],['tr','t'],['ka','k'],['rz','r']];if(SALEV[T.no])L.push(['al','a']);for(const[a,e]of L){const m=new Image;m.onload=()=>{R[a]=m;if(++R.n==L.length)sahneKur(R,T)};m.onerror=()=>{sahneSil(i)};m.src=`h/${T.no}${e}.webp`}return R}
+function sahneKur(R,T){const AL=SALEV[T.no];
+ // meşale altları temizlenir: alev artık resimde değil, alevCiz ile film gibi oynar
+ if(AL){const[v,c]=cvs(R.bg.width,R.bg.height);c.drawImage(R.bg,0,0);for(const e of AL)c.drawImage(R.al,e.z[0],e.z[1],e.w,e.h,e.x,e.y,e.w,e.h);R.bg=v}
+const o=olc_(T),q=1.3,[t,c]=cvs(BW*q,BH*q);R.o=o;c.setTransform(q,0,0,q,-BX*q,-BY*q);c.imageSmoothingQuality='high';
  // resmin dışı: yanlar aynalanır, üst ve alt koyulaşır
  const y=o.y-RUST*o.k,w=RW*o.k,h=RH*o.k;c.fillStyle='#0e0730';c.fillRect(BX,BY,BW,BH);
  for(const[X,s]of[[o.x,-1],[o.x+2*w,-1],[o.x,1]]){c.save();c.translate(X,0);c.scale(s,1);c.drawImage(R.bg,0,y,w,h);if(s>0)c.drawImage(R.bg,0,0,RW,2,0,BY,w,y-BY+1);c.restore()}
@@ -81,6 +84,7 @@ function drawArena(c,T,t,hype){const i=SAHA.indexOf(T),R=SR[i],calm=RM?0:1;
  const{k,x,y}=R.o,X=a=>x+a*k,Y=b=>y+b*k;c.drawImage(R.t,BX,BY,BW,BH);
  // tribün
  if(calm&&(hype>.02||!HAFIF)){const n=22,w=RW/n;for(let j=0;j<n;j++){const f=(j*.618)%1*TAU,b=(1+Math.sin(t*2.1+f))*.9+hype*(4+Math.abs(Math.sin(t*8.5+f))*9);c.drawImage(R.kal,j*w,0,w,330,X(j*w),Y(R.ty)-b,w*k+.4,330*k)}}
+ if(SALEV[T.no])alevCiz(c,R,T,t);
  ruzgarCiz(c,R,T,t);
  c.globalCompositeOperation='lighter';
  for(let j=0;j<3+hype*12;j++){const a=Math.floor(t*2.3+j*.37),f=(t*2.3+j*.37)%1,h=Math.abs(Math.sin(a*91.7+j*37.1)*43758.5);if(f<.13&&calm)gl_(c,'#ffffff',X(h%1*RW),Y(330+(h*7.3)%1*220),24,.9)}
@@ -90,9 +94,10 @@ function drawArena(c,T,t,hype){const i=SAHA.indexOf(T),R=SR[i],calm=RM?0:1;
  c.globalCompositeOperation='source-over';
  for(const[j,[a,b,g]]of(ALEV[T.no]||[]).entries())alev(c,X(a),Y(b),g*k,t+j*1.7);
  if(T.kar)kar_(c,t,0)}
-function alev(c,x,y,g,t){c.globalCompositeOperation='lighter';gl_(c,'#ff8a2a',x,y-g*.7,g*(2.7+.25*Math.sin(t*9)+.15*Math.sin(t*17)),.42);
- for(let j=0;j<7;j++){const q=(t*(1.1+j%3*.13)+j/7)%1;gl_(c,j%2?'#ffb63a':'#ff6a1c',x+Math.sin(t*5+j*2.3)*g*.22*(1-q*.4),y-q*g*2,g*.62*(1-q)+2,.6*(1-q))}
- for(let j=0;j<3;j++){const q=(t*.55+j/3)%1;gl_(c,'#ffd98a',x+Math.sin(j*9+t*2)*g*.7,y-g-q*g*3.4,3.4,1-q)}c.globalCompositeOperation='source-over'}
+function alevCiz(c,R,T,t){const{k,x,y}=R.o;if(RM)t=.4;for(const e of SALEV[T.no]){const N=e.s.length/2,f=((t/e.d+e.f)%1)*N,i=f|0,q=f-i,X=x+e.x*k,Y=y+(e.y-RUST)*k,cz=n=>c.drawImage(R.al,e.s[n*2],e.s[n*2+1],e.w,e.h,X,Y,e.w*k,e.h*k);cz(i%N);if(!HAFIF&&q>.08&&!RM){c.globalAlpha=q;cz((i+1)%N);c.globalAlpha=1}}}
+// alevin çevresindeki ışık ve yükselen kıvılcımlar
+function alev(c,x,y,g,t){if(RM)t=.4;c.globalCompositeOperation='lighter';gl_(c,'#ff8a2a',x,y-g*.7,g*(2.7+.25*Math.sin(t*9)+.15*Math.sin(t*17)),.36+.06*Math.sin(t*13));c.globalCompositeOperation='source-over';
+ if(!RM)for(let j=0,n=HAFIF?3:6;j<n;j++){const q=(t*(.42+j%3*.09)+j/n)%1;gl_(c,j%2?'#ffd98a':'#ff9a3a',x+Math.sin(j*9+t*2.2)*g*(.35+q*.4),y-g*.5-q*g*2.9,(4.6-q*2.2)*(g>45?1.25:1),(1-q)*.95)}}
 const KRTN=(()=>{const[k,c]=cvs(32,32);c.fillStyle='#fff';c.beginPath();c.arc(16,16,15,0,TAU);c.fill();return k})();
 function kar_(c,t,on){c.globalAlpha=on?.8:.6;for(let j=0,n=HAFIF?14:(on?16:54)*(SEV>2?2.2:SEV>1?1.4:1)|0;j<n;j++){const h=(j*.618+on*.31)%1,z=on?1.5+h:.6+h*.7,y=((t*(34+z*46)+h*4100+j*61)%860)-70,x=BX+(((h*7919+j*137+Math.sin(t*.7+j)*30+t*14)%BW)+BW)%BW,r=1.2+z*1.5;c.drawImage(KRTN,x-r*1.07,y-r*1.07,r*2.13,r*2.13)}c.globalAlpha=1}
 

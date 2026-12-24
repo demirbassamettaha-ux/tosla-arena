@@ -187,7 +187,7 @@ export class InventoryManager {
   /** Sonraki seviyenin bedeli. En üst seviyede ya da sahip değilken null. @param {'characters'|'accessories'|'powers'} table */
   getUpgradeCost(table, id) {
     const owned = this._find(table, id);
-    if (!owned || table === 'goals' || table === 'emotes') return null;
+    if (!owned || table === 'goals' || table === 'balls' || table === 'emotes') return null;
     if (table === 'powers') {
       const next = this.db.getPower(id).levels.find(l => l.level === owned.level + 1);
       return next ? { level: next.level, shards: next.shardsRequired, coins: next.coinCost } : null;
@@ -231,6 +231,23 @@ export class InventoryManager {
   unequipAccessory(slot) {
     if (!ACCESSORY_SLOTS.includes(slot)) return fail('INVALID_SLOT');
     this._d.equipped[slot + 'Id'] = '';
+    this._commit();
+    return { ok: true };
+  }
+
+  /** Top görünümü bir kez alınır. */
+  addBall(id) {
+    if (!this.db.getBall(id)) return fail('UNKNOWN_ITEM');
+    if (this._find('balls', id)) return fail('ALREADY_OWNED');
+    this._d.balls.push({ id });
+    this._commit();
+    return { ok: true, outcome: 'NEW', id };
+  }
+
+  /** id = '' sade topa döner. */
+  equipBall(id) {
+    if (id && !this._find('balls', id)) return fail('NOT_OWNED');
+    this._d.equipped.ballId = id;
     this._commit();
     return { ok: true };
   }
@@ -311,6 +328,7 @@ export class InventoryManager {
     d.characters = clean(d.characters, id => this.db.getCharacter(id), leveled);
     d.accessories = clean(d.accessories, id => this.db.getAccessory(id), leveled);
     d.goals = clean(d.goals, id => this.db.getGoal(id), o => ({ id: o.id }));
+    d.balls = clean(d.balls, id => this.db.getBall(id), o => ({ id: o.id }));
     d.emotes = clean(d.emotes, id => this.db.getEmote(id), o => ({ id: o.id }));
     const freeEmotes = this.db.data.emotes.filter(x => !x.shopCoins).map(x => x.id);
     for (const id of freeEmotes) if (!this._find('emotes', id)) d.emotes.push({ id });
@@ -324,6 +342,7 @@ export class InventoryManager {
       if (id && (!this._find('accessories', id) || this.db.getAccessory(id).slot !== slot)) e[slot + 'Id'] = '';
     }
     if (!this._find('goals', e.goalId)) e.goalId = '';
+    if (!this._find('balls', e.ballId)) e.ballId = '';
     e.emoteIds = e.emoteIds.filter((id, i, a) => this._find('emotes', id) && a.indexOf(id) === i).slice(0, 4);
     for (const id of [...freeEmotes, ...d.emotes.map(o => o.id)]) if (e.emoteIds.length < 4 && !e.emoteIds.includes(id)) e.emoteIds.push(id);
     e.powerIds = Array.from({ length: powerSlots }, (_, i) => {

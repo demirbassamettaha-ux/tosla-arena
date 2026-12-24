@@ -139,6 +139,17 @@ const gl_=(c,col,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(glow(col),x-r,y-r,r*2,
 const[bcv,bx]=cvs(128,128);
 const TOPK=[],TOPN=TEL?48:120;// dönüşün bu kadar karesi saklanır
 function ballTex(rot){if(!EKZ)return topYap(rot);const n=((Math.round(rot/TAU*TOPN)%TOPN)+TOPN)%TOPN;if(TOPK[n])return TOPK[n];topYap(n/TOPN*TAU);const[k,c]=cvs(128,128);c.drawImage(bcv,0,0);return TOPK[n]=k}
+/* Top görünümü: desen topla döner, ışık ve hale dönmez. r topun yarıçapı, ti sn. İnmediyse sade top çizilir. */
+const TGR={},TGS=[],TGW={1:1,12:4,16:4,20:5,24:6,48:8};
+function topHazir(id){const g=TOPG[id];if(!g)return true;let r=TGR[g.q];if(!r){r=TGR[g.q]={n:0};const L=['',...(g.h||'')];r.L=L.length;for(const k of L){const m=new Image();m.onload=()=>{r['k'+k]=m;r.n++};m.onerror=()=>{setTimeout(()=>{if(TGR[g.q]==r)delete TGR[g.q]},3000)};m.src='tp/'+g.q+k+'.webp'}}return r.n==r.L}
+function topIsik(m){if(TGS[m])return TGS[m];const[v,c]=cvs(192,192),R=87,q=m==2?.4:1;c.translate(96,96);c.beginPath();c.arc(0,0,R,0,TAU);c.clip();
+ c.fillStyle=rgr(c,-27,-38,142,'rgba(20,8,60,0)',[.42,'rgba(20,8,60,0)'],[.72,`rgba(20,8,60,${.3*q})`],[1,`rgba(14,4,48,${.68*q})`]);c.fillRect(-96,-96,192,192);
+ c.save();c.translate(-29,-40);c.rotate(-.62);c.scale(1,.72);c.fillStyle=rgr(c,0,0,46,`rgba(255,255,255,${m==1?.3:m==2?.42:.8})`,[.4,`rgba(255,255,255,${m==1?.16:m==2?.2:.38})`],[1,'rgba(255,255,255,0)']);c.fillRect(-60,-60,120,120);c.restore();
+ if(m!=1){c.beginPath();c.arc(0,0,R-9,.35,1.35);c.lineWidth=5;c.lineCap='round';c.strokeStyle=`rgba(255,255,255,${m?.14:.26})`;c.stroke()}return TGS[m]=v}
+function topKare(c,m,N,s,f,b){const w=TGW[N],i=Math.floor(f)%N,z=j=>c.drawImage(m,j%w*s,(j/w|0)*s,s,s,-b,-b,b*2,b*2),q=f%1;z(i);if(N>1&&N<48&&!HAFIF&&!RM&&q>.12){const a=c.globalAlpha;c.globalAlpha=a*q;z((i+1)%N);c.globalAlpha=a}}
+function topCiz(c,id,x,y,r,rot,ti){const g=TOPG[id];if(!g||!topHazir(id)){const b=r*64/58;c.drawImage(ballTex(rot),x-b,y-b,b*2,b*2);return}
+ const R=TGR[g.q],N=g.n||1,f=RM?0:((ti/(g.s||1))%1+1)%1*N,b=r*64/58,hb=r/.46;c.save();c.translate(x,y);if(R.kh)topKare(c,R.kh,N,224,f,hb);
+ c.save();c.rotate(rot);topKare(c,R.k,N,192,f,b);c.restore();c.drawImage(topIsik(g.m||0),-b,-b,b*2,b*2);if(R.ko)topKare(c,R.ko,N,224,f,hb);c.restore()}
 function topYap(rot){// dönen küre: beş yüzlü yamalar
  const c=bx,R=58;c.clearRect(0,0,128,128);c.save();c.translate(64,64);c.beginPath();c.arc(0,0,R,0,TAU);c.fillStyle='#f6f7fc';c.fill();c.clip();
  const ph=(1+Math.sqrt(5))/2,vv=[];for(const a of[-1,1])for(const b of[-ph,ph])vv.push([0,a,b],[a,b,0],[b,0,a]);const n=Math.hypot(1,ph),ct=Math.cos(.5),stt=Math.sin(.5),cr=Math.cos(rot),sr=Math.sin(rot);

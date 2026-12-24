@@ -113,3 +113,8 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - Rüzgâr köşe gölgelendiricisindedir (`ruzgarAg`/`ruzgarBas`); formül `ruzgarBuk` ile aynı, birini değiştirirsen öbürünü de değiştir.
 - Kademe (`KADE1` Düşük/Orta, `KADE2` Yüksek/Destansı) yüzey genişliğini de değiştirir (1600–960); ana ekranda yalnız iner.
 - Deneme: gölgelendirici değişince hem telefon hem bilgisayar görünümünü aç.
+
+## Top görünümleri
+- 20 top: `itemsData.json` `balls`, `TOPG` (data.js), resimler `site/tp/`, üretici `araclar/top_yap.py`. Desen topla döner; ışık (`topIsik`) ve hale (`h` arka, `o` ön) dönmez. Çizim `gfx.js` `topCiz`.
+- Maçta tek oyuncunun topu varsa o kullanılır; ikisinin de varsa her santrada sıra değişir (`topNo`, `b.sk`). Online'da `eq.b` ile gider, iki tarafta aynıdır. Güce etkisi yoktur.
+- Yeni top: `top_yap.py` `T` listesine işlev, `TOPG` ve `balls` satırı.

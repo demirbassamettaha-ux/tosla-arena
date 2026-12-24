@@ -42,11 +42,12 @@ export function createEmptySave() {
     characters: [],   // { id, level, shards }
     accessories: [],  // { id, level, shards }
     goals: [],        // { id }
+    balls: [],        // { id }
     emotes: [],       // { id }
     powers: [],       // { id, level, shards, stock }
     boosters: [],     // { id, count }
     packTimers: [],   // { id, lastOpenedAt }
-    equipped: { characterId: '', glassesId: '', hatId: '', shoesId: '', tailId: '', collarId: '', goalId: '', powerIds: ['', '', ''], emoteIds: ['', '', '', ''] },
+    equipped: { characterId: '', glassesId: '', hatId: '', shoesId: '', tailId: '', collarId: '', goalId: '', ballId: '', powerIds: ['', '', ''], emoteIds: ['', '', '', ''] },
     progress: createProgress(), // Progression.js
     savedAt: 0
   };

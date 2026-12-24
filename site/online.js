@@ -54,13 +54,13 @@ function lobiBak(){const L=OD.lb;if(!L||!L.oda)return;const me=benP(),D=L.oda.pe
   if(L.mac&&!AG.on&&L.yk==L.mac.n&&(q.yk==L.mac.n||q.m?.n==L.mac.n))macBaslat()}
  lobiYay();if(ekran=='lobi')lobiCiz()}
 /* --- maça geçiş --- */
-const ekSuz=(e,esit,i)=>{e=e&&typeof e=='object'?e:{};const eq={};for(const k of['h','s','t','y','g'])if(typeof e.eq?.[k]=='string'&&RES[e.eq[k]])eq[k]=e.eq[k];if(typeof e.eq?.k=='string'&&Object.hasOwn(KALE,e.eq.k))eq.k=e.eq.k;const o={eq,ifs:ifSuz(e.ifs)};
+const ekSuz=(e,esit,i)=>{e=e&&typeof e=='object'?e:{};const eq={};for(const k of['h','s','t','y','g'])if(typeof e.eq?.[k]=='string'&&RES[e.eq[k]])eq[k]=e.eq[k];if(typeof e.eq?.k=='string'&&Object.hasOwn(KALE,e.eq.k))eq.k=e.eq.k;if(typeof e.eq?.b=='string'&&Object.hasOwn(TOPG,e.eq.b))eq.b=e.eq.b;const o={eq,ifs:ifSuz(e.ifs)};
  if(!esit&&e.st)o.stats=Object.fromEntries(['hiz','sut','zip','den'].map(k=>[k,clamp(+e.st[k]||5,1,18)]));o.gc=(Array.isArray(e.gc)?e.gc:[]).filter(g=>Array.isArray(g)&&EKO?.db.getPower(g[0])).slice(0,3).map(g=>[g[0],esit?1:clamp(g[1]|0,1,5)]);return o};
 function lobiBasla(){const L=OD.lb,r=lobiRakip();if(!L||!L.kur||!r||!r.presence.hz||L.mac||(r.presence.sr||'')!=SR_)return;const q=r.presence,T=sahneSec();
  macYukle(L.bs={n:Date.now()%1e9,kar:r.peer,a:ben_(),b:CH[q.c]?q.c:0,ekA:ekSuz(lobiMe().ek,L.esit),ekB:ekSuz(q.ek,L.esit),ad:[OB.ad,temiz(q.ad)||'Rakip'],sh:T.no,su:L.sure,kr:L.hizli?'':L.kr,th:Math.random()*1e9|0},0)}
 function macYukle(b,ben){const L=OD.lb,i=SAHA.findIndex(s=>s.no===b.sh);if(i<0||!CH[b.a]||!CH[b.b])return;L.sonN=b.n;L.mac={n:b.n,b,ben,i,t:performance.now()};
  if(ben)SN=i;sahneYukle(i);const E=[ekSuz(b.ekA,false),ekSuz(b.ekB,false)];L.mac.E=E;
- const bak=()=>{if(OD.lb!=L||!L.mac||L.mac.n!=b.n||AG.on)return;const t=performance.now()-L.mac.t,hz=sahneHazir(i)&&hazirK(b.a)&&hazirK(b.b)&&E.every(e=>kaleHazir(e.eq.k)&&Object.values(e.eq).every(k=>!RES[k]||hazir_(RES[k])));
+ const bak=()=>{if(OD.lb!=L||!L.mac||L.mac.n!=b.n||AG.on)return;const t=performance.now()-L.mac.t,hz=sahneHazir(i)&&hazirK(b.a)&&hazirK(b.b)&&E.every(e=>kaleHazir(e.eq.k)&&topHazir(e.eq.b)&&Object.values(e.eq).every(k=>!RES[k]||hazir_(RES[k])));
   if(hz&&L.yk!=b.n){L.yk=b.n;lobiYay();lobiBak()}if(t>25000){L.mac=null;L.bs=null;L.yk=0;L.hz=false;haber('Maç açılamadı, tekrar deneyin');lobiYay();return}setTimeout(bak,120)};bak();lobiYay();if(ekran=='lobi')lobiCiz()}
 function macBaslat(){const L=OD.lb,{b,ben,i,E}=L.mac,ek=e=>({eq:e.eq,ifs:e.ifs,...(e.stats?{stats:e.stats}:{}),gucler:e.gc.map(g=>EKO.gucYap(g[0],g[1]))});mod='on';
  macKur({mod:'on',tkr:true,a:b.a,b:b.b,ekA:ek(E[0]),ekB:ek(E[1]),saha:SAHA[i],zor:1,kural:KRL[b.kr]?b.kr:null,sure:[45,75,120].includes(b.su)?b.su:75,ben,adlar:[temiz(b.ad?.[0])||'Oyuncu',temiz(b.ad?.[1])||'Rakip']});birik=0;

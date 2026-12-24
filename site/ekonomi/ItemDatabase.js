@@ -17,7 +17,7 @@ export class ItemDatabase {
     this.data = data;
     this.config = data.config;
     this._index = {};
-    for (const table of ['rarities', 'characters', 'accessories', 'goals', 'emotes', 'powers', 'packs', 'boosters', 'currencyExchange', 'scratchCards']) {
+    for (const table of ['rarities', 'characters', 'accessories', 'goals', 'balls', 'emotes', 'powers', 'packs', 'boosters', 'currencyExchange', 'scratchCards']) {
       this._index[table] = new Map(data[table].map(item => [item.id, item]));
     }
     const errors = this.validate();
@@ -38,6 +38,8 @@ export class ItemDatabase {
   getAccessory(id) { return this._index.accessories.get(id); }
   /** Kale görünümü: yalnız süs, statı ve seviyesi yok. */
   getGoal(id) { return this._index.goals.get(id); }
+  /** Top görünümü: yalnız süs. */
+  getBall(id) { return this._index.balls.get(id); }
   /** Maç içi ifade: yalnız süs. */
   getEmote(id) { return this._index.emotes.get(id); }
   /** @returns {PowerDef|undefined} */
@@ -53,9 +55,9 @@ export class ItemDatabase {
     const { characters, accessories, goals, powers, packs, starter, levels, config } = this.data, errors = [];
     const check = (ok, message) => { if (!ok) errors.push(message); };
     for (const table in this._index) check(this._index[table].size === this.data[table].length, `${table}: tekrar eden id var`);
-    for (const item of [...characters, ...accessories, ...goals, ...this.data.emotes, ...powers]) check(this.getRarity(item.rarity), `${item.id}: bilinmeyen nadirlik "${item.rarity}"`);
+    for (const item of [...characters, ...accessories, ...goals, ...this.data.balls, ...this.data.emotes, ...powers]) check(this.getRarity(item.rarity), `${item.id}: bilinmeyen nadirlik "${item.rarity}"`);
     for (const a of accessories) check(ACCESSORY_SLOTS.includes(a.slot), `${a.id}: bilinmeyen slot "${a.slot}"`);
-    for (const g of goals) check(g.shopCoins > 0, `${g.id}: altın fiyatı olmalı`);
+    for (const g of [...goals, ...this.data.balls]) check(g.shopCoins > 0, `${g.id}: altın fiyatı olmalı`);
     for (const p of powers) check(p.levels.length === config.maxPowerLevel, `${p.id}: ${config.maxPowerLevel} seviye olmalı`);
     check(levels.length === config.maxLevel, `levels: ${config.maxLevel} satır olmalı`);
     check(config.levelDropDecay > 0 && config.levelDropDecay <= 1, 'config.levelDropDecay 0 ile 1 arasında olmalı');

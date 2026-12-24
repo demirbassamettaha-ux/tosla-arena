@@ -92,7 +92,7 @@ function menuCiz(dt){const s=Math.max(vw/W,vh/H),t=mt,sh=SAHA[MN];kahS=Math.max(
  // sahne plakası
  for(const[r,y,f]of[[176*q,22,'#0b0522'],[170*q,15,lgr(X,hx-180*q,0,hx+180*q,0,'#2a1870','#8c74f4','#2a1870')],[158*q,8,lgr(X,hx-160*q,0,hx+160*q,0,'#1a0f48','#4a34a8','#1a0f48')]]){oval(X,hx,hy+y,r,r*.17);X.fillStyle=f;X.fill()}oval(X,hx,hy+8,118*q,118*q*.15);X.lineWidth=2.5;X.strokeStyle=hexA(c.renk,.9);X.stroke();
  golge(X,hx,hy+6,92*q,.6);if(drawChar(X,c.i,hx,hy,q,-1,P,t)){sus(X,c,hx,hy,q,t,-1);
-  const us=Math.max(tepeY(c.i,P.eq),P.eq&&RES[P.eq.h]&&!RES[P.eq.h].bas?0:UST[c.no]||262),r=30*q/1.46*1.1,ty=hy-us*q-r*.8-by*Math.max(40,Math.min(150,hy-us*q-60+(dar?200:90)))+vur*12;const k=ballTex(t*2.2);X.drawImage(k,hx-r*1.1,ty-r*1.1,r*2.2,r*2.2)}
+  const us=Math.max(tepeY(c.i,P.eq),P.eq&&RES[P.eq.h]&&!RES[P.eq.h].bas?0:UST[c.no]||262),r=30*q/1.46*1.1,ty=hy-us*q-r*.8-by*Math.max(40,Math.min(150,hy-us*q-60+(dar?200:90)))+vur*12;topCiz(X,P.eq&&P.eq.b,hx,ty,r,t*2.2,t)}
  // havada parlayan tozlar
  X.globalCompositeOperation='lighter';for(let k=0;k<26;k++){const h=(k*.618)%1,q_=(t*(.03+h*.04)+h*7)%1;gl_(X,k%3?sh.lamp:c.renk,L+((h*7919+Math.sin(t*.5+k)*26)%1)*vw/s+Math.sin(t*.4+k)*20+(k*137%(vw/s)),720-q_*760,3+h*7,.5*Math.sin(q_*Math.PI))}X.globalCompositeOperation='source-over';
  const v=lgr(X,L,0,L+vw/s*(dar?1.4:.62),0,'rgba(11,5,40,.86)','rgba(11,5,40,0)');X.fillStyle=v;X.fillRect(L,-1200,vw/s,2600);X.fillStyle=lgr(X,0,-20,0,150,'rgba(11,5,40,.7)','rgba(11,5,40,0)');X.fillRect(L,-1200,vw/s,1360)}

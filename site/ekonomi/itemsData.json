@@ -259,6 +259,28 @@
     {"id":"goal_mor_kristal","name":"Mor Kristal","rarity":"legendary","imageId":28,"shopCoins":3500},
     {"id":"goal_tropik_plaj","name":"Tropik Plaj","rarity":"common","imageId":29,"shopCoins":500}
   ],
+  "balls": [
+    {"id":"ball_eski_deri","name":"Eski Deri","rarity":"common","imageId":0,"shopCoins":500},
+    {"id":"ball_plaj","name":"Plaj Topu","rarity":"common","imageId":1,"shopCoins":500},
+    {"id":"ball_basket","name":"Pota Kralı","rarity":"common","imageId":2,"shopCoins":500},
+    {"id":"ball_tenis","name":"Dev Tenis","rarity":"common","imageId":3,"shopCoins":500},
+    {"id":"ball_voleybol","name":"Smaç","rarity":"common","imageId":4,"shopCoins":500},
+    {"id":"ball_karpuz","name":"Karpuz","rarity":"common","imageId":5,"shopCoins":500},
+    {"id":"ball_yildiz","name":"Yıldız Yağmuru","rarity":"rare","imageId":6,"shopCoins":1500},
+    {"id":"ball_disko","name":"Disko Topu","rarity":"rare","imageId":7,"shopCoins":1500},
+    {"id":"ball_canavar_gozu","name":"Canavar Gözü","rarity":"rare","imageId":8,"shopCoins":1500},
+    {"id":"ball_lolipop","name":"Lolipop","rarity":"rare","imageId":9,"shopCoins":1500},
+    {"id":"ball_balkabagi","name":"Balkabağı","rarity":"rare","imageId":10,"shopCoins":1500},
+    {"id":"ball_buz_kristali","name":"Buz Kristali","rarity":"legendary","imageId":11,"shopCoins":3500},
+    {"id":"ball_lav","name":"Lav Çekirdeği","rarity":"legendary","imageId":12,"shopCoins":3500},
+    {"id":"ball_altin","name":"Altın Top","rarity":"legendary","imageId":13,"shopCoins":3500},
+    {"id":"ball_siber","name":"Siber Çekirdek","rarity":"legendary","imageId":14,"shopCoins":3500},
+    {"id":"ball_dunya","name":"Mavi Gezegen","rarity":"legendary","imageId":15,"shopCoins":3500},
+    {"id":"ball_gunes","name":"Güneş","rarity":"super","imageId":16,"shopCoins":7000},
+    {"id":"ball_kara_delik","name":"Kara Delik","rarity":"super","imageId":17,"shopCoins":7000},
+    {"id":"ball_galaksi","name":"Galaksi","rarity":"super","imageId":18,"shopCoins":7000},
+    {"id":"ball_simsek","name":"Şimşek Küresi","rarity":"super","imageId":19,"shopCoins":7000}
+  ],
   "powers": [
     {"id":"pow_ates_topu","name":"Ateş Topu","category":"attack","rarity":"common","description":"Sıradaki şut alev alır, çok sert gider","levels":[{"level":1,"duration":4,"cooldown":16,"magnitude":1.4,"shardsRequired":0,"coinCost":0},{"level":2,"duration":4.25,"cooldown":15,"magnitude":1.48,"shardsRequired":10,"coinCost":250},{"level":3,"duration":4.5,"cooldown":14,"magnitude":1.56,"shardsRequired":25,"coinCost":600},{"level":4,"duration":4.75,"cooldown":13,"magnitude":1.64,"shardsRequired":50,"coinCost":1400},{"level":5,"duration":5,"cooldown":12,"magnitude":1.72,"shardsRequired":100,"coinCost":3000}]},
     {"id":"pow_buz_sutu","name":"Buz Şutu","category":"attack","rarity":"rare","description":"Şut rakibe değerse onu dondurur","levels":[{"level":1,"duration":1.5,"cooldown":20,"magnitude":1,"shardsRequired":0,"coinCost":0},{"level":2,"duration":1.7,"cooldown":18.8,"magnitude":1,"shardsRequired":10,"coinCost":250},{"level":3,"duration":1.9,"cooldown":17.6,"magnitude":1,"shardsRequired":25,"coinCost":600},{"level":4,"duration":2.1,"cooldown":16.4,"magnitude":1,"shardsRequired":50,"coinCost":1400},{"level":5,"duration":2.3,"cooldown":15.2,"magnitude":1,"shardsRequired":100,"coinCost":3000}]},

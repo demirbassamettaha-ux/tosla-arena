@@ -42,7 +42,8 @@ export class Progression {
     const add = (table, list) => { const left = list.filter(d => !out.includes(table + ':' + d.id)); if (left.length) out.push(table + ':' + pick(left).id); };
     const acc = free('accessories', this._t.accessories), goals = free('goals', this._t.goals);
     add('accessories', acc.filter(d => ['legendary', 'super'].includes(d.rarity)));
-    add('goals', goals);
+    const balls = free('balls', this._t.balls), top = balls.length && (!goals.length || this.today() % 2); // kale ile top gün aşırı değişir
+    add(top ? 'balls' : 'goals', top ? balls : goals);
     add('accessories', acc.filter(d => ['common', 'rare'].includes(d.rarity)));
     return out;
   }
@@ -157,7 +158,7 @@ export class Progression {
     p.achievements = once(p.achievements, id => T.achievements.some(a => a.id === id)).map(a => ({ id: a.id, tier: Math.min(int(a.tier), T.achievements.find(q => q.id === a.id).targets.length) }));
     p.adventure = p.adventure.slice(0, this._t.adventure.regions.reduce((n, r) => n + r.levels.length, 0)).map(v => Math.min(3, int(v)));
     p.drills = [...new Set(p.drills)].filter(id => T.drills.some(d => d.id === id));
-    p.deals = p.deals.filter(k => typeof k === 'string' && ((t, id) => t === 'goals' ? this.db.getGoal(id) : t === 'accessories' && this.db.getAccessory(id))(...k.split(':')));
+    p.deals = p.deals.filter(k => typeof k === 'string' && ((t, id) => t === 'goals' ? this.db.getGoal(id) : t === 'balls' ? this.db.getBall(id) : t === 'accessories' && this.db.getAccessory(id))(...k.split(':')));
   }
 }
 export const createProgress = () => ({ day: 0, loginDay: 0, loginCount: 0, bonusClaimed: false, tasks: [], deals: [], leaguePoints: 0, leagueBest: 0, leagueClaimed: 0, achievements: [], adventure: [], drills: [], stats: Object.fromEntries(STATS.map(k => [k, 0])) });

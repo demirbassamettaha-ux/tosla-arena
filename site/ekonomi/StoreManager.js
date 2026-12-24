@@ -103,9 +103,9 @@ export class StoreManager {
     });
   }
 
-  /** Raftan doğrudan satın alma: aksesuar ve kale altınla, sezon karakteri elmasla. Günün fırsatında `isDeal` indirimi uygular. @param {'characters'|'accessories'|'goals'|'emotes'} table */
+  /** Raftan doğrudan satın alma: aksesuar, kale ve top altınla, sezon karakteri elmasla. Günün fırsatında `isDeal` indirimi uygular. @param {'characters'|'accessories'|'goals'|'balls'|'emotes'} table */
   getShelfPrice(table, id) {
-    const def = table === 'characters' ? this.db.getCharacter(id) : table === 'goals' ? this.db.getGoal(id) : table === 'emotes' ? this.db.getEmote(id) : this.db.getAccessory(id);
+    const def = table === 'characters' ? this.db.getCharacter(id) : table === 'goals' ? this.db.getGoal(id) : table === 'balls' ? this.db.getBall(id) : table === 'emotes' ? this.db.getEmote(id) : this.db.getAccessory(id);
     if (!def) return null;
     const currency = table === 'characters' ? 'diamonds' : 'coins', price = table === 'characters' ? def.shopDiamonds : def.shopCoins;
     // günün fırsatı: indirimli fiyat bütün raflarda aynıdır
@@ -120,6 +120,7 @@ export class StoreManager {
       const payment = this.inventory.spendCurrency(offer.currency, offer.price);
       if (!payment.ok) return payment;
       if (table === 'goals') return this.inventory.addGoal(id);
+      if (table === 'balls') return this.inventory.addBall(id);
       if (table === 'emotes') return this.inventory.addEmote(id);
       return table === 'characters' ? this.inventory.addCharacter(id, 1) : this.inventory.addAccessory(id, 1);
     });

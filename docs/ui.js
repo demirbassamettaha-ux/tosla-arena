@@ -3,6 +3,7 @@
 const $=i=>document.getElementById(i),cv=$('oyun'),X=EKZ?EKZ.X:cv.getContext('2d');
 let A={ses:true,muz:true,tus:JSON.parse(JSON.stringify(TUS0)),sec:[1,14],zor:1,sure:75,kupa:0,gal:0};
 try{const o=JSON.parse(localStorage.getItem('tosla-arena')||'null');if(o)A={...A,...o}}catch{}
+const rmKur=()=>{RM=!!A.rm;document.documentElement.classList.toggle('rm',RM)};rmKur();
 A.tus=[0,1].map(n=>({...TUS0[n],...(A.tus&&A.tus[n])}));
 if(!A.sec.every(i=>CH[i]))A.sec=[1,14];
 const yaz_=()=>{try{localStorage.setItem('tosla-arena',JSON.stringify(A))}catch{}};
@@ -62,14 +63,14 @@ const TUSL=[...AGT],TUSN=[...EYN,'1. ifade','2. ifade','3. ifade','4. ifade'];
 SCR.ayar=SCR.nasil=()=>tuslar();SCR.mola=()=>{sustur();tuslar();const lg=M?.alt=='lig';$('mB').hidden=M?.mod=='on'||lg;$('mola').querySelector('h2').textContent=M?.mod=='on'?'Maç sürüyor':'Mola';$('mC').lastChild.textContent=lg?'Pes et':'Menü';$('mD').focus()};
 function tuslar(){const b='<span></span><b>1. oyuncu</b><b>2. oyuncu</b>';$('tusA').innerHTML=b+TUSL.map((k,i)=>`<span>${TUSN[i]}</span>`+[0,1].map(n=>`<button data-n="${n}" data-e="${k}" class="${bekle&&bekle[0]==n&&bekle[1]==k?'bek':''}">${bekle&&bekle[0]==n&&bekle[1]==k?'Tuşa bas':esc(tusAd(A.tus[n][k])||'Yok')}</button>`).join('')).join('');
  $('tusG').innerHTML=b+TUSL.map((k,i)=>`<span>${TUSN[i]}</span>`+[0,1].map(n=>`<kbd>${esc(tusAd(A.tus[n][k])||'Yok')}</kbd>`).join('')).join('')+'<span class="not" style="grid-column:1/-1">Tek kişilik maçta iki tuş takımı da seni oynatır. Boşluk şut, Enter özel şuttur. Esc molaya alır.</span>';
- for(const[L,v]of[[[$('aS'),document.querySelector('[data-anh=ses]')],A.ses],[[$('aM'),document.querySelector('[data-anh=muz]')],A.muz],[[$('aR')],A.tkr!==false],[[$('aD')],DK.on],[[$('aZ')],A.sar!==false],[[$('aF')],!!document.fullscreenElement],[[$('aG')],!!A.fps]])for(const e of L){e.classList.toggle('on',v);e.setAttribute('aria-checked',v)}
+ for(const[L,v]of[[[$('aS'),document.querySelector('[data-anh=ses]')],A.ses],[[$('aM'),document.querySelector('[data-anh=muz]')],A.muz],[[$('aR')],A.tkr!==false],[[$('aD')],DK.on],[[$('aZ')],A.sar!==false],[[$('aF')],!!document.fullscreenElement],[[$('aG')],!!A.fps],[[$('aH')],!!A.rm]])for(const e of L){e.classList.toggle('on',v);e.setAttribute('aria-checked',v)}
  for(const[i,k]of[['aSv','sv'],['aMv','mv']]){$(i).value=(A[k]??1)*100;$(i).style.setProperty('--v',(A[k]??1)*100+'%')}
  $('kolD').textContent=typeof kolAd=='function'&&kolAd()||'Oyun kolu takarsan kendiliğinden çalışır.'}
 $('tusA').onclick=e=>{const b=e.target.closest('button');if(b){bekle=[+b.dataset.n,b.dataset.e];tuslar()}};
 const UYG=/ToslaApp/.test(navigator.userAgent);// telefon uygulamasının içinde miyiz (android/)
 const anahtar=k=>{if(k=='ses')A.ses=!A.ses;if(k=='muz')A.muz=!A.muz;sesDuzey();yaz_();tuslar()};
 for(const[i,k,q]of[['aSv','sv','ses'],['aMv','mv','muz']]){$(i).oninput=()=>{A[k]=$(i).value/100;$(i).style.setProperty('--v',$(i).value+'%');if(A[k]&&!A[q])A[q]=true;sesDuzey()};$(i).onchange=()=>{yaz_();tuslar();if(k=='sv')SES.sec()}}
-$('aG').onclick=()=>{A.fps=!A.fps;yaz_();tuslar()};$('aZ').onclick=()=>{A.sar=A.sar===false;yaz_();tuslar()};$('aF').hidden=UYG||!document.documentElement.requestFullscreen;$('aF').onclick=()=>{const e=document;(e.fullscreenElement?e.exitFullscreen():e.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}))).catch(()=>haber('Tam ekran bu görünümde açılamadı'))};document.addEventListener('fullscreenchange',()=>{if(ekran=='ayar')tuslar()});
+$('aG').onclick=()=>{A.fps=!A.fps;yaz_();tuslar()};$('aH').onclick=()=>{A.rm=!A.rm;rmKur();yaz_();tuslar()};$('aZ').onclick=()=>{A.sar=A.sar===false;yaz_();tuslar()};$('aF').hidden=UYG||!document.documentElement.requestFullscreen;$('aF').onclick=()=>{const e=document;(e.fullscreenElement?e.exitFullscreen():e.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}))).catch(()=>haber('Tam ekran bu görünümde açılamadı'))};document.addEventListener('fullscreenchange',()=>{if(ekran=='ayar')tuslar()});
 $('aS').onclick=()=>anahtar('ses');$('aM').onclick=()=>anahtar('muz');$('aR').onclick=()=>{A.tkr=A.tkr===false;yaz_();tuslar()};$('aD').onclick=()=>{A.dok=!DK.on;yaz_();dokKur();tuslar()};$('aT').onclick=()=>{A.tus=JSON.parse(JSON.stringify(TUS0));yaz_();tuslar()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-anh]');if(b)anahtar(b.dataset.anh)});
 

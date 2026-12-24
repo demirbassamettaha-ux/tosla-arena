@@ -96,7 +96,7 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - `KALECAN` (data.js, araç üretir): `p` parçalar (`k/<q>p.webp`). `t:0` kare kare film (alev 16, bayrak 20, yaprak 13 kare ileri geri), `1` askıda sallanan, `2` süzülen (hale), `3` dönen top. Parça `a`/`o` resminden silinmiştir; bu yüzden `a`, `o`, `p` hep birlikte üretilir ve yüklenmeden kale çizilmez.
 - `KISI`: ışıyan yerlerin (`k/<q>i.webp`: sol yarı arka, sağ yarı ön katman) dalga türü. `KSUS`: kaleye özel süsler (siren, kıvılcım, kar, damla, yarasa...); yerler 600x840 kale resminin pikselidir.
 - Parça sınırı değişirse `kale_can.py` içindeki `P` tablosu düzeltilir, araç özgün resimlerle yeniden çalıştırılır. Resim değişince `kaleHazir` içindeki `?2` artırılır.
-- `RM` durgun kare; `HAFIF` kare karışımı kapalı, süsler yarı yarıya.
+- `RM` (Ayarlar > Hareketi azalt; işletim sistemi ayarına bakılmaz) durgun kare; `HAFIF` kare karışımı kapalı, süsler yarı yarıya.
 
 ## Karakter ve güç paketleri (`magaza.js`)
 - `FOLYO` paket başına renkler ve çevre süsü (k kıvılcım, s şimşek, y yıldız). `folyoYap()` gövdeyi bir kez çizip `FLK`'da saklar, `folyoCiz()` karakteri ve ışıkları üstüne koyar. Güç paketlerinde karakter yerine `GUCLER` ikonları çizilir. Özel paketler hazır resimle gelir.

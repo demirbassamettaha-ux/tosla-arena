@@ -192,7 +192,7 @@ button.krt:hover,.kut:hover,.ak:hover,.klc:hover{transform:translateY(-.3rem) sc
 @media(max-height:460px) and (min-aspect-ratio:1/1){html{font-size:clamp(8.5px,min(1.25vw,2.45vh),12px)}body{font-size:1.15rem}.mcd .kr,.mcd .kr .sah{display:none}.lgs>img{width:11rem;height:11rem}.lgy>div{padding-top:.3rem;padding-bottom:.3rem}.lgg,.mcg{padding-top:1rem;padding-bottom:1rem}}
 body.dkt .tus{display:none}body.dkt :is(.nas,.aya){grid-template-columns:1fr}body.dkt #aT{display:none}
 @media(max-height:640px) and (min-aspect-ratio:1/1){#ayar .kutu,#nasil .kutu{padding:1.5rem 1.4rem .8rem}#ayar .ayl{gap:.8rem}#ayar .ank button{height:2.9rem}#ayar .aya,#nasil .nas{margin-bottom:.5rem}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+:root.rm *,:root.rm *::before,:root.rm *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
 
 /* telefon: her karede yeniden boyanan süsler kapalı (sürekli kayan parıltı, canlı tuvallerin gölge süzgeci) */
 @media (pointer:coarse){.bt::after{animation:none!important}.urn>canvas,.vbg>canvas,.kpi,#acP{filter:none!important}#oyun{will-change:transform}}

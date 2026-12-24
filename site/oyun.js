@@ -1,7 +1,7 @@
 'use strict';
 /* ================= MAÇ ================= */
 const YC=2100,TOPYC=1180,SEK=.76,KS=.72,TEMPO=1.16,BOY=.76; // yerçekimi, top yerçekimi, sekme, çizim ölçeği, maç hızı, karakter boyu (1 = kale boyu)
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let RM=false; // Ayarlar > Hareketi azalt. Windows'un 'Animasyon efektleri' ayarına bakılmaz: hız için kapatan oyuncuda oyunun bütün canlandırması donuyordu
 let M=null;                                  // süren maç
 const yeniO=(i,dir,kim,ek={})=>({i,ch:ek.stats?{...CH[i],...ek.stats}:CH[i],ol:1,buy:null,kuc:null,sonra:null,gucler:(ek.gucler||[]).map(g=>({...g,cd:0,ak:0})),stoklu:!!ek.stoklu,dir,kim,x:W/2-dir*330,y:G,vx:0,vy:0,yer:true,en:20,gol:0,vurT:9,vurOk:0,tosT:9,tosB:0,tosOk:0,sers:0,don:0,ters:0,arm:0,topK:0,kt:0,zt:0,vt:0,zs:0,kay:0,kayD:0,rvT:9,hav:0,kmb:0,sah:0,ist:{rov:0,vole:0,tam:0,tos:0,kmb:0,dok:0,oz:0,uz:0,kaf:0,ozs:0},g:{},on:{},
   P:{lean:0,ha:0,hx:0,hy:0,sa:0,sx:0,sy:0,qx:1,qy:1,lag:0,bl:0,lo:0,flash:0,tint:[0,0,0,0],eq:ek.eq||null},sq:0,sqv:0,faz:0,mut:0,uz:0,ifa:null,ifs:ifSuz(ek.ifs),sut:0,kurt:0,bot:{t:0,tx:0,no:0,st:ek.bot||null}});

@@ -91,8 +91,8 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - Kale yalnız altınla alınır (`KFY` fiyatları uret.cjs'te), paketten çıkmaz, güce etkisi yoktur. Kayıt: `goals`, `equipped.goalId` ('' = sahanın kendi kalesi). Kıyafetle birlikte `eq.k` olarak taşınır; her oyuncunun kalesi savunduğu tarafta görünür (`kaleNo`), online'da `ekSuz` süzer.
 - Topun durduğu yer (`agX`) her zaman saha kalesinden (`KG[s].PA`) gelir. Görünümün köşelerini (`P`) oynanışta KULLANMA: cihazda resim inmemişse maç iki tarafta ayrışır.
 
-## Karakter paketleri (`magaza.js`)
-- `FOLYO` paket başına renkler ve çevre süsü (k kıvılcım, s şimşek, y yıldız). `folyoYap()` gövdeyi bir kez çizip `FLK`'da saklar, `folyoCiz()` karakteri ve ışıkları üstüne koyar. `FOLYO`'da olmayan paketler (güç paketleri) eski çizimle, özel paketler resimle gelir.
+## Karakter ve güç paketleri (`magaza.js`)
+- `FOLYO` paket başına renkler ve çevre süsü (k kıvılcım, s şimşek, y yıldız). `folyoYap()` gövdeyi bir kez çizip `FLK`'da saklar, `folyoCiz()` karakteri ve ışıkları üstüne koyar. Güç paketlerinde karakter yerine `GUCLER` ikonları çizilir. Özel paketler hazır resimle gelir.
 
 ## Çizici (`cizici.js`)
 - Telefonda ve bilgisayarda `#oyun` 2B tuval değil, WebGL2 yüzeyidir. `X`, `EKZ.X` olur: tuval komutlarını taklit eden, üçgenleri biriktirip toplu yollayan `Tv`. WebGL2 yoksa `EKZ` boştur, eski yol çalışır (`?eski` ile denenir). Yalnız telefona özel kısıtlar `TEL` ile ayrılır (kademe, seyrek kart yenileme, iki karede bir arka plan, skor tablosu önbelleği).

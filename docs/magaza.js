@@ -1,12 +1,12 @@
 /* Ekonomi sınıfları (ekonomi/) ile oyun ekranları arasındaki köprü. Bütün DOM işi burada; mantık sınıfları DOM bilmez. */
-import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=ac3f2a53f7';
-import { SaveManager } from './ekonomi/SaveManager.js?v=ac3f2a53f7';
-import { InventoryManager } from './ekonomi/InventoryManager.js?v=ac3f2a53f7';
-import { StoreManager } from './ekonomi/StoreManager.js?v=ac3f2a53f7';
-import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=ac3f2a53f7';
-import { MatchRewards } from './ekonomi/MatchRewards.js?v=ac3f2a53f7';
-import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=ac3f2a53f7';
-import { Progression } from './ekonomi/Progression.js?v=ac3f2a53f7';
+import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=d8bdb977f9';
+import { SaveManager } from './ekonomi/SaveManager.js?v=d8bdb977f9';
+import { InventoryManager } from './ekonomi/InventoryManager.js?v=d8bdb977f9';
+import { StoreManager } from './ekonomi/StoreManager.js?v=d8bdb977f9';
+import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=d8bdb977f9';
+import { MatchRewards } from './ekonomi/MatchRewards.js?v=d8bdb977f9';
+import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=d8bdb977f9';
+import { Progression } from './ekonomi/Progression.js?v=d8bdb977f9';
 
 const db = await ItemDatabase.load('ekonomi/itemsData.json');
 const inv = new InventoryManager(db, new SaveManager()); inv.init();
@@ -48,15 +48,18 @@ const MASKOT = { pack_gunluk: ['Şampiyon', '#3fae6a'], pack_siradan: ['Korsan',
 const SEK = [['vitrin', 'Vitrin', 'g/sandik'], ['paket', 'Paketler', 'g/p_kar2'], ['aks', 'Aksesuarlar', 'a/60'], ['kale', 'Kaleler', 'g/kale'], ['ifade', 'İfadeler', ''], ['kis', 'Kış özel', 'a/0'], ['kazi', 'Kazı kazan', 'g/bpara'], ['takviye', 'Takviye, altın', 'g/elmas3']];
 const sekIkon = (r, g) => `<img alt="" src="${r ? r + '.webp' : g ? ikon(g).match(/src="([^"]+)/)[1] : ifResim('gul')}">`;
 let sekme = 'vitrin', oran = '', paketGeri = 'magaza';
-/* Karakter paketleri: parlak folyo. Gövde bir kez çizilip saklanır; karakter, ışık ve kıvılcımlar her karede üstüne gelir.
+/* Karakter ve güç paketleri: parlak folyo. Gövde bir kez çizilip saklanır; karakter ya da güç ikonları, ışık ve kıvılcımlar her karede üstüne gelir.
    renkler: [açık, orta, koyu, kontur, ışık, kıvılcım], sonda çevredeki süs: k kıvılcım, s şimşek, y yıldız */
 const FOLYO = {
   pack_gunluk: ['#9dffb4', '#2cba62', '#136248', '#0b3b30', '#3dff8c', '#a4ffae', 'k'],
   pack_siradan: ['#d3e4ff', '#7f9fdc', '#43609f', '#1a2750', '#9cc4ff', '#a9dcff', 'k'],
   pack_nadir: ['#7fe4ff', '#1b93f4', '#0f45b0', '#0a2468', '#22b4ff', '#8df3ff', 's'],
   pack_efsanevi: ['#fff2a4', '#f8b42a', '#b8690e', '#5a2f08', '#ffc83c', '#fff3b8', 'y'],
-  pack_super: ['#ffc4ff', '#c044f0', '#6a1cb0', '#320a5e', '#ee5cff', '#ffc8ff', 'sy']
+  pack_super: ['#ffc4ff', '#c044f0', '#6a1cb0', '#320a5e', '#ee5cff', '#ffc8ff', 'sy'],
+  pack_guc: ['#ffc09a', '#ee5236', '#981c1c', '#480a12', '#ff6a3c', '#ffd08a', 'k'],
+  pack_guc_buyuk: ['#c6c0ff', '#6a48f0', '#3418a0', '#180a58', '#7c6cff', '#c4d4ff', 'sy']
 };
+const GUCLER = { pack_guc: ['pow_bomba', 'pow_dev_top', 'pow_ates_topu'], pack_guc_buyuk: ['pow_zaman_yavaslat', 'pow_klon_kaleci', 'pow_buz_kale'] };
 const FLK = {};
 const folyoYol = (x, b = 0) => {
   const u = 83 - b, k = 135 - b, n = 17; x.beginPath();
@@ -68,7 +71,7 @@ const folyoYol = (x, b = 0) => {
 function folyoYap(id) {
   const [acik, orta, koyu, kon, isik] = FOLYO[id], Z = TEL ? 2 : 3, k = document.createElement('canvas'), x = k.getContext('2d'); k.width = 240 * Z; k.height = 330 * Z;
   x.setTransform(Z, 0, 0, Z, k.width / 2, k.height / 2); x.lineJoin = 'round';
-  if (id !== 'pack_gunluk' && id !== 'pack_siradan') { const g = x.createRadialGradient(0, 0, 60, 0, 0, 160); g.addColorStop(0, hexA(isik, .5)); g.addColorStop(.34, hexA(isik, .24)); g.addColorStop(.56, hexA(isik, 0)); x.fillStyle = g; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .1; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a - .11) * 200, Math.sin(a - .11) * 200); x.lineTo(Math.cos(a + .11) * 200, Math.sin(a + .11) * 200); x.fill(); } }
+  if (FOLYO[id][6] !== 'k') { const g = x.createRadialGradient(0, 0, 60, 0, 0, 160); g.addColorStop(0, hexA(isik, .5)); g.addColorStop(.34, hexA(isik, .24)); g.addColorStop(.56, hexA(isik, 0)); x.fillStyle = g; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .1; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a - .11) * 200, Math.sin(a - .11) * 200); x.lineTo(Math.cos(a + .11) * 200, Math.sin(a + .11) * 200); x.fill(); } }
   for (const [r, q] of [[26, .4], [10, .7]]) { x.save(); x.shadowColor = hexA(isik, q); x.shadowBlur = r * Z; x.fillStyle = koyu; folyoYol(x); x.fill(); x.restore(); }
   folyoYol(x); let g = x.createRadialGradient(0, -4, 10, 0, 0, 158); g.addColorStop(0, acik); g.addColorStop(.3, orta); g.addColorStop(.6, orta); g.addColorStop(1, koyu); x.fillStyle = g; x.fill();
   x.save(); folyoYol(x); x.clip();
@@ -125,13 +128,14 @@ function folyoCiz(x, id, ad, t) {
   const k = FLK[id] ||= folyoYap(id), [, , , , isik, kv, tur] = FOLYO[id];
   x.globalCompositeOperation = 'lighter'; gl_(x, isik, 0, 0, 158, .34 + .07 * Math.sin(t * 1.9)); x.globalCompositeOperation = 'source-over'; folyoSus(x, id, t);
   x.imageSmoothingQuality = 'high'; x.drawImage(k, -120, -165, 240, 330); if (tur === 's') folyoSus(x, id, t, 1);
-  gl_(x, '#000000', 4, 66, 52, .3); drawChar(x, CH.findIndex(k => k.ad === ad), 0, 70, .585, 1, idle(t, id.length), t);
+  if (ad) { gl_(x, '#000000', 4, 66, 52, .3); drawChar(x, CH.findIndex(k => k.ad === ad), 0, 70, .585, 1, idle(t, id.length), t); }
+  else [[-35, 28, 72], [36, 31, 72], [0, -42, 100]].forEach(([a, b, z], i) => { const y = b + Math.sin(t * 2 + i * 2) * 3; gl_(x, '#000000', a, y + 8, z * .62, .42); x.drawImage(gucIkon(GUCLER[id][i]), a - z / 2, y - z / 2, z, z); });
   // üstünden geçen ışık
   const q = ((t * .4 + id.length * .13) % 2.8) * 230 - 170; if (q < 160) { x.save(); folyoYol(x, 1.5); x.clip(); x.globalCompositeOperation = 'lighter'; x.fillStyle = lgr(x, q - 26, 0, q + 26, 0, [0, 'rgba(255,255,255,0)'], [.5, 'rgba(255,255,255,.34)'], [1, 'rgba(255,255,255,0)']); poly(x, q + 6, -140, q + 46, -140, q - 6, 140, q - 46, 140); x.fill(); x.restore(); }
   if (tur.includes('y')) { x.globalCompositeOperation = 'lighter'; for (const [a, b, r, o] of [[-62, -94, 15, 0], [66, 92, 12, 2]]) { const u = .5 + .5 * Math.sin(t * 1.8 + o); gl_(x, kv, a, b, r * 1.3, .5 * u + .2); x.globalAlpha = .4 + .6 * u; x.fillStyle = '#fff'; yildiz4(x, a, b, r * (.7 + .4 * u)); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
   txt(x, 'TOSLA', 0, 84, 31, '#fff', { st: 7 });
 }
-// Folyo paket: tırtıklı kenar, parlama, içinden taşan karakter ya da güç ikonları
+// Paket tuvali: folyo ya da hazır resim (özel paketler)
 function paketCiz(id, c) {
   const w = c.clientWidth, h = c.clientHeight, e = Math.min(2, devicePixelRatio || 1); if (!w) return;
   if (c.width !== (w * e | 0) || c.height !== (h * e | 0)) { c.width = w * e; c.height = h * e; }
@@ -140,14 +144,6 @@ function paketCiz(id, c) {
   if (FOLYO[id]) { const z = Math.min(c.width / 244, c.height / 310); x.translate(c.width / 2, c.height / 2); x.scale(z, z); x.rotate(Math.sin(t * 1.3 + id.length) * .012); return folyoCiz(x, id, ad, t); }
   x.translate(c.width / 2, c.height / 2 + 14 * s); x.scale(s, s); x.rotate(Math.sin(t * 1.3 + id.length) * .02);
   if (resim) { const im = GI[resim]; if (im) { const q = Math.min(176 / im.width, 236 / im.height); x.globalCompositeOperation = 'lighter'; gl_(x, r, 0, -8, 150, .55); x.globalCompositeOperation = 'source-over'; x.drawImage(im, -im.width * q / 2, -im.height * q / 2 - 8, im.width * q, im.height * q); } return; }
-  const yol = () => { x.beginPath(); for (let i = 0; i <= 14; i++) x[i ? 'lineTo' : 'moveTo'](-77 + i * 11, -98 - (i % 2 ? 7 : 0)); for (let i = 14; i >= 0; i--) x.lineTo(-77 + i * 11, 106 + (i % 2 ? 7 : 0)); x.closePath(); };
-  yol(); x.lineJoin = 'round'; x.lineWidth = 9; x.strokeStyle = '#140b2e'; x.stroke(); x.fillStyle = lgr(x, -77, -100, 77, 106, [0, '#ffffff'], [.16, r], [.5, r], [.72, hexA(r, .92)], [1, '#1a0d44']); x.fill();
-  x.save(); yol(); x.clip(); x.fillStyle = 'rgba(20,11,46,.28)'; x.fillRect(-80, -88, 160, 5); x.fillRect(-80, 90, 160, 5);
-  x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { x.save(); x.translate(0, 6); x.rotate(i * Math.PI / 6 + t * .12); x.fillStyle = 'rgba(255,255,255,.10)'; poly(x, 0, 0, -13, -150, 13, -150); x.fill(); x.restore(); }
-  const q = ((t * .45 + id.length * .13) % 2.6) * 220 - 160; x.fillStyle = 'rgba(255,255,255,.3)'; poly(x, q, -120, q + 26, -120, q - 40, 120, q - 66, 120); x.fill(); x.globalCompositeOperation = 'source-over'; x.restore();
-  if (ad) drawChar(x, CH.findIndex(k => k.ad === ad), 0, 74, .56, 1, idle(t, id.length), t);
-  else { const L = id === 'pack_guc' ? ['pow_bomba', 'pow_dev_top', 'pow_ates_topu'] : ['pow_zaman_yavaslat', 'pow_klon_kaleci', 'pow_buz_kale']; [[-34, 14, 58], [36, 18, 58], [0, -34, 74]].forEach(([a, b, z], i) => x.drawImage(gucIkon(L[i]), a - z / 2, b - z / 2 + Math.sin(t * 2 + i) * 3, z, z)); }
-  txt(x, 'TOSLA', 0, 86, 32, '#fff', { st: 7 });
 }
 const oranAd = d => d.type === 'coins' ? 'Altın' : d.type === 'diamonds' ? 'Elmas' : `${nad(d.rarity)} ${{ character: 'karakter', accessory: 'aksesuar', power: 'güç' }[d.type]}`;
 const sure = s => { const h = s / 3600 | 0, m = (s % 3600) / 60 | 0; return h ? `${h} sa ${m} dk` : `${m} dk ${String(s % 60).padStart(2, '0')} sn`; };

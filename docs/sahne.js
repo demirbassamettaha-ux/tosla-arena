@@ -66,7 +66,7 @@ function ruzgarBuk(o,A,t,h){const{w,h:H_,g,f}=o,[ax,ay]=o.a,e=esinti(t,o.x)*h;g.
   for(let i=0;i<w;i+=2){const d=(i-cx)/R_,a=Math.abs(d)**1.5,q=Math.min(2,w-i);T.drawImage(A,ax+i,ay,q,H_,RP+i,RP+a*e*R_/75*(6.5*Math.sin(t*2+f+(d<0?1.1:0))+2.8*Math.sin(t*5+Math.abs(d)*5+f)),q,H_)}
   for(let j=-RP;j<H_+RP;j+=2){const d=(j-cy)/R_,a=Math.abs(d)**1.3;g.drawImage(RT.canvas,0,RP+j,o.v.width,2,a*e*R_/75*(3+5.5*Math.sin(t*2+f+.5)+1.6*Math.sin(t*4.4+d*4)),RP+j,o.v.width,2)}}}
 function ruzgarAra(w,h){if(!RT||RT.canvas.width<w||RT.canvas.height<h)RT=cvs(Math.max(w,RT?RT.canvas.width:380),Math.max(h,RT?RT.canvas.height:280))[1];return RT}
-function ruzgarCiz(c,R,T,t){const N=R.par.length,h=HV[T.id]||1,pay=Math.ceil(N/(HAFIF?4:SEV>2?1:2));for(let i=0;i<pay;i++){const o=R.par[R.no=(R.no+1)%N];ruzgarBuk(o,R.rz,t,h)}
+function ruzgarCiz(c,R,T,t){const N=R.par.length,h=HV[T.id]||1,pay=Math.ceil(N/(HAFIF?4:TEL?2:SEV>2?1:2));for(let i=0;i<pay;i++){const o=R.par[R.no=(R.no+1)%N];ruzgarBuk(o,R.rz,t,h)}
  const{k,x,y}=R.o;for(const o of R.par)c.drawImage(o.v,x+(o.x-RP)*k,y+(o.y-RP)*k,o.v.width*k,o.v.height*k);
  // resmin dışında kalan yanlar aynadır: kenara yakın parçalar orada da çizilir, sonra yanlar koyulaşır
  for(const s of[0,1]){const E=s?x+RW*k:x;c.save();c.beginPath();c.rect(s?E:BX,BY,s?BX+BW-E:E-BX,BH);c.clip();c.translate(2*E,0);c.scale(-1,1);for(const o of R.par)if(s?o.x+o.w>RW-280:o.x<280)c.drawImage(o.v,x+(o.x-RP)*k,y+(o.y-RP)*k,o.v.width*k,o.v.height*k);c.restore();
@@ -92,7 +92,8 @@ function drawArena(c,T,t,hype){const i=SAHA.indexOf(T),R=SR[i],calm=RM?0:1;
 function alev(c,x,y,g,t){c.globalCompositeOperation='lighter';gl_(c,'#ff8a2a',x,y-g*.7,g*(2.7+.25*Math.sin(t*9)+.15*Math.sin(t*17)),.42);
  for(let j=0;j<7;j++){const q=(t*(1.1+j%3*.13)+j/7)%1;gl_(c,j%2?'#ffb63a':'#ff6a1c',x+Math.sin(t*5+j*2.3)*g*.22*(1-q*.4),y-q*g*2,g*.62*(1-q)+2,.6*(1-q))}
  for(let j=0;j<3;j++){const q=(t*.55+j/3)%1;gl_(c,'#ffd98a',x+Math.sin(j*9+t*2)*g*.7,y-g-q*g*3.4,3.4,1-q)}c.globalCompositeOperation='source-over'}
-function kar_(c,t,on){c.fillStyle=on?'rgba(255,255,255,.8)':'rgba(255,255,255,.6)';c.beginPath();for(let j=0,n=HAFIF?14:(on?16:54)*(SEV>2?2.2:SEV>1?1.4:1)|0;j<n;j++){const h=(j*.618+on*.31)%1,z=on?1.5+h:.6+h*.7,y=((t*(34+z*46)+h*4100+j*61)%860)-70,x=BX+(((h*7919+j*137+Math.sin(t*.7+j)*30+t*14)%BW)+BW)%BW,r=1.2+z*1.5;c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}c.fill()}
+const KRTN=(()=>{const[k,c]=cvs(32,32);c.fillStyle='#fff';c.beginPath();c.arc(16,16,15,0,TAU);c.fill();return k})();
+function kar_(c,t,on){c.globalAlpha=on?.8:.6;for(let j=0,n=HAFIF?14:(on?16:54)*(SEV>2?2.2:SEV>1?1.4:1)|0;j<n;j++){const h=(j*.618+on*.31)%1,z=on?1.5+h:.6+h*.7,y=((t*(34+z*46)+h*4100+j*61)%860)-70,x=BX+(((h*7919+j*137+Math.sin(t*.7+j)*30+t*14)%BW)+BW)%BW,r=1.2+z*1.5;c.drawImage(KRTN,x-r*1.07,y-r*1.07,r*2.13,r*2.13)}c.globalAlpha=1}
 
 /* ================= KALE =================
    Direkler saha resminden kesilmiştir. File her karede çözülen yaylı bir ağdır: top iterse esner, direğe vurunca titrer. */
@@ -134,7 +135,7 @@ function agCiz(c,q,T){const w=q.nu+1,X=n=>q.x0[n]+q.x[n],Y=n=>q.y0[n]+q.y[n];c.b
 const kaleTit=(c,K)=>{c.translate(GX-40,G);c.transform(1,0,K.a*.16,1+K.b*.0022,0,0);c.translate(-(GX-40),-G)};
 function kaleCiz(c,K,s,on){const S=K.S,P=K.P,r=KIM[S.q],T={net:S.f};c.save();if(s){c.translate(W,0);c.scale(-1,1)}
  if(!on){c.fillStyle='rgba(6,8,28,.26)';poly(c,...P[1],...P[3],...P[7],...P[5]);c.fill();kaleTit(c,K);agCiz(c,K.uzak,T);agCiz(c,K.arka,T);agCiz(c,K.ust,T);c.drawImage(r.a,-12,270,300,420)}
- else{kaleTit(c,K);agCiz(c,K.yan,T);c.drawImage(r.o,-12,270,300,420);kaleIsik(c,S,M?M.t:mt)}c.restore()}
+ else{kaleTit(c,K);agCiz(c,K.yan,T);c.drawImage(r.o,-12,270,300,420);if(!KIsus)kaleIsik(c,S,M?M.t:mt)}c.restore()}
 // mağaza ve dolap: bir kalenin bütün hâli, ara tuvalde saklanır
 const KON={};
 function kaleOn(id){const S=KALE[id];if(KON[id])return KON[id];if(!S||!kaleHazir(id))return null;const[v,c]=cvs(600,840),r=KIM[S.q],K=agKur(kaleKose(S)),T={net:S.f};c.scale(2,2);c.translate(12,-270);
@@ -151,3 +152,19 @@ function goal(c,s,on,T){let K=KG[s];if(!K||K.T!=T||K.id!=kaleNo(s)){kaleKur(T,K&
  if(!on){c.fillStyle='rgba(6,8,28,.26)';poly(c,...P[1],...P[3],...P[7],...P[5]);c.fill();tit();
   agCiz(c,K.uzak,T);cub(P[5],P[7],8);cub(P[7],P[3],8);agCiz(c,K.arka,T);agCiz(c,K.ust,T);cub(P[6],P[7],7);cub(P[6],P[2],7);kare(orta,GX+400)}
  else{tit();agCiz(c,K.yan,T);kare(-400,orta)}c.restore()}
+
+/* ================= TELEFON ÖNBELLEĞİ =================
+   Arka plan iki karede bir ara tuvale çizilir, durgun file de resim olarak saklanır; ikisi de yalnız görüntüdür. */
+const AO={k:'',a:null,n:0},KO={};
+function arenaH(c,T,t,hype){const m=c.getTransform(),s=m.a,z=M&&(M.sine||M.hal=='gol'||M.hal=='tekrar'||M.sars>4);if(!TEL||z||TK.ic)return drawArena(c,T,t,hype);
+ // ekranda görünen bölge ve kamera payı
+ const P=36,cw=c.canvas.width,x0=Math.max(BX,-m.e/s-P),x1=Math.min(BX+BW,(cw-m.e)/s+P),y0=Math.max(BY,-m.f/s-P),y1=Math.min(BY+BH,(c.canvas.height-m.f)/s+P),k=[T.id,!!SR[SAHA.indexOf(T)]?.hazir,cw,c.canvas.height,Math.round(s*60)].join();
+ if(AO.k!=k||AO.x0>-m.e/s&&AO.x0>BX||AO.x1<(cw-m.e)/s&&AO.x1<BX+BW){Object.assign(AO,{k,x0,x1,y0,y1,s,n:0});const w=Math.ceil((x1-x0)*s),h=Math.ceil((y1-y0)*s);if(!AO.a)AO.a=cvs(w,h);else if(AO.a[0].width!=w||AO.a[0].height!=h){AO.a[0].width=w;AO.a[0].height=h}}
+ const[A_,a]=AO.a;if(!(AO.n++&1)){a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,A_.width,A_.height);a.setTransform(AO.s,0,0,AO.s,-AO.x0*AO.s,-AO.y0*AO.s);drawArena(a,T,t,hype)}
+ c.drawImage(A_,AO.x0,AO.y0,A_.width/AO.s,A_.height/AO.s)}
+const KOX=-72,KOY=254,KOW=346,KOH=440;
+const agDurgun=K=>{if(Math.abs(K.a)>.004||Math.abs(K.b)>.4||Math.abs(K.va)>.12||Math.abs(K.vb)>12)return false;for(const q of agList(K))for(let i=0;i<q.x.length;i++)if(Math.abs(q.x[i])>1.6||Math.abs(q.y[i])>1.2||Math.abs(q.vx[i])>16||Math.abs(q.vy[i])>10)return false;return true};
+let KIsus=false;
+function goalH(c,s,on,T){const K=KG[s];if(!TEL||!K||K.T!=T||K.id!=kaleNo(s)||!agDurgun(K)||K.S&&!kaleHazir(K.id))return goal(c,s,on,T);const m=c.getTransform(),q=m.a,ad=s+'_'+on,hz=!!SR[SAHA.indexOf(T)]?.hazir;let o=KO[ad];
+ if(!o||o.K!=K||o.hz!=hz||o.q>q*1.7||o.q<q*.6||Math.abs(o.q/q-1)>.04&&!(M.sine||M.hal=='gol'||M.hal=='tekrar'||M.sars)){const w=Math.ceil(KOW*q),h=Math.ceil(KOH*q);if(!o)o=KO[ad]={a:cvs(w,h)};o.K=K;o.hz=hz;o.q=q;const a=o.a[0];a.width=w;a.height=h;const x=o.a[1],sx=s?W-KOX-KOW:KOX;x.setTransform(q,0,0,q,-sx*q,-KOY*q);KIsus=true;try{goal(x,s,on,T)}finally{KIsus=false}}
+ const a=o.a[0];c.drawImage(a,s?W-KOX-KOW:KOX,KOY,a.width/o.q,a.height/o.q);if(on&&K.S){c.save();if(s){c.translate(W,0);c.scale(-1,1)}kaleIsik(c,K.S,M?M.t:mt);c.restore()}}

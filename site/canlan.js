@@ -152,7 +152,7 @@ function aksCiz(c,im,n,P,t,dx,dy,o={}){const L=AEK[n],kk=o.kok,pr2=P.still?[-9,0
  if(!gl||!AP_||HAFIF||!(L||kk||o.burun&&P.te||nab||pr2[1]))return sirala(c,c=>c.drawImage(im,dx,dy));
  const m=c.getTransform(),W=im.width,H=im.height,e=m.e+m.a*dx+m.c*dy,f=m.f+m.b*dx+m.d*dy,g=kk?.22:L?.16:.05;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const[u,v]of[[-g,-g],[1+g,-g],[-g,1+g],[1+g,1+g]]){const X=m.a*u*W+m.c*v*H+e,Y=m.b*u*W+m.d*v*H+f;x0=Math.min(x0,X);y0=Math.min(y0,Y);x1=Math.max(x1,X);y1=Math.max(y1,Y)}
- x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(KN,Math.ceil(x1));y1=Math.min(KN,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<2||h<2)return;
+ x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(ktN,Math.ceil(x1));y1=Math.min(ktN,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<2||h<2)return;
  const q=Math.min(1,(GLN-6)/w,(GLN-6)/h),gw=Math.ceil(w*q),gh=Math.ceil(h*q),tx=aksTex(im),[kx,ky]=yerAl(gw,gh);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tx);gl.activeTexture(gl.TEXTURE0);
  gl.useProgram(AP_);gl.viewport(kx,ky,gw,gh);
  ekYaz(kk?null:L,P,W*.3);if(o.burun)ekBurun(EB0,EB1,P,...o.burun);

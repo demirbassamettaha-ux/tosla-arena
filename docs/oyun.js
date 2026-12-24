@@ -254,13 +254,13 @@ function macCiz(c){if(M.hal=='tekrar'&&!TK.ic)return TK.ciz(c);const m=M,t=m.t,T
  const sbt=RM||!SEV||HAFIF,z0=sbt?1:1.022+Math.min(m.sars,16)*.0016,x0=sbt?W/2:W/2+KAM.x;let z=z0,cx=x0,cy=H/2;if(tkr)[z,cx,cy]=TK.kamera(m);else if(m.sine){const q=Math.min(1,m.sine.t*5);z=lerp(z0,RM?1.1:1.5,1-(1-q)**3);cx=lerp(x0,clamp(m.sine.p.x,430,W-430),q);cy=lerp(H/2,H-250,q)}else if(m.hal=='gol'&&m.ht<1.1&&!RM){const q=Math.sin(Math.min(1,m.ht/1.1)*Math.PI);z=z0+q*.16;cx=lerp(x0,m.top.x<W/2?380:900,q);cy=lerp(H/2,430,q)}
  c.translate(W/2,H/2);c.scale(z,z);c.translate(-cx+rnd(m.sars,-m.sars),-cy+rnd(m.sars,-m.sars)*.6);
  const pg=PG.basla(c),cb=pg?pg.b:c,ca=pg?pg.a:c,cf=pg?pg.f:c;
- const N=pg?isikTopla(m):null,sn=pg?sinema(m,t):null;drawArena(cb,T,t,m.coş);if(pg){fisek(cb,m,N);sn.sim=simsek(cb,T,t);izCiz(cb,T,t)}goal(ca,0,0,T);goal(ca,1,0,T);
+ const N=pg?isikTopla(m):null,sn=pg?sinema(m,t):null;arenaH(cb,T,t,m.coş);if(pg){fisek(cb,m,N);sn.sim=simsek(cb,T,t);izCiz(cb,T,t)}goalH(ca,0,0,T);goalH(ca,1,0,T);
  if(m.sine){const q=Math.min(1,m.sine.t*6);cb.fillStyle=`rgba(10,4,34,${q*.72})`;cb.fillRect(BX,BY,BW,BH);if(pg){ca.save();ca.globalCompositeOperation='source-atop';ca.fillStyle=cb.fillStyle;ca.fillRect(BX,BY,BW,BH);ca.restore()}}
  cizFx(cb,false);const s=m.sine&&m.sine.p,sr=s?[...m.p].sort((a,b)=>(a==s)-(b==s)):[...m.p].sort((a,b)=>b.vurT-a.vurT);for(const p of sr){if(s&&p!=s)ca.globalAlpha=.35;cizOyuncu(ca,p,cb,cf);ca.globalAlpha=1}for(const i of[0,1]){const k=m.klon[i];if(k){golge(cb,k.x,G+5,60*k.ol,.35);ca.globalAlpha=(s?.3:.78)*Math.min(1,k.t*3);drawChar(ca,k.p.i,k.x,k.y,KS*k.ol,k.p.dir,{...idle(t,k.p.i),eq:k.p.P.eq,tint:[.55,.95,1.1,.62],flash:k.f*.6},t);ca.globalAlpha=1}}
  cizTop(ca,cb,cf);
  for(const q of m.bomba){const c=ca;golge(cb,q.x,G+5,46*(1-clamp((G-q.y)/900,0,.7)),.45);c.save();c.translate(q.x,q.y);c.rotate(Math.sin(q.r)*.4);c.scale(1.15,1.15);IK.pow_bomba(c);c.restore();c.strokeStyle='rgba(255,70,50,.75)';c.lineWidth=3.5;c.setLineDash([12,9]);c.beginPath();c.ellipse(q.x,G+4,120*q.m,22,0,0,TAU);c.stroke();c.setLineDash([])}
  cizFx(cf,true);
- goal(ca,0,1,T);goal(ca,1,1,T);if(T.kar)kar_(cf,t,1);if(pg)zerre(cf,T,t);for(const i of[0,1])if(m.kale[i]>0)buzDuvar(cf,i,m.kale[i],t);
+ goalH(ca,0,1,T);goalH(ca,1,1,T);if(T.kar)kar_(cf,t,1);if(pg)zerre(cf,T,t);for(const i of[0,1])if(m.kale[i]>0)buzDuvar(cf,i,m.kale[i],t);
  if(pg)pg.bitir(c,T,t,N,sokDalga(m),sn);
  if(m.zaman){c.fillStyle='rgba(110,60,220,.2)';c.fillRect(BX,BY,BW,BH);c.save();c.translate(W/2,330);c.strokeStyle='rgba(230,215,255,.28)';c.lineWidth=5;c.beginPath();c.arc(0,0,150,0,TAU);c.moveTo(0,0);c.lineTo(Math.sin(t*1.2)*95,-Math.cos(t*1.2)*95);c.moveTo(0,0);c.lineTo(Math.sin(t*.1)*60,-Math.cos(t*.1)*60);c.stroke();c.restore()}
  if(AG.on&&!tkr)AG.isim(c);if(!tkr&&!m.sine)for(const p of m.p)ifCiz(c,p,t);

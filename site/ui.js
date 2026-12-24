@@ -31,7 +31,7 @@ addEventListener('pointerdown',()=>sesAc());
 /* ================= EKRANLAR =================
    Her ekranın çizimi SCR'dedir; kendi dosyaları ekler (modlar.js, ilerleme.js, magaza.js). */
 const SCR={};
-function git(e){const onc=ekran;ekran=e;if(e=='menu'&&typeof surumBak=='function')surumBak();for(const s of document.querySelectorAll('.ek'))s.classList.toggle('on',s.id==e);for(const k in bas)bas[k]=0;document.activeElement?.blur?.();
+function git(e){const onc=ekran;ekran=e;if(TEL)glBoy(e=='mac'?560:872);KDO.n=-40;KDO.t=0;if(e=='menu'&&typeof surumBak=='function')surumBak();for(const s of document.querySelectorAll('.ek'))s.classList.toggle('on',s.id==e);for(const k in bas)bas[k]=0;document.activeElement?.blur?.();
  if(e=='menu'){M=null;mMod='menu';ortam(0,0);mod='bot'}
  if(typeof OD!='undefined')onEkran(e,onc);if(EKO)EKO.ekran(e,onc);SCR[e]?.(onc);if(typeof dokCiz!='undefined')dokCiz();$('antP').hidden=!(e=='mac'&&M?.alt=='ant')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SES.tik();const d=b.dataset;if(d.git)git(d.git);if(d.md)modGit(d.md)});
@@ -62,20 +62,20 @@ const TUSL=[...AGT],TUSN=[...EYN,'1. ifade','2. ifade','3. ifade','4. ifade'];
 SCR.ayar=SCR.nasil=()=>tuslar();SCR.mola=()=>{sustur();tuslar();const lg=M?.alt=='lig';$('mB').hidden=M?.mod=='on'||lg;$('mola').querySelector('h2').textContent=M?.mod=='on'?'Maç sürüyor':'Mola';$('mC').lastChild.textContent=lg?'Pes et':'Menü';$('mD').focus()};
 function tuslar(){const b='<span></span><b>1. oyuncu</b><b>2. oyuncu</b>';$('tusA').innerHTML=b+TUSL.map((k,i)=>`<span>${TUSN[i]}</span>`+[0,1].map(n=>`<button data-n="${n}" data-e="${k}" class="${bekle&&bekle[0]==n&&bekle[1]==k?'bek':''}">${bekle&&bekle[0]==n&&bekle[1]==k?'Tuşa bas':esc(tusAd(A.tus[n][k])||'Yok')}</button>`).join('')).join('');
  $('tusG').innerHTML=b+TUSL.map((k,i)=>`<span>${TUSN[i]}</span>`+[0,1].map(n=>`<kbd>${esc(tusAd(A.tus[n][k])||'Yok')}</kbd>`).join('')).join('')+'<span class="not" style="grid-column:1/-1">Tek kişilik maçta iki tuş takımı da seni oynatır. Boşluk şut, Enter özel şuttur. Esc molaya alır.</span>';
- for(const[L,v]of[[[$('aS'),document.querySelector('[data-anh=ses]')],A.ses],[[$('aM'),document.querySelector('[data-anh=muz]')],A.muz],[[$('aR')],A.tkr!==false],[[$('aD')],DK.on],[[$('aZ')],A.sar!==false],[[$('aF')],!!document.fullscreenElement]])for(const e of L){e.classList.toggle('on',v);e.setAttribute('aria-checked',v)}
+ for(const[L,v]of[[[$('aS'),document.querySelector('[data-anh=ses]')],A.ses],[[$('aM'),document.querySelector('[data-anh=muz]')],A.muz],[[$('aR')],A.tkr!==false],[[$('aD')],DK.on],[[$('aZ')],A.sar!==false],[[$('aF')],!!document.fullscreenElement],[[$('aG')],!!A.fps]])for(const e of L){e.classList.toggle('on',v);e.setAttribute('aria-checked',v)}
  for(const[i,k]of[['aSv','sv'],['aMv','mv']]){$(i).value=(A[k]??1)*100;$(i).style.setProperty('--v',(A[k]??1)*100+'%')}
  $('kolD').textContent=typeof kolAd=='function'&&kolAd()||'Oyun kolu takarsan kendiliğinden çalışır.'}
 $('tusA').onclick=e=>{const b=e.target.closest('button');if(b){bekle=[+b.dataset.n,b.dataset.e];tuslar()}};
 const UYG=/ToslaApp/.test(navigator.userAgent);// telefon uygulamasının içinde miyiz (android/)
 const anahtar=k=>{if(k=='ses')A.ses=!A.ses;if(k=='muz')A.muz=!A.muz;sesDuzey();yaz_();tuslar()};
 for(const[i,k,q]of[['aSv','sv','ses'],['aMv','mv','muz']]){$(i).oninput=()=>{A[k]=$(i).value/100;$(i).style.setProperty('--v',$(i).value+'%');if(A[k]&&!A[q])A[q]=true;sesDuzey()};$(i).onchange=()=>{yaz_();tuslar();if(k=='sv')SES.sec()}}
-$('aZ').onclick=()=>{A.sar=A.sar===false;yaz_();tuslar()};$('aF').hidden=UYG||!document.documentElement.requestFullscreen;$('aF').onclick=()=>{const e=document;(e.fullscreenElement?e.exitFullscreen():e.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}))).catch(()=>haber('Tam ekran bu görünümde açılamadı'))};document.addEventListener('fullscreenchange',()=>{if(ekran=='ayar')tuslar()});
+$('aG').onclick=()=>{A.fps=!A.fps;yaz_();tuslar()};$('aZ').onclick=()=>{A.sar=A.sar===false;yaz_();tuslar()};$('aF').hidden=UYG||!document.documentElement.requestFullscreen;$('aF').onclick=()=>{const e=document;(e.fullscreenElement?e.exitFullscreen():e.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}))).catch(()=>haber('Tam ekran bu görünümde açılamadı'))};document.addEventListener('fullscreenchange',()=>{if(ekran=='ayar')tuslar()});
 $('aS').onclick=()=>anahtar('ses');$('aM').onclick=()=>anahtar('muz');$('aR').onclick=()=>{A.tkr=A.tkr===false;yaz_();tuslar()};$('aD').onclick=()=>{A.dok=!DK.on;yaz_();dokKur();tuslar()};$('aT').onclick=()=>{A.tus=JSON.parse(JSON.stringify(TUS0));yaz_();tuslar()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-anh]');if(b)anahtar(b.dataset.anh)});
 
 /* ================= DÖNGÜ ================= */
 let vw=0,vh=0,dpr=1;
-function boy(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,SEV?2:1);const mx=SEV?2560:1280;if(vw*dpr>mx)dpr=mx/vw;cv.width=vw*dpr;cv.height=vh*dpr}addEventListener('resize',boy);boy();
+function boy(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,SEV?2:1);const mx=TEL?SEV?AZ?1280:1600:1100:SEV?2560:1280;if(vw*dpr>mx)dpr=mx/vw;cv.width=vw*dpr;cv.height=vh*dpr}addEventListener('resize',boy);boy();
 // dokunmatikte saha biraz yukarı alınır, düğmeler oyuncuların üstüne binmez
 function gorus(){const yt=DK.on&&vw>vh,s=Math.min(vw/W,vh/(yt?H+100:H)),ox=(vw-W*s)/2,ex=vh-H*s,oy=yt?Math.max(0,ex-100*s)*.5:ex*.55;X.setTransform(1,0,0,1,0,0);X.fillStyle='#0d0733';X.fillRect(0,0,cv.width,cv.height);X.setTransform(s*dpr,0,0,s*dpr,ox*dpr,oy*dpr);return{s,ox,oy}}
 function menuCiz(dt){const s=Math.max(vw/W,vh/H),t=mt,sh=SAHA[MN];kahS=Math.max(0,kahS-dt);
@@ -97,10 +97,10 @@ function menuCiz(dt){const s=Math.max(vw/W,vh/H),t=mt,sh=SAHA[MN];kahS=Math.max(
 // Menü arkası canlı saha: saha resminin kendi çözünürlüğünde ara tuvale, iki karede bir çizilir. Rüzgâr, alev, ışık ve kar burada da sürer.
 let AP={};
 // Yüksek ve Destansı: ana menünün arkası da ışık motorundan geçer; motor çözünürlük düşürdüyse net kalsın diye düz çizime dönülür
-function menuIsik(T,s){if(ekran!='menu'||SEV<2||PQ<.8||!sahneHazir(MN))return false;X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);const g=PG.basla(X,Math.min(1,1920/Math.min(2560,cv.width)));if(!g){X.setTransform(1,0,0,1,0,0);return false}
+function menuIsik(T,s){if(TEL||ekran!='menu'||SEV<2||PQ<.8||!sahneHazir(MN))return false;X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);const g=PG.basla(X,Math.min(1,1920/Math.min(2560,cv.width)));if(!g){X.setTransform(1,0,0,1,0,0);return false}
  drawArena(g.b,T,mt,0);zerre(g.f,T,mt);g.bitir(X,T,mt,[],null,{par:Math.sin(mt*.22)*20});X.setTransform(1,0,0,1,0,0);return true}
 function arkaPlan(T,s){const q=Math.min(dpr,(HAFIF?1100:1672)/vw),w=vw*q|0,h=vh*q|0,k=w+'x'+h;if(AP.k!=k){const a=cvs(w,h);a[1].imageSmoothingQuality='high';AP={k,a,n:0}}
- const[A_,c]=AP.a;if(AP.T==T&&AP.n++%(HAFIF?3:2))return A_;AP.T=T;c.setTransform(s*q,0,0,s*q,(vw-W*s)/2*q,(vh-H*s)*q);drawArena(c,T,mt,0);return A_}
+ const[A_,c]=AP.a;if(AP.T==T&&AP.n++%(HAFIF||TEL?3:2))return A_;AP.T=T;c.setTransform(s*q,0,0,s*q,(vw-W*s)/2*q,(vh-H*s)*q);drawArena(c,T,mt,0);return A_}
 function karYag(s,t){X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);const L=-(vw-W*s)/2/s;for(let k=0;k<130;k++){const h=(k*.618)%1,z_=.5+((k*.37)%1),y=((t*(38+z_*60)+h*3000)%860)-60;X.fillStyle=`rgba(255,255,255,${.35+z_*.35})`;X.beginPath();X.arc(L+((h*7919+Math.sin(t*.8+k)*22+k*97)%(vw/s)),y,1.4+z_*2.6,0,TAU);X.fill()}}
 // başın üst sınırı (sprite birimi): top buraya konar
 const UST={0:258,1:285,2:272,3:282,4:260,5:282,6:276,7:270,8:285,9:276,10:248,11:247,12:248,13:256,14:260,15:285,16:262,17:276,18:258,19:285,20:276,21:270,22:262,23:247,24:262,25:272,26:262,27:278,28:252,29:280,30:248,32:270,33:248,35:276,36:270,37:256,38:262,39:285,40:285,41:290};
@@ -114,7 +114,18 @@ let son=performance.now();
 // Cihaz yetişemiyorsa: ışık motorunun çözünürlüğü iner; seçim otomatikse Orta'ya, orada da yetmezse hafif çizime geçilir.
 // Elle seçilen seviye değişmez, ayarlarda uyarı görünür.
 const OL={n:0,t:0,b:0,y:0};document.addEventListener('visibilitychange',()=>{OL.b=0});
-function sureOlc(n){const d=OL.b?Math.min(n-OL.b,600):0;OL.b=n;if(!SEV||!d||document.hidden)return;OL.t+=d;OL.n++;if(d>24)OL.y++;if(OL.n<60&&!(OL.t>2600&&OL.n>4))return;
+/* --- telefonda 60 kare ---
+   Ekran 120 Hz ise iki yenilemede bir çizilir. Işık motoru kare süresine göre kademe değiştirir: önce çözünürlük, sonra ayrıntı.
+   Bulunan kademe saklanır (A.kd), sonraki maç akıcı başlar. */
+const KADE=[[1,0,0],[.86,0,0],[.74,0,0],[.64,0,0],[.56,1,0],[.46,1,0],[.38,1,0],[.38,1,1]],KDO={i:3,n:0,t:0,iyi:0,kilit:0,yuk:0},HZ={hizli:false,k:0,n:0,b:0};
+function kadeKur(i){KDO.i=clamp(i,0,KADE.length-1);const az=AZ;[PQ,AZ,HAFIF]=KADE[KDO.i];if(az!=AZ)boy();KDO.n=-12;KDO.t=KDO.iyi=0}
+function hzOlc(n){const d=n-HZ.b;HZ.b=n;if(d<10.4)HZ.k++;if(++HZ.n>=60){HZ.hizli=HZ.k>20;HZ.k=HZ.n=0}}// 120 Hz ekran
+function kadeOlc(n,d){if(SEV<2||ekran!='mac'||d>400)return;if(++KDO.n<=0)return;KDO.t+=d;if(KDO.n<40&&KDO.t<1500)return;const o=KDO.t/KDO.n;KDO.n=KDO.t=0;
+ if(o>18.7){if(n-KDO.yuk<12e3)KDO.kilit=n+9e4;if(KDO.i<KADE.length-1){kadeKur(KDO.i+(o>34?3:o>25?2:1));kadeSakla()}else if(o>24){if(A.gr==null){OTO=false;grafikUygula()}else YAVAS=true;grafikYaz()}}
+ else if(o<17.5&&KDO.i>0&&n>KDO.kilit){if(++KDO.iyi>11){kadeKur(KDO.i-1);KDO.yuk=n;kadeSakla()}}else KDO.iyi=0}
+const kadeSakla=()=>{(A.kd??={})[SEV]=KDO.i;yaz_()};
+const FO={n:0,b:0};function fpsYaz(n){const e=$('fps');e.hidden=!A.fps;if(!A.fps)return;FO.n++;if(n-FO.b<500)return;const k=SEV>1&&ekran=='mac'?` · ışık %${Math.round(PQ*100)}`:'';e.textContent=Math.round(FO.n*1000/(n-FO.b))+' fps'+k;FO.n=0;FO.b=n}
+function sureOlc(n){if(TEL)return kadeOlc(n,OL.b?n-OL.b:0,OL.b=n);const d=OL.b?Math.min(n-OL.b,600):0;OL.b=n;if(!SEV||!d||document.hidden)return;OL.t+=d;OL.n++;if(d>24)OL.y++;if(OL.n<60&&!(OL.t>2600&&OL.n>4))return;
  const o=OL.t/OL.n,yv=OL.y>OL.n*.6;OL.n=OL.t=OL.y=0;if(!yv)return;// tek tük takılma sayılmaz
  if(SEV>1){if(PQ>.55)PQ=Math.max(.5,PQ-(o>40?.3:.17));else if(o>27){if(A.gr==null){OTO=false;grafikUygula();grafikYaz()}else if(!YAVAS){YAVAS=true;grafikYaz()}}}else if(o>27&&!HAFIF)HAFIF=1}
 // ayarlardaki ve moladaki dörtlü seçim
@@ -122,7 +133,7 @@ function grafikYaz(){const s=A.gr==null?SEV:A.gr;for(const e of document.querySe
   e.querySelector('p').textContent=s>1&&!PG.ok?'Bu cihaz ışık motorunu açamıyor, Orta görünüm kullanılıyor.':YAVAS?'Cihazın bu seviyede zorlanıyor. Bir alt seviye daha akıcı olur.':GRF[s].ac}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gr]');if(!b)return;A.gr=+b.dataset.gr;yaz_();grafikUygula();grafikYaz()});
 
-function don(n){const dt=Math.min(.05,(n-son)/1000);son=n;mt+=dt;
+function don(n){hzOlc(n);if(TEL&&HZ.hizli&&n-son<12.5){requestAnimationFrame(don);return}fpsYaz(n);const dt=Math.min(.05,(n-son)/1000);son=n;mt+=dt;
  kolAdim();if(ekran=='mac')dokAdim();if(M&&M.mod=='on'){if(AG.on&&['mac','mola','son'].includes(ekran))AG.adim(dt)}else if(M&&(ekran=='mac'||ekran=='son'))macAdim(dt)
  if(M&&['mac','mola','son'].includes(ekran)){gorus();if(AG.on)AG.ciz(X);else macCiz(X)}else if(ekran=='ara')araCiz(dt);else menuCiz(dt);
  ISIK={ust:'#d9cfff',alt:'#2a1470'};sureOlc(n);if(!['mac','ara','mola','ayar','nasil','kazi'].includes(ekran))kartCiz();if(ekran=='mac'&&M?.alt=='ant')antAdim();requestAnimationFrame(don)}

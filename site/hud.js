@@ -11,6 +11,10 @@ function portre(c,p,k,x,y,r){const m=c.getTransform(),q=Math.hypot(m.a,m.b),w=Ma
   R.i=drawChar(g,p.i,d*2,r*1.92,r/98,d,{...idle(M.t,p.i),hx:0,bl:p.P.bl,lo:p.P.lo,br:p.P.br,ce:p.P.ce,gx:p.P.gx,gy:p.P.gy,tint:p.P.tint,eq:p.P.eq},M.t)?p.i:-1;g.restore()}
  c.drawImage(v,x-w/q/2,y-(h/q-r-2),w/q,h/q)}
 const tusK=(c,s,x,y,o=1)=>{c.font=`700 19px ${FN}`;const w=Math.max(24,c.measureText(s).width+13);c.globalAlpha=o;c.beginPath();c.roundRect(x-w/2-2.5,y-12.5,w+5,27,8);c.fillStyle=HI;c.fill();c.beginPath();c.roundRect(x-w/2,y-10,w,20,5.5);c.fillStyle='#b9aede';c.fill();c.beginPath();c.roundRect(x-w/2,y-10,w,17,5.5);c.fillStyle='#fff';c.fill();txt(c,s,x,y-.5,19,'#1a0f45',{st:0});c.globalAlpha=1};
+// telefonda tabela üç karede bir ara tuvale çizilir; sayı zıplarken her karede
+const SO={a:null,n:0,m:null};
+function skorH(c){if(!TEL)return skor(c);const q=c.getTransform().a,w=Math.ceil(1200*q),h=Math.ceil(132*q);if(!SO.a||SO.a[0].width!=w||SO.a[0].height!=h){SO.a=cvs(w,h);SO.n=0}if(SO.m!=M){SO.m=M;SO.n=0}
+ const[A_,x]=SO.a;if(!(SO.n++%3)||Math.min(HD.gt[0],HD.gt[1])<.8||M.p.some((p,i)=>p.gol!=HD.g[p.dir>0?0:1])){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(q,0,0,q,-40*q,8*q);skor(x)}c.drawImage(A_,40,-8,w/q,h/q)}
 function skor(c){PF++;const m=M,T=12,dt=clamp(m.t-HD.son,0,.05);HD.son=m.t;
  for(const p of m.p){const k=p.dir>0?0:1,s=p.dir,R=TKM[k],X=u=>640-s*u,ben=AG.on?k==AG.ben:p.kim=='k';HD.en[k]=lerp(HD.en[k],p.arm>0?p.arm/6:p.en/100,Math.min(1,dt*9+.02));if(HD.g[k]!=p.gol){if(p.gol>HD.g[k])HD.gt[k]=0;HD.g[k]=p.gol}HD.gt[k]+=Math.max(dt,.008);
   const P=(...a)=>a.map((v,i)=>i%2?v:X(v)),dolu=p.en>=100||p.arm>0,rc=GUC[p.ch.guc][0];
@@ -53,7 +57,7 @@ function gucHud(c){M.p.forEach((p,s)=>{const bn=p.kim=='k'&&(!AG.on||s==AG.ben),
 /* --- maç anları --- */
 const harfler=(c,s,x,y,px,t,fill,o={})=>{c.font=`700 ${px}px ${FN}`;const L=[...s],w=L.map(h=>c.measureText(h).width+px*.02),T=w.reduce((a,b)=>a+b,0);let q=x-T/2;const yer=L.map((h,i)=>{const v=q+w[i]/2;q+=w[i];return v});for(const kat of[0,1])L.forEach((h,i)=>{const u=t-i*(o.ara||.045);if(u<=0)return;const e=Math.min(1,u*5.5),z=1-(1-e)**3,sek_=e<1?1.9-.9*z:1+Math.sin(u*9+i)*.018,Y=y+(1-z)*-90+(e>=1?Math.max(0,Math.sin((t*7)-i*.6))*-px*.05*Math.exp(-u*1.2):0);c.save();c.translate(yer[i],Y);c.scale(sek_,sek_);c.rotate((1-z)*(i%2?.4:-.4));if(!kat)txt(c,h,0,px*.05,px,o.alt||'#8a3c08',{sc:HI,st:px*.15});else txt(c,h,0,0,px,fill,{st:0});c.restore()})};
 function hudCiz(c){const m=M;
- if(m.hal!='giris'||m.ht>0){skor(c);if(!m.bildi&&!m.sine)gucHud(c)}
+ if(m.hal!='giris'||m.ht>0){skorH(c);if(!m.bildi&&!m.sine)gucHud(c)}
  if(m.sine){const p=m.sine.p,q=m.sine.t,rc=GUC[p.ch.guc][0],d=p.dir,e=1-(1-Math.min(1,q*4.5))**3,o=q>.62?(q-.62)*7:0;c.save();c.translate(-d*(1-e)*1500+d*o*1500,0);poly(c,-400,190,1700,136,1700,282,-400,336);c.fillStyle=HI;c.fill();poly(c,-400,200,1700,146,1700,272,-400,326);c.fillStyle=lgr(c,0,0,1280,0,...(d>0?[rc,hexA(rc,.8),'#1a0d44']:['#1a0d44',hexA(rc,.8),rc]));c.fill();c.save();c.clip();for(let i=0;i<18;i++){c.fillStyle=`rgba(255,255,255,${.1+.12*(i%3)/2})`;const x=((i*131+q*2300*d)%1700+1700)%1700-200;c.fillRect(x,140+(i*47)%180,240,2+i%5)}c.fillStyle='rgba(255,255,255,.25)';poly(c,-400,200,1700,146,1700,152,-400,206);c.fill();c.restore();
   c.globalCompositeOperation='lighter';gl_(c,rc,640-d*400,250,300,.6);c.globalCompositeOperation='source-over';drawChar(c,p.i,640-d*400,392,1.26,d,{...idle(q*2,p.i),eq:p.P.eq,ha:-.06,bl:.25,lag:-.9,br:-.6,kz:1.1,ce:.8},q*3);sus(c,p.ch,640-d*400,392,1.22,q*3,d);
   c.translate(640+d*90,234);c.rotate(-.026);const ad=p.ch.gad.toLocaleUpperCase('tr');txt(c,ad,0,5,112,'#1a0d44',{sc:HI,st:18});txt(c,ad,0,0,112,lgr(c,0,-46,0,46,'#ffffff',[.55,'#ffffff'],[1,rc]),{st:0});c.restore()}

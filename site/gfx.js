@@ -2,7 +2,7 @@
 /* ================= KARAKTER ÇİZİCİ (WebGL) =================
    Her karakter tek resimdir; ince bir ağa oturtulup kafa, krampon, saç ve göz kapakları ayrı ayrı oynatılır.
    Birimler sprite birimidir: krampon tabanının ortası (136.3, 314.5). */
-const AX=136.3,AY=314.5,VX=-84,VY=-80,VS=436,GLN=872;
+const AX=136.3,AY=314.5,VX=-84,VY=-80,VS=436;let GLN=872;
 const glc=document.createElement('canvas');glc.width=glc.height=GLN;
 const gl=glc.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:true});
 let pr,U={},nIdx=0;
@@ -63,7 +63,10 @@ function maske(i){const k=CH[i].no;if(MSK[k]!==undefined)return MSK[k];MSK[k]=nu
 /* ---------- Tek parça karakter ----------
    Karakter ve üstündekiler önce ortak bir tuvalde birleşir: her parça altındakine gölge düşürür, bütün gövde aynı ışığı alır,
    en dışa tek bir koyu çizgi çekilir. Aksesuar bu yüzden yapıştırma değil, resmin parçası gibi durur. */
-const KN=1180,[ktT,kt]=cvs_(KN,KN),[krT,kr]=cvs_(KN,KN),[ksT,ks]=cvs_(KN,KN),kn_=cvs_(1,1)[1];
+// Tuvalden tuvale her kopya bütün tuvali taşır: küçük çizilen karakter küçük takımı kullanır
+const KN=1180,KTK={};let ktN=0,ktT,kt,krT,kr,ksT,ks;const kn_=cvs_(1,1)[1];
+function kanSec(n){const N=n<=320?320:n<=512?512:n<=800?800:KN;if(N==ktN)return;ktN=N;const k=KTK[N]??=[...cvs_(N,N),...cvs_(N,N),...cvs_(N,N)];[ktT,kt,krT,kr,ksT,ks]=k}kanSec(KN);
+function glBoy(n){if(!gl||GLN==n)return;bosalt();GLN=n;glc.width=glc.height=n}
 function cvs_(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
 let ISIK={ust:'#d9cfff',alt:'#2a1470'},HAFIF=0;// sahneye göre değişir; HAFIF: yavaş cihazda ışık ve çizgi sadeleşir
 const YAY=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];
@@ -77,8 +80,8 @@ function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)retu
  const E=P.eq,var_=y=>{const q=E&&RES[E[y]];return q&&hazir_(q)?q:null},TK=var_('t'),H=var_('h'),K=var_('s'),Y=var_('y');
  // yalnız dolu bölge işlenir (kuyruk sola, şapka yukarı ve yana taşar)
  const KX=TK?-150:-58,KY=H?-190:-44,KG=(H?372:Y||K?316:296)-KX,KU=350-KY;
- const m=o.getTransform(),px=Math.min(clamp(Math.hypot(m.a,m.b),.12,KN/560-.02),HAFIF?1.05:9),kw=Math.ceil(KG*px),kh=Math.ceil(KU*px);let c=kt;
- c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,kw+2,kh+2);
+ const m=o.getTransform(),px=Math.min(clamp(Math.hypot(m.a,m.b),.12,KN/560-.02),HAFIF?1.05:9),kw=Math.ceil(KG*px),kh=Math.ceil(KU*px);kanSec(Math.max(kw,kh)+2);let c=kt;
+ c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,ktN,ktN);
  const tb=[px,0,0,px,(AX-KX)*px,(AY-KY)*px];c=kn_;c.setTransform(...tb);// buradan bosalt'a kadar c yalnız konum hesabıdır, çizim sirala ile kt'ye gider
  if(TK){kuyrukCiz(c,i,P,t,TK);dusGolge(c,92,258,66,58,.7)}
  if(!sp.tex)sirala(c,c=>c.drawImage(sp.img,-AX,-AY,256,318));else{

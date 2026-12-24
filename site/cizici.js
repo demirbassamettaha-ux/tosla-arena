@@ -1,9 +1,9 @@
-/* ================= TELEFON ÇİZİCİSİ =================
-   Telefonda oyunun tamamı tek bir ekran kartı yüzeyine (#oyun, WebGL2) çizilir. Tv, tuvalin (Canvas 2D) oyunda kullanılan
+/* ================= ÇİZİCİ =================
+   Oyunun tamamı tek bir ekran kartı yüzeyine (#oyun, WebGL2) çizilir. Tv, tuvalin (Canvas 2D) oyunda kullanılan
    komutlarını taklit eder: üçgenleri biriktirir, az sayıda çağrıyla yollar. Böylece çizim kodu bilgisayarla ortaktır.
-   Bilgisayarda ya da WebGL2 yoksa EKZ boş kalır, her şey eskisi gibi tuvale çizilir. */
+   WebGL2 yoksa ya da adres ?eski ile açıldıysa EKZ boş kalır, her şey eskisi gibi tuvale çizilir. */
 const TEL=matchMedia('(pointer:coarse)').matches;
-const EKZ=TEL&&!/[?&]eski\b/.test(location.search)?(()=>{const cv=document.getElementById('oyun');
+const EKZ=!/[?&]eski\b/.test(location.search)?(()=>{const cv=document.getElementById('oyun');
 const g=cv.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});if(!g)return null;
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>location.reload());
 const sh=(t,s)=>{const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(h));return h};
@@ -12,7 +12,7 @@ const pro=(v,f,ad,un)=>{const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_S
    k: 0 resim · 1 ortak doku · 2 kenarı yumuşak çizgi · 10+n doğrusal renk geçişi · -10-n dairesel renk geçişi */
 const P0=pro(`in vec2 p;in vec2 t;in vec4 r;in float k;uniform vec3 e;out highp vec2 v;out lowp vec4 c;flat out highp float m;void main(){v=t;c=r;m=k;gl_Position=vec4(p.x*e.x-1.,(p.y*e.y-1.)*e.z,0.,1.);}`,
 `precision mediump float;in highp vec2 v;in lowp vec4 c;flat in highp float m;uniform sampler2D s,a,d;out vec4 o;
-void main(){if(m==1.)o=textureLod(a,v,0.)*c;else if(m==0.)o=texture(s,v)*c;else if(m==2.)o=c*clamp(v.y+.5-abs(v.x),0.,1.);
+void main(){if(m==1.)o=textureLod(a,v,0.)*c;else if(m==0.)o=texture(s,v,-.6)*c;/* küçülen resim bulanmasın */else if(m==2.)o=c*clamp(v.y+.5-abs(v.x),0.,1.);
 else{highp float q=m>0.?v.x:length(v),n=abs(m)-10.;o=textureLod(d,vec2((clamp(q,0.,1.)*255.+.5)/256.,(n+.5)/128.),0.)*c;}}`,['p','t','r','k'],['e','s','a','d']);
 g.useProgram(P0.p);g.uniform1i(P0.s,4);g.uniform1i(P0.a,5);g.uniform1i(P0.d,6);
 const VN=8192,IN=20480,F=new Float32Array(VN*6),UI=new Uint32Array(F.buffer),I=new Uint16Array(IN);let vn=0,in_=0,hed=null,tex=null,mod=0;
@@ -23,7 +23,7 @@ const doku=(w,h,min)=>{const t=g.createTexture();g.activeTexture(g.TEXTURE7);g.b
 const bagla=(t,n,f)=>{g.activeTexture(g.TEXTURE7);g.bindTexture(g.TEXTURE_2D,t);f();g.activeTexture(g.TEXTURE0)};
 const yukAyar=()=>{g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.pixelStorei(g.UNPACK_ALIGNMENT,4)};
 // ortak doku: küçük resimler, parıltılar, yazılar
-const AT=2048,atT=doku(AT,AT);let rf={x:0,y:0,h:0},nesil=1;
+const AT=TEL||g.getParameter(g.MAX_TEXTURE_SIZE)<4096?2048:4096,atT=doku(AT,AT);let rf={x:0,y:0,h:0},nesil=1;
 const BY=1/AT,atSifir=()=>{nesil++;rf={x:12,y:0,h:12};bagla(atT,0,()=>{g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.texSubImage2D(g.TEXTURE_2D,0,0,0,8,8,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(256).fill(255))})};atSifir();
 function atYer(w,h){w+=2;h+=2;if(rf.x+w>AT){rf.x=0;rf.y+=rf.h;rf.h=0}if(rf.y+h>AT){bitir();atSifir();if(rf.x+w>AT){rf.x=0;rf.y+=rf.h;rf.h=0}}const r=[rf.x+1,rf.y+1];rf.x+=w;rf.h=Math.max(rf.h,h);return r}
 // renk geçişi satırları
@@ -140,8 +140,8 @@ class Tv{
   if(in_)ciz_(this,()=>{if(!k.d){g.disable(g.SCISSOR_TEST);g.clearStencil(0);g.clear(g.STENCIL_BUFFER_BIT)}if(k.r)g.enable(g.SCISSOR_TEST);g.enable(g.STENCIL_TEST);g.stencilFunc(g.EQUAL,k.d,255);g.stencilOp(g.KEEP,g.KEEP,g.INCR);g.colorMask(false,false,false,false)},()=>g.colorMask(true,true,true,true));this.kl={r:k.r,d:k.d+1}}
  /* yazı: bir kez resme çevrilir, sonra resim gibi çizilir */
  measureText(s){const k=this.font+'|'+s;let r=YZ.get(k);if(!r){if(YZ.size>4000)YZ.clear();tx.font=this.font;r={width:tx.measureText(s).width};YZ.set(k,r)}return r}
- yazi(s,x,y,font,al,bl,dol,cz,sw,lj,kay){s=String(s);if(!s)return;const z=this.olc(),T0=this.taban||z,q=z>T0*.62?Math.min(z>T0*1.7?1.6:1,2)*T0:T0*.6;const fk=f=>f&&typeof f=='object'?f.r+f.a.map((v,i)=>Math.round(v-(i==1||i==3&&!f.r?y:i==0||i==2&&!f.r?x:0))).join()+f.s.map(v=>v.join()).join('|'):f||'';
-  const k=s+'§'+font+al+bl+q.toFixed(2)+fk(dol)+'§'+fk(cz)+sw+kay;let e=YZ.get(k);if(!e||e.n!=nesil){tx.font=font;const w=tx.measureText(s),px=+(/(\d+(?:\.\d+)?)px/.exec(font)||[0,20])[1],pay=(cz?sw/2:0)+3,gw=w.width+pay*2,gh=px*1.5+pay*2,W_=Math.min(AT-4,Math.ceil(gw*q)),H_=Math.min(AT-4,Math.ceil(gh*q)),C=tx.canvas;if(C.width<W_||C.height<H_){C.width=Math.max(C.width,W_);C.height=Math.max(C.height,H_)}
+ yazi(s,x,y,font,al,bl,dol,cz,sw,lj,kay){s=String(s);if(!s)return;const z=this.olc(),T0=this.taban||z;let q=z>T0*.62?Math.min(z>T0*1.7?1.6:1,2)*T0:T0*.6;const fk=f=>f&&typeof f=='object'?f.r+f.a.map((v,i)=>Math.round(v-(i==1||i==3&&!f.r?y:i==0||i==2&&!f.r?x:0))).join()+f.s.map(v=>v.join()).join('|'):f||'';
+  const k=s+'§'+font+al+bl+q.toFixed(2)+fk(dol)+'§'+fk(cz)+sw+kay;let e=YZ.get(k);if(!e||e.n!=nesil){tx.font=font;const w=tx.measureText(s),px=+(/(\d+(?:\.\d+)?)px/.exec(font)||[0,20])[1],pay=(cz?sw/2:0)+3,gw=w.width+pay*2,gh=px*1.5+pay*2;q=Math.min(q,(AT-8)/gw);const W_=Math.min(AT-4,Math.ceil(gw*q)),H_=Math.min(AT-4,Math.ceil(gh*q)),C=tx.canvas;if(C.width<W_||C.height<H_){C.width=Math.max(C.width,W_);C.height=Math.max(C.height,H_)}
     tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,W_,H_);tx.font=font;tx.textAlign=al;tx.textBaseline=bl;tx.lineJoin=lj;const ox=pay+(al=='center'?w.width/2:al=='right'||al=='end'?w.width:0),oy=pay+(bl=='middle'?px*.75:bl=='top'||bl=='hanging'?px*.12:px*1.1);tx.setTransform(q,0,0,q,(ox-x)*q,(oy-y)*q);
     const bo=f=>{if(typeof f!='object')return f;const G=f.r?tx.createRadialGradient(f.a[0],f.a[1],0,...f.a):tx.createLinearGradient(...f.a);for(const v of f.s)G.addColorStop(...v);return G};if(cz){tx.lineWidth=sw;tx.strokeStyle=bo(cz);tx.strokeText(s,x,y+kay)}if(dol){tx.fillStyle=bo(dol);tx.fillText(s,x,y+kay)}
     const[X,Y]=atYer(W_,H_),D=tx.getImageData(0,0,W_,H_);bagla(atT,0,()=>{yukAyar();g.texSubImage2D(g.TEXTURE_2D,0,X,Y,g.RGBA,g.UNSIGNED_BYTE,D)});e={n:nesil,X,Y,W:W_,H:H_,ox,oy,q};if(YZ.size>4000)YZ.clear();YZ.set(k,e)}
@@ -182,7 +182,7 @@ void main(){float w=a.z,h=a.w,f=b.z,x=p.x,y=p.y,u=x/w,k=es(a.x)*hz,P=3.14159265;
  else if(T==5)x+=pow(1.-y/h,1.6)*k*(5.*sin(t*1.5+f)+1.5*sin(t*3.4+y/h*4.+f)+1.5);
  else{float R=w*.5,D=(x-c.z)/R,g=pow(abs(D),1.5);y+=g*k*R/75.*(6.5*sin(t*2.+f+(D<0.?1.1:0.))+2.8*sin(t*5.+abs(D)*5.+f));float E=(y-c.w)/R;x+=pow(abs(E),1.3)*k*R/75.*(3.+5.5*sin(t*2.+f+.5)+1.6*sin(t*4.4+E*4.));}
  is*=c.x;v=(b.xy+p)/d.yz;float X=a.x+x;if(d.x>.5)X=(d.x>1.5?2.*d.w:0.)-X;vec3 q=vec3(clamp(o.x+X*o.z,-320.,1600.),o.y+(a.y+y)*o.z,1.);gl_Position=vec4(dot(m0,q)*e.x-1.,(dot(m1,q)*e.y-1.)*e.z,0.,1.);}`,
-`precision mediump float;in highp vec2 v;in float is;uniform sampler2D s;out vec4 o;void main(){vec4 c=texture(s,v);if(is>0.)c.rgb=mix(c.rgb,vec3(1.,.965,.882)*c.a,is);else c.rgb=mix(c.rgb,vec3(.016,.016,.102)*c.a,min(1.,-is*1.35));o=c;}`,['p','a','b','c','d'],['o','e','m0','m1','t','hz','s']);
+`precision mediump float;in highp vec2 v;in float is;uniform sampler2D s;out vec4 o;void main(){vec4 c=texture(s,v,-.6);if(is>0.)c.rgb=mix(c.rgb,vec3(1.,.965,.882)*c.a,is);else c.rgb=mix(c.rgb,vec3(.016,.016,.102)*c.a,min(1.,-is*1.35));o=c;}`,['p','a','b','c','d'],['o','e','m0','m1','t','hz','s']);
 g.useProgram(PR_R.p);g.uniform1i(PR_R.s,4);
 function ruzgarAg(PA,A,RW_){const V=[],J=[];let n=0;const TUR={B:0,F:1,D:2,L:3,W:4,T:5};const ek=(o,ay)=>{const T=TUR[o.t]??6,nx=T==4||T==5?1:T==2?Math.ceil(o.w/8):T==0?Math.max(4,Math.ceil(o.w/16)):Math.max(6,Math.ceil(o.w/9)),ny=T==1||T==2||T==3?1:Math.max(6,Math.ceil(o.h/11)),b=n;
   for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const x=o.w*i/nx,ust=T==2?(()=>{const q=Math.min(o.u.length-1,x/8),z=q|0;return lerp(o.u[z],o.u[Math.min(o.u.length-1,z+1)],q-z)})():0,y=ust+(o.h-ust)*j/ny;V.push(x,y,o.x,o.y,o.w,o.h,o.a[0],o.a[1],o.f,T,o.i||1,T==2?ust:o.s||1,o.c?o.c[0]:0,o.c?o.c[1]:0,ay,A.naturalWidth||A.width,A.naturalHeight||A.height,RW_);n++}
@@ -193,7 +193,7 @@ function ruzgarBas(c,R,t,hz){const E=kaynak(R.rz);if(!E||!R.agi.n)return;yolla()
  g.uniform4f(PR_R.o,R.o.x,R.o.y,R.o.k,0);g.uniform3f(PR_R.e,2/c.width,2/c.height,c.fbo?1:-1);g.uniform3f(PR_R.m0,D[0],D[2],D[4]);g.uniform3f(PR_R.m1,D[1],D[3],D[5]);g.uniform1f(PR_R.t,t%3600);g.uniform1f(PR_R.hz,hz);g.drawElements(g.TRIANGLES,R.agi.n,g.UNSIGNED_SHORT,0);g.bindVertexArray(null)})}
 // bırakılan sahanın dokuları çöp toplayıcı beklenmeden silinir
 function birak(R){if(!R)return;bitir();for(const k of[R.t,R.kal,R.rz]){const e=k&&DOK.get(k);if(e&&e.t){g.deleteTexture(e.t);DOK.delete(k)}}if(R.agi){g.deleteVertexArray(R.agi.va);for(const b of R.agi.b)g.deleteBuffer(b)}}
-return{g,cv,Tv,X,yolla,bitir,birak,havuz,set geri(p){geri=p},karBas,ruzgarAg,ruzgarBas,kurHedef,say,hedef:()=>hed}})():null;
+return{g,cv,Tv,X,yolla,bitir,birak,get nesil(){return nesil},havuz,set geri(p){geri=p},karBas,ruzgarAg,ruzgarBas,kurHedef,say,hedef:()=>hed}})():null;
 const boyG=(k,w,h)=>{if(k.gx)k.boy(w,h);else{k.width=w;k.height=h}};
 // ara tuval: telefonda ekran kartı hedefi, bilgisayarda gerçek tuval
 const cvsG=(w,h)=>{if(EKZ){const t=new EKZ.Tv(Math.max(2,w),Math.max(2,h));return[t,t]}const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};

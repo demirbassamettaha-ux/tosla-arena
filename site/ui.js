@@ -81,7 +81,7 @@ function boy(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,SEV
 function gorus(){const yt=DK.on&&vw>vh,s=Math.min(vw/W,vh/(yt?H+100:H)),ox=(vw-W*s)/2,ex=vh-H*s,oy=yt?Math.max(0,ex-100*s)*.5:ex*.55;if(EKZ){X.sifirla();X.taban=s*dpr}X.setTransform(1,0,0,1,0,0);X.fillStyle='#0d0733';X.fillRect(0,0,cv.width,cv.height);X.setTransform(s*dpr,0,0,s*dpr,ox*dpr,oy*dpr);return{s,ox,oy}}
 function menuCiz(dt){const s=Math.max(vw/W,vh/H),t=mt,sh=SAHA[MN];kahS=Math.max(0,kahS-dt);if(EKZ){X.sifirla();X.taban=s*dpr}
  X.setTransform(1,0,0,1,0,0);X.fillStyle='#0d0733';X.fillRect(0,0,cv.width,cv.height);
- if(EKZ){X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);drawArena(X,sh,t,0);X.setTransform(1,0,0,1,0,0)}else if(!menuIsik(sh,s))X.drawImage(arkaPlan(sh,s),0,0,cv.width,cv.height);if(ekran!='menu'){if(ekran=='magaza'&&window.KAR)karYag(s,t);return}
+ if(menuIsik(sh,s)){}else if(EKZ){X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);drawArena(X,sh,t,0);X.setTransform(1,0,0,1,0,0)}else X.drawImage(arkaPlan(sh,s),0,0,cv.width,cv.height);if(ekran!='menu'){if(ekran=='magaza'&&window.KAR)karYag(s,t);return}
  X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);ISIK={ust:sh.lamp,alt:sh.alt};
  const dar=vw<820,L=-(vw-W*s)/2/s,sag=L+vw/s,kah_=$('kah').getBoundingClientRect(),hx=L+(kah_.left+kah_.width/2)/s,hy=720-(vh-kah_.top)/s-16,q=Math.max(.2,dar?Math.min(.9,(hy-330)/330+.45):Math.min(1.42,(hy-720+vh/s-75)/303)),c=CH[ben_()];
  const T=1.15,u=(t%T)/T,by=1-(2*u-1)**2,vur=Math.max(0,1-u*6)+Math.max(0,(u-.93)*10),P=idle(t,c.i);// kafada top sektirme
@@ -108,7 +108,7 @@ const UST={0:258,1:285,2:272,3:282,4:260,5:282,6:276,7:270,8:285,9:276,10:248,11
 // Kartlar sırayla yenilenir: ekran açılırken hepsi, sonra her karede bir bölümü. Kilitli kart bir kez çizilir.
 let KRS=[],ki=0;const KRD=new WeakSet;
 const kartHazir=k=>KRD.has(k)&&k[0].width==(k[0].clientWidth*Math.min(2,devicePixelRatio||1)|0);
-function kartCiz(){const n=kartlar.length;if(!n)return;let L=kartlar;if(KRS==kartlar){const a=HAFIF||EKZ?1:Math.ceil(n/(ekran=='menu'||ekran=='modlar'||ekran=='cilgin'?3:5));L=[];for(let j=0;j<n&&L.length<a;j++){const k=kartlar[ki=(ki+1)%n];if(!kartHazir(k))L.push(k)}}else KRS=kartlar;
+function kartCiz(){const n=kartlar.length;if(!n)return;let L=kartlar;if(KRS==kartlar){const a=HAFIF||EKZ&&TEL?1:Math.ceil(n/(ekran=='menu'||ekran=='modlar'||ekran=='cilgin'?3:5));L=[];for(let j=0;j<n&&L.length<a;j++){const k=kartlar[ki=(ki+1)%n];if(!kartHazir(k))L.push(k)}}else KRS=kartlar;
  for(const kr of L){const[c,i,q,d,ek]=kr;if(typeof i=='function'){i(c);continue}const w=c.clientWidth,h=c.clientHeight;if(!w)continue;if(ekran=='dolap'){const b=c.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)continue}const e=Math.min(2,devicePixelRatio||1),nw=w*e|0,nh=h*e|0;if(c.width!=nw||c.height!=nh){c.width=nw;c.height=nh}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,nw,nh);const z=ek&&ek.z,s=z?Math.min(nw,nh)/z[2]:Math.min(nw/250,nh/(ek&&ek.eq?352:318))*(d<0||c.parentNode.classList.contains('tar')?1:.98),ust=c.parentNode.matches(':hover,:focus-visible');const X0=z?nw/2+(AX-z[0])*s*d:nw/2,Y0=z?nh/2+(AY-z[1])*s:nh-10*s;
   if(!z)golge(x,X0,Y0+2*s,84*s,.5);const P=idle(mt,i);if(ek)P.eq=ek.eq;const kb=!z&&P.eq&&RES[P.eq.h]&&RES[P.eq.h].agiz;if(z){P.hx=P.hy=0;P.ha=0;P.qx=P.qy=1}if(ust&&!z){const z=Math.abs(Math.sin(mt*7));P.hy-=z*10;P.sy=-z*7;P.sa=-z*.2;P.te=-(1-z)*.25;P.lo=.6;P.ce=.5;P.br=.9;P.ly=Math.cos(mt*14)*.8;P.lag+=Math.sin(mt*7)*.6}if(drawChar(x,i,X0+(kb?14*s*d:0),Y0,kb?s*.82:s,d,P,mt)&&c.closest('.kilit,.yok'))KRD.add(kr);else sus(x,CH[i],X0,Y0,s,mt,d)}}
 let son=performance.now();
@@ -141,7 +141,7 @@ let kn_x=0;const KRE=()=>!['mac','ara','mola','ayar','nasil','kazi'].includes(ek
 function don(n){hzOlc(n);if(TEL&&HZ.hizli&&n-son<12.5){requestAnimationFrame(don);return}fpsYaz(n);const dt=Math.min(.05,(n-son)/1000);son=n;mt+=dt;
  kolAdim();if(ekran=='mac')dokAdim();if(M&&M.mod=='on'){if(AG.on&&['mac','mola','son'].includes(ekran))AG.adim(dt)}else if(M&&(ekran=='mac'||ekran=='son'))macAdim(dt)
  // telefonda kartlar yüzeyi geçici kullanır, önce çizilir; karta kopya pahalı: ana ekranda seyrek, öbür ekranlarda iki karede bir
- if(EKZ&&KRE()){const yeni=KRS!=kartlar;kn_x=yeni?0:kn_x+1;if(yeni||(ekran=='menu'?kn_x%(kn_x<240?30:400)==0:kn_x%2==0)){X.sifirla();kartCiz()}else if(ekran!='menu'&&ekran!='son'){sureOlc(n);requestAnimationFrame(don);return}}
+ if(EKZ&&KRE()){const yeni=KRS!=kartlar;kn_x=yeni?0:kn_x+1;if(yeni||(TEL&&ekran=='menu'?kn_x%(kn_x<240?30:400)==0:kn_x%2==0)){X.sifirla();kartCiz()}else if(TEL&&ekran!='menu'&&ekran!='son'){sureOlc(n);requestAnimationFrame(don);return}}
  if(M&&['mac','mola','son'].includes(ekran)){gorus();if(AG.on)AG.ciz(X);else macCiz(X)}else if(ekran=='ara')araCiz(dt);else menuCiz(dt);
  ISIK={ust:'#d9cfff',alt:'#2a1470'};sureOlc(n);if(!EKZ&&KRE())kartCiz();if(ekran=='mac'&&M?.alt=='ant')antAdim();if(EKZ)EKZ.bitir();requestAnimationFrame(don)}
 grafikUygula();grafikYaz();CH.forEach((c,i)=>setTimeout(()=>sprite(i),i<20?0:600));

@@ -137,8 +137,8 @@ const gl_=(c,col,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(glow(col),x-r,y-r,r*2,
 
 /* ================= TOP ================= */
 const[bcv,bx]=cvs(128,128);
-const TOPK=[];// telefonda dönüşün 40 karesi saklanır
-function ballTex(rot){if(!EKZ)return topYap(rot);const n=((Math.round(rot/TAU*40)%40)+40)%40;if(TOPK[n])return TOPK[n];topYap(n/40*TAU);const[k,c]=cvs(128,128);c.drawImage(bcv,0,0);return TOPK[n]=k}
+const TOPK=[],TOPN=TEL?48:120;// dönüşün bu kadar karesi saklanır
+function ballTex(rot){if(!EKZ)return topYap(rot);const n=((Math.round(rot/TAU*TOPN)%TOPN)+TOPN)%TOPN;if(TOPK[n])return TOPK[n];topYap(n/TOPN*TAU);const[k,c]=cvs(128,128);c.drawImage(bcv,0,0);return TOPK[n]=k}
 function topYap(rot){// dönen küre: beş yüzlü yamalar
  const c=bx,R=58;c.clearRect(0,0,128,128);c.save();c.translate(64,64);c.beginPath();c.arc(0,0,R,0,TAU);c.fillStyle='#f6f7fc';c.fill();c.clip();
  const ph=(1+Math.sqrt(5))/2,vv=[];for(const a of[-1,1])for(const b of[-ph,ph])vv.push([0,a,b],[a,b,0],[b,0,a]);const n=Math.hypot(1,ph),ct=Math.cos(.5),stt=Math.sin(.5),cr=Math.cos(rot),sr=Math.sin(rot);

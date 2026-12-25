@@ -1,7 +1,7 @@
 'use strict';
 /* ================= OYUN MODLARI =================
-   mod: motorun türü (bot, iki, kupa, on). alt: bota karşı oynanan maçın çeşidi (lig, serbest, macera, cilgin, ant). */
-const MODL=[['lig','Lig maçı','Kazan, puan topla, küme atla','#ffc43a','#ee7a12'],['online','Online','Gerçek rakiplere karşı oyna','#46dba6','#128a68'],['macera','Macera','30 bölüm, 6 patron, 90 yıldız','#58c9ff','#1c66d8'],['kupa','Kupa','Dört rakip, tek kupa','#a98aff','#5a36d0'],
+   mod: motorun türü (bot, iki, kupa, on). alt: bota karşı oynanan maçın çeşidi (lig, normal, serbest, macera, cilgin, ant). */
+const MODL=[['lig','Lig maçı','Kazan, puan topla, küme atla','#ffc43a','#ee7a12'],['normal','Normal maç','Derecesiz, puan kaybetme derdi yok','#6fe0ff','#1a86c4'],['online','Online','Gerçek rakiplere karşı oyna','#46dba6','#128a68'],['macera','Macera','30 bölüm, 6 patron, 90 yıldız','#58c9ff','#1c66d8'],['kupa','Kupa','Dört rakip, tek kupa','#a98aff','#5a36d0'],
  ['cilgin','Çılgın maç','Her maçta başka kural','#ff86c0','#cc2f76'],['serbest','Serbest maç','Zorluğu ve süreyi sen seç','#7c98ff','#3450c8'],['iki','İki kişi','Aynı klavyede kapışın','#ff9a66','#d0421e'],['ant','Antrenman','Hareketleri öğren, ödülü al','#a2e452','#458f1a']];
 const modu=k=>MODL.find(m=>m[0]==k)||MODL[0];
 let alt='lig',K_=0;const MC={b:0,sec:1},CG={k:''};
@@ -47,10 +47,10 @@ $('clg').onclick=e=>{const b=e.target.closest('.klc');if(b){CG.k=b.dataset.k;SES
 function mac(){const bt=mod=='bot',L=bt&&alt=='macera'?EKO.prog.getLevels()[MC.sec-1]:null,ant=bt&&alt=='ant',bul=bt&&!L&&!ant?AR.r:null,kp=mod=='kupa',sk=kp?K.tur:L?L.skill:ant?0:gucum(),z=clamp(Math.round(sk),0,3);
  const rk=kp?K.r[K.tur]:L?noIx(L.rival):ant?noIx(18):bul?bul.i:A.sec[1],E=EKO?EKO.macHazirla(ant?'ant':mod,rk,z,bul):{};
  macKur({mod,alt:bt?alt:mod,a:ben_(),b:rk,...E,saha:L?sahneKoy(L.arena):sahneSec(),zor:z,botz:ant?{re:.7,no:190,hz:.4,ak:0}:bt&&alt!='serbest'?zrKar(sk):null,kural:L?L.rule:bt&&alt=='cilgin'?(CG.k=='?'?pick(Object.keys(KRL)):CG.k):'',
-  ad2:bul?bul.takma:null,sure:ant?1e7:(L?L.seconds:bt&&alt=='lig'?75:bt&&alt=='cilgin'?60:A.sure)+(E.ekSure||0),tkr:A.tkr!==false&&!ant,lv:L?L.no:0});birik=0;antCiz();git('mac')}
+  ad2:bul?bul.takma:null,sure:ant?1e7:(L?L.seconds:bt&&(alt=='lig'||alt=='normal')?75:bt&&alt=='cilgin'?60:A.sure)+(E.ekSure||0),tkr:A.tkr!==false&&!ant,lv:L?L.no:0});birik=0;antCiz();git('mac')}
 $('mD').onclick=()=>git('mac');$('mB').onclick=()=>mac();
 // lig maçını ya da online hızlı maçı yarıda bırakmak yenilgi sayılır
-$('mC').onclick=()=>{const hz=M?.mod=='on'&&!!OD.lb?.hizli;if((M?.alt=='lig'||hz)&&M.hal!='bitti'&&!M.terk&&EKO){const n=hz?AG.ben:0,r=EKO.prog.record({mode:hz?'online':'lig',won:false,online:hz,ranked:hz,goals:M.p[n].gol,conceded:M.p[1-n].gol,moves:hamle(M.p[n])});if(r.league?.change)haber(`Maçı bıraktın, ${r.league.change} lig puanı`)}git('menu')};
+$('mC').onclick=()=>{const hz=M?.mod=='on'&&!!OD.lb?.hizli&&!OD.lb.dz;if((M?.alt=='lig'||hz)&&M.hal!='bitti'&&!M.terk&&EKO){const n=hz?AG.ben:0,r=EKO.prog.record({mode:hz?'online':'lig',won:false,online:hz,ranked:hz,goals:M.p[n].gol,conceded:M.p[1-n].gol,moves:hamle(M.p[n])});if(r.league?.change)haber(`Maçı bıraktın, ${r.league.change} lig puanı`)}git('menu')};
 
 /* --- antrenman: yapılan hareketler sağdaki listeden silinir --- */
 const ANT={n:-1};
@@ -70,7 +70,7 @@ const hamle=p=>({volleys:p.ist.vole,bicycles:p.ist.rov,perfects:p.ist.tam,dashes
 function macBitti(){const on=M.mod=='on',[a,b]=on&&AG.ben?[M.p[1],M.p[0]]:M.p,k=M.terk?!!M.kz:a.gol>b.gol,iki=M.mod=='iki',mc=M.alt=='macera';let bs=iki?`${(k?a:b).ch.ad} kazandı`:k?'Kazandın!':'Kaybettin',al='',d=iki||mc?'Rövanş':'Yeni rakip';
  if(mod=='kupa'){K.bit=0;if(k&&K.tur==3){A.kupa++;yaz_();bs='Kupa senin!';d='Yeni kupa';K.bit=1}else if(k){d='Sıradaki maç';al=`${TUR[K.tur]} geçildi. Sırada ${CH[K.r[K.tur+1]].ad} var.`}else{d='Tekrar dene';al=`${TUR[K.tur]} turunda kaldın. Aynı turdan sürdürebilirsin.`}}
  if(on){d='Lobiye dön';if(M.terk)al=M.terk}if(mc)d=k?'Haritaya dön':'Tekrar dene';
- const R=EKO&&!iki?EKO.macSonu({mode:on?'online':M.alt,won:k,goals:a.gol,conceded:b.gol,difficulty:M.zor,cupWon:mod=='kupa'&&k&&K.tur==3,level:M.lv,online:on,ranked:on&&!!OD.lb?.hizli,moves:hamle(a)}):null;
+ const R=EKO&&!iki?EKO.macSonu({mode:on?'online':M.alt,won:k,goals:a.gol,conceded:b.gol,difficulty:M.zor,cupWon:mod=='kupa'&&k&&K.tur==3,level:M.lv,online:on,ranked:on&&!!OD.lb?.hizli&&!OD.lb.dz,moves:hamle(a)}):null;
  $('sonB').textContent=bs;$('sD').innerHTML=DUD+d;$('sK').hidden=on||mc;$('son').classList.toggle('kaz',k||iki);$('son').classList.toggle('kay',!k&&!iki);sonCiz(a,b,k,al,R);k||iki?SES.kazan():SES.kaybet();git('son');$('sD').focus()}
 $('sD').onclick=()=>{if(mod=='on'){lobiDon();return}const k=M&&M.p[0].gol>M.p[1].gol;if(mod=='kupa'){if(k&&K.tur==3){git('sec');return}if(k)K.tur++;git('kupa')}else if(mod=='bot'&&alt=='macera')k?git('macera'):mac();else if(mod=='bot')aramaBasla();else mac()};
 $('sM').onclick=()=>git('menu');$('sK').onclick=()=>{taraf=0;if(mod=='bot'&&alt!='serbest'){git('dolap');return}git('sec')};

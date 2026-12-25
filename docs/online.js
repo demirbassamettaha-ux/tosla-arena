@@ -8,7 +8,7 @@ const temiz=(s,n=14)=>String(s??'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\
 let OB={k:kodUret(6),ad:'',ark:[],is:[]};try{const o=JSON.parse(localStorage.getItem('tosla-online')||'null');if(o&&kodMu(o.k,6))OB={...OB,...o}}catch{}
 if(!OB.ad)OB.ad='Oyuncu'+OB.k.slice(0,3);
 const obYaz=()=>{try{localStorage.setItem('tosla-online',JSON.stringify(OB))}catch{}};obYaz();
-const OD={R:null,hal:'bekle',lb:null,ara:0,red:new Set(),davG:null,davS:new Map(),son:'',mesaj:''};
+const OD={R:null,hal:'bekle',lb:null,ara:0,dz:0,red:new Set(),davG:null,davS:new Map(),son:'',mesaj:''};
 const eslikci=()=>OD.R?OD.R.peers().filter(p=>!p.sameTab&&p.kind=='viewer'&&p.presence&&kodMu(p.presence.k,6)):[];
 const benP=()=>OD.R?.peers().find(p=>p.sameTab)?.peer;
 const kisi=p=>({peer:p.peer,by:p.by,k:p.presence.k,ad:temiz(p.presence.ad)||'Oyuncu',c:CH[p.presence.c]?p.presence.c:0,sv:clamp(p.presence.sv|0,1,99),d:p.presence.d});
@@ -19,15 +19,15 @@ const haber=s=>{if(EKO)EKO.bildir(s)};
 
 /* --- yayın --- */
 function yayin(){if(!OD.R)return;const E=eslikci(),d=AG.on?'mac':OD.lb?'lobi':OD.ara?'ara':'menu';
- const o={sr:SR_,k:OB.k,ad:OB.ad,c:ben_(),sv:EKO?EKO.seviye(ben_()):1,d,o:OD.lb?.hizli?OD.lb.kod:null,es:OD.es||null,is:OB.is.slice(0,20),kb:E.filter(p=>Array.isArray(p.presence.is)&&p.presence.is.includes(OB.k)&&ark(p.presence.k)).map(p=>p.presence.k).slice(0,20),dv:OD.davG};
+ const o={sr:SR_,k:OB.k,ad:OB.ad,c:ben_(),sv:EKO?EKO.seviye(ben_()):1,d,o:OD.lb?.hizli?OD.lb.kod:null,es:OD.es||null,dz:OD.dz,is:OB.is.slice(0,20),kb:E.filter(p=>Array.isArray(p.presence.is)&&p.presence.is.includes(OB.k)&&ark(p.presence.k)).map(p=>p.presence.k).slice(0,20),dv:OD.davG};
  const s=JSON.stringify(o);if(s!=OD.son){OD.son=s;OD.R.presence(o).catch(()=>{})}}
 function agBak(){// arkadaşlık, davet ve eşleşme: herkesin yayınından okunur
  if(!OD.R)return;const E=eslikci();
  for(const p of E){const x=kisi(p),q=p.presence;if(x.k==OB.k)continue;const a=ark(x.k);if(a&&arkMi(x)&&(a.ad!=x.ad||!a.by&&x.by)){a.ad=x.ad;a.by=x.by||a.by;obYaz()}
   if(OB.is.includes(x.k)&&(Array.isArray(q.kb)&&q.kb.includes(OB.k)||Array.isArray(q.is)&&q.is.includes(OB.k)))arkEkle(x);
   const v=q.dv;if(v&&v.k==OB.k&&kodMu(v.o,5)&&OD.davS.get(p.peer)!=v.n&&!AG.on&&OD.lb?.kod!=v.o){OD.davS.set(p.peer,v.n);davetGel(x,v.o)}}
- if(OD.ara&&!OD.lb&&performance.now()-OD.ara>900){const me=benP(),H=[...E.filter(p=>p.presence.d=='ara').map(p=>p.peer),me].sort(),es=H[H.indexOf(me)^1]||null;OD.es=es;
-  const p=E.find(q=>q.presence.es==me&&(q.peer==es||q.presence.d=='lobi'));if(p&&me){const kc=me<p.peer,kd=hizliKod(me,p.peer);if(p.presence.d=='ara'||p.presence.o==kd){OD.ara=0;lobiGir(kd,{kur:kc,hizli:true})}}}else if(!OD.ara&&!OD.lb?.hizli)OD.es=null;
+ if(OD.ara&&!OD.lb&&performance.now()-OD.ara>900){const me=benP(),H=[...E.filter(p=>p.presence.d=='ara'&&!!p.presence.dz==!!OD.dz).map(p=>p.peer),me].sort(),es=H[H.indexOf(me)^1]||null;OD.es=es;
+  const p=E.find(q=>q.presence.es==me&&!!q.presence.dz==!!OD.dz&&(q.peer==es||q.presence.d=='lobi'));if(p&&me){const kc=me<p.peer,kd=hizliKod(me,p.peer);if(p.presence.d=='ara'||p.presence.o==kd){OD.ara=0;lobiGir(kd,{kur:kc,hizli:true})}}}else if(!OD.ara&&!OD.lb?.hizli)OD.es=null;
  yayin();if(ekran=='online')onlineCiz();if(ekran=='lobi')lobiCiz()}
 const hizliKod=(a,b)=>{let h=7;for(const q of[a,b].sort().join('-'))h=Math.imul(h^q.charCodeAt(0),16777619)>>>0;let s='';for(let i=0;i<5;i++){s+=HRF[h&31];h=(h>>>5)^Math.imul(h,31)>>>0}return s};
 
@@ -37,7 +37,7 @@ async function odaAc(kod){const R=OD.R,ad='oda-'+kod.toLowerCase();try{const r=a
   const yol=()=>R.presence({lb:{kod,p:me}});return{pres:o=>{me={...me,...o};for(const k in me)if(me[k]===null)delete me[k];return yol()},peers:()=>R.peers().filter(p=>p.presence.lb?.kod==kod).map(p=>({...p,presence:p.presence.lb.p||{}})),on:f=>R.onPeers(f,()=>{}),cik:()=>R.presence({lb:null})}}}
 const lobiMe=()=>{const L=OD.lb;return{sr:SR_,k:OB.k,ad:OB.ad,c:ben_(),sv:EKO?EKO.seviye(ben_()):1,ek:EKO?EKO.online():{},kur:!!L.kur,kon:L.rk||null,hz:!!L.hz,sure:L.sure,esit:L.esit,kr:L.kr||'',bs:L.bs||null,yk:L.yk||0,m:null}};
 const lobiYay=()=>{const L=OD.lb;if(!L||!L.oda||AG.on)return;const o=lobiMe(),s=JSON.stringify(o);if(s!=L.son_){L.son_=s;L.oda.pres(o).catch(()=>{})}};
-async function lobiGir(kod,o={}){if(!OD.R||OD.lb)return;OD.ara=0;const L=OD.lb={kod,kur:!!o.kur,hizli:!!o.hizli,t:performance.now(),sure:A.sure,esit:true,kr:'',hz:!!o.hizli,rk:null,bs:null,yk:0,sonN:0};mod='on';if(!(L.hizli&&ekran=='ara'&&AR.on))git('lobi');
+async function lobiGir(kod,o={}){if(!OD.R||OD.lb)return;OD.ara=0;const L=OD.lb={kod,kur:!!o.kur,hizli:!!o.hizli,dz:!!o.hizli&&!!OD.dz,t:performance.now(),sure:A.sure,esit:true,kr:'',hz:!!o.hizli,rk:null,bs:null,yk:0,sonN:0};mod='on';if(!(L.hizli&&ekran=='ara'&&AR.on))git('lobi');
  try{const od=await odaAc(kod);if(OD.lb!=L){od.cik();return}L.oda=od;L.dur=od.on(()=>lobiBak());L.t=performance.now();lobiYay()}catch{if(OD.lb==L){OD.lb=null;haber('Lobiye bağlanılamadı, tekrar dene');git('online')}}}
 function lobiCik(s){const L=OD.lb;OD.lb=null;OD.davG=null;OD.es=null;AG.bitir();if(L){L.dur?.();L.oda?.cik?.()?.catch?.(()=>{})}if(s)haber(s);yayin()}
 const lobiRakip=()=>{const L=OD.lb;if(!L?.oda)return null;return L.oda.peers().find(p=>p.peer==L.rk)||null};
@@ -76,7 +76,7 @@ const onKart=(x,ek)=>`<div class="ok_ ${x.d?'var':''}"><canvas data-c="${x.c}"><
 let onS='';
 function onlineCiz(z){const v=!!OD.R,E=eslikci().map(kisi).filter(x=>x.k!=OB.k),U=new Map(E.map(x=>[x.k,x]));
  $('onDur').textContent=OD.hal=='yok'?'Online kapalı':!v?'Bağlanıyor':OD.R.connected()?`${U.size+1} kişi çevrimiçi`:'Yeniden bağlanıyor';$('onDur').className='onDur '+(v&&OD.R.connected()?'iyi':'');
- $('onYok').hidden=!['yok','zor'].includes(OD.hal);if(OD.hal=='zor')$('onYok').textContent='Online sunucularına ulaşılamıyor. İnternetini kontrol et, kendiliğinden yeniden denenecek.';for(const i of['onHizli','onKur','onKat'])$(i).disabled=!v;$('onAra').textContent='Dünyadan rastgele bir rakiple hemen eşleş';
+ $('onYok').hidden=!['yok','zor'].includes(OD.hal);if(OD.hal=='zor')$('onYok').textContent='Online sunucularına ulaşılamıyor. İnternetini kontrol et, kendiliğinden yeniden denenecek.';for(const i of['onHizli','onNormal','onKur','onKat'])$(i).disabled=!v;$('onAra').textContent='İkisinde de rastgele bir rakiple eşleşirsin. Hızlı maç lig puanını etkiler, Normal maç derecesizdir.';
  if(document.activeElement!=$('onAd'))$('onAd').value=OB.ad;$('onKod').textContent=OB.k;
  const is=eslikci().filter(p=>Array.isArray(p.presence.is)&&p.presence.is.includes(OB.k)).map(kisi).filter(x=>!ark(x.k)&&!OD.red.has(x.k)&&x.k!=OB.k);
  const b=(a,k,s,c='')=>`<button class="bt kc ${c}" data-on="${a}" data-k="${esc(k)}">${s}</button>`;
@@ -87,7 +87,7 @@ function onlineCiz(z){const v=!!OD.R,E=eslikci().map(kisi).filter(x=>x.k!=OB.k),
  kartlar=[[$('onBen'),ben_(),1,1,{eq:eq_()}],...[...$('onL').querySelectorAll('canvas')].filter(c=>c.dataset.c>=0).map(c=>[c,+c.dataset.c,1,1])]}
 let lbS='';
 function lobiCiz(z){const L=OD.lb;if(!L)return;const r=lobiRakip(),q=r&&{ad:temiz(r.presence.ad)||'Rakip',c:CH[r.presence.c]?r.presence.c:0,sv:clamp(r.presence.sv|0,1,99),hz:!!r.presence.hz,eq:ekSuz(r.presence.ek,true).eq},yuk=!!L.mac;
- $('lbKod').textContent=L.hizli?'Hızlı maç':L.kod;$('lbK').hidden=L.hizli;
+ $('lbKod').textContent=L.hizli?(L.dz?'Normal maç':'Hızlı maç'):L.kod;$('lbK').hidden=L.hizli;
  $('lb0A').innerHTML=`<b>${esc(OB.ad)}</b><small>${esc(CH[ben_()].ad)}, Sv. ${EKO?EKO.seviye(ben_()):1}</small><em class="${L.kur||L.hz?'on':''}">${L.kur?'Lobi sahibi':L.hz?'Hazır':'Hazır değil'}</em>`;
  $('lb1A').innerHTML=q?`<b>${esc(q.ad)}</b><small>${esc(CH[q.c].ad)}, Sv. ${q.sv}</small><em class="${q.hz||!L.kur?'on':''}">${!L.kur?'Lobi sahibi':q.hz?'Hazır':'Hazır değil'}</em>`:'<b>Rakip bekleniyor</b><small>Kodu gönder ya da aşağıdan davet et</small>';$('lb1').classList.toggle('bos',!q);
  $('lbSure').innerHTML=[45,75,120].map(s=>`<button class="${L.sure==s?'on':''}" data-on="sure" data-k="${s}" ${L.kur&&!yuk?'':'disabled'}>${s} sn</button>`).join('');
@@ -105,7 +105,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-on]');if(!
  switch(b.dataset.on){case'kabul':{const q=x();if(q)arkEkle(q);break}case'red':OD.red.add(k);break;case'davet':davetEt(k);return;case'ekle':istekAt(k);return;case'vazgec':OB.is=OB.is.filter(q=>q!=k);obYaz();break;case'cikar':OB.ark=OB.ark.filter(a=>a.k!=k);obYaz();break;
   case'sure':if(L?.kur){L.sure=A.sure=+k;yaz_();lobiYay()}break;case'esit':if(L?.kur){L.esit=k=='1';lobiYay()}break;case'kural':if(L?.kur){const Q=['',...Object.keys(KRL)];L.kr=Q[(Q.indexOf(L.kr||'')+ +k+Q.length)%Q.length];lobiYay()}break}
  yayin();if(ekran=='online')onlineCiz();if(ekran=='lobi')lobiCiz()});
-$('onHizli').onclick=()=>{OD.ara=performance.now();OD.es=null;aramaOnline();agBak()};$('onKur').onclick=()=>lobiGir(kodUret(5),{kur:true});
+// dz: derecesiz; iki kuyruk birbiriyle eşleşmez
+const onAra_=dz=>{OD.dz=dz;OD.ara=performance.now();OD.es=null;aramaOnline();agBak()};$('onHizli').onclick=()=>onAra_(0);$('onNormal').onclick=()=>onAra_(1);$('onKur').onclick=()=>lobiGir(kodUret(5),{kur:true});
 $('onF').onsubmit=e=>{e.preventDefault();const k=$('onGir').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!kodMu(k,5))return haber('Lobi kodu 5 haneli olmalı');$('onGir').value='';lobiGir(k)};
 $('onAF').onsubmit=e=>{e.preventDefault();istekAt($('onArk').value);$('onArk').value=''};
 $('onAd').onchange=()=>{OB.ad=temiz($('onAd').value)||'Oyuncu'+OB.k.slice(0,3);obYaz();$('onAd').value=OB.ad;yayin()};

@@ -17,7 +17,7 @@ export class ItemDatabase {
     this.data = data;
     this.config = data.config;
     this._index = {};
-    for (const table of ['rarities', 'characters', 'accessories', 'goals', 'balls', 'emotes', 'powers', 'packs', 'boosters', 'currencyExchange', 'scratchCards']) {
+    for (const table of ['rarities', 'characters', 'accessories', 'goals', 'balls', 'emotes', 'powers', 'packs', 'boosters', 'currencyExchange', 'scratchCards', 'wheels']) {
       this._index[table] = new Map(data[table].map(item => [item.id, item]));
     }
     const errors = this.validate();
@@ -48,6 +48,7 @@ export class ItemDatabase {
   getBooster(id) { return this._index.boosters.get(id); }
   getExchange(id) { return this._index.currencyExchange.get(id); }
   getScratchCard(id) { return this._index.scratchCards.get(id); }
+  getWheel(id) { return this._index.wheels.get(id); }
   getLevel(level) { return this.data.levels.find(l => l.level === level); }
 
   /** Veri dosyasındaki yazım hatalarını oyun açılırken yakalar. @returns {string[]} */
@@ -59,6 +60,7 @@ export class ItemDatabase {
     for (const a of accessories) check(ACCESSORY_SLOTS.includes(a.slot), `${a.id}: bilinmeyen slot "${a.slot}"`);
     for (const g of [...goals, ...this.data.balls]) check(g.shopCoins > 0, `${g.id}: altın fiyatı olmalı`);
     for (const p of powers) check(p.levels.length === config.maxPowerLevel, `${p.id}: ${config.maxPowerLevel} seviye olmalı`);
+    for (const p of powers) check(p.shopCoins > 0, `${p.id}: altın fiyatı olmalı`);
     check(levels.length === config.maxLevel, `levels: ${config.maxLevel} satır olmalı`);
     check(config.levelDropDecay > 0 && config.levelDropDecay <= 1, 'config.levelDropDecay 0 ile 1 arasında olmalı');
     const pools = { character: characters, accessory: accessories, power: powers };
@@ -76,7 +78,7 @@ export class ItemDatabase {
         check(d.minLevel >= 1 && d.minLevel <= d.maxLevel && d.maxLevel <= top, `${pack.id}: ${d.type}/${d.rarity} seviye aralığı hatalı`);
       }
     }
-    for (const card of this.data.scratchCards) {
+    for (const card of [...this.data.scratchCards, ...this.data.wheels]) {
       const total = card.outcomes.reduce((sum, o) => sum + o.dropRate, 0);
       check(Math.abs(total - 100) < 0.001, `${card.id}: dropRate toplamı 100 değil (${total})`);
       for (const o of card.outcomes) if (pools[o.type]) check(pools[o.type].some(i => i.rarity === o.rarity), `${card.id}: ${o.type}/${o.rarity} havuzu boş`);

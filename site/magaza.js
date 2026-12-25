@@ -6,12 +6,13 @@ import { StoreManager } from './ekonomi/StoreManager.js';
 import { StatsCalculator } from './ekonomi/StatsCalculator.js';
 import { MatchRewards } from './ekonomi/MatchRewards.js';
 import { ScratchCardManager } from './ekonomi/ScratchCardManager.js';
+import { WheelManager } from './ekonomi/WheelManager.js';
 import { Progression } from './ekonomi/Progression.js';
 
 const db = await ItemDatabase.load('ekonomi/itemsData.json');
 const inv = new InventoryManager(db, new SaveManager());
 if (inv.init().status === 'new') { inv.saves.data.gifts.push(...HDL.map(h => h.k)); inv.saves.save(); } // toplu hediye yalnız eski kayıtlara
-const store = new StoreManager(db, inv), calc = new StatsCalculator(db, inv), rewards = new MatchRewards(db, inv, calc), scratch = new ScratchCardManager(db, inv, store), prog = new Progression({ db, inventory: inv, store });
+const store = new StoreManager(db, inv), calc = new StatsCalculator(db, inv), rewards = new MatchRewards(db, inv, calc), scratch = new ScratchCardManager(db, inv, store), wheel = new WheelManager(db, inv, store), prog = new Progression({ db, inventory: inv, store });
 store.isDeal = (table, id) => prog.isDeal(table, id); prog.init(); hsGoc(inv.saves.data);
 
 const IX = new Map(db.data.characters.map(d => [d.id, CH.findIndex(c => c.no === d.spriteId)])), ID = CH.map(c => db.data.characters.find(d => d.spriteId === c.no).id);
@@ -30,8 +31,9 @@ function bildir(s, iyi) { const b = $('bild'); b.textContent = s; b.classList.to
 const sonuc = r => { if (r.ok) return true; bildir(HATA[r.reason] || 'Bu şu an yapılamıyor'); return false; };
 
 /* ---------- Cüzdan ---------- */
-function cuzdan() {
-  const h = `<button data-mg="takviye" title="Elmas bozdurup altın al">${sim('altin')}${say(inv.getBalance('coins'))}${ik('arti')}</button><span>${sim('elmas')}${say(inv.getBalance('diamonds'))}</span>`;
+/** c, d verilirse kasadaki yerine onları yazar: çark durmadan ödül belli olmasın. */
+function cuzdan(c = inv.getBalance('coins'), d = inv.getBalance('diamonds')) {
+  const h = `<button data-mg="takviye" title="Elmas bozdurup altın al">${sim('altin')}${say(c)}${ik('arti')}</button><span>${sim('elmas')}${say(d)}</span>`;
   for (const e of document.querySelectorAll('[data-cuz]')) e.innerHTML = h;
 }
 // Ödül simgesi ve adı: [resim, yazı]
@@ -46,7 +48,7 @@ const rafYeter = (table, id) => { const p = store.getShelfPrice(table, id); retu
 
 /* ---------- Mağaza ---------- */
 const MASKOT = { pack_gunluk: ['Şampiyon', '#3fae6a'], pack_siradan: ['Korsan', '#7f9ad8'], pack_nadir: ['Ninja', '#2f8ff0'], pack_efsanevi: ['Aslan', '#f09a1c'], pack_super: ['Yıldırım', '#c03cf0'], pack_ozel_karakter: ['', '#e0a01c', 'p_kar2'], pack_ozel_aksesuar: ['', '#9a4ae0', 'p_aks2'], pack_mega_karakter: ['', '#b8641c', 'p_kar1'], pack_mega_aksesuar: ['', '#5a3ad0', 'p_aks1'], pack_guc: ['', '#e0503a'], pack_guc_buyuk: ['', '#7a3ce0'] };
-const SEK = [['vitrin', 'Vitrin', 'g/sandik'], ['paket', 'Paketler', 'g/p_kar2'], ['aks', 'Aksesuarlar', 'a/60'], ['kale', 'Kaleler', 'g/kale'], ['top', 'Toplar', 'tp/6'], ['ifade', 'İfadeler', ''], ['kis', 'Kış özel', 'a/0'], ['kazi', 'Kazı kazan', 'g/bpara'], ['takviye', 'Takviye', 'g/elmas3']];
+const SEK = [['vitrin', 'Vitrin', 'g/sandik'], ['paket', 'Paketler', 'g/p_kar2'], ['aks', 'Aksesuarlar', 'a/60'], ['kale', 'Kaleler', 'g/kale'], ['top', 'Toplar', 'tp/6'], ['ifade', 'İfadeler', ''], ['kis', 'Kış özel', 'a/0'], ['guc', 'Süper güçler', '', 'pow_ates_topu'], ['kazi', 'Şans', 'g/bpara'], ['takviye', 'Takviye', 'g/elmas3']];
 const sekIkon = (r, g) => `<img alt="" src="${r ? r + '.webp' : g ? ikon(g).match(/src="([^"]+)/)[1] : ifResim('gul')}">`;
 let sekme = 'vitrin', oran = '', paketGeri = 'magaza';
 /* Karakter ve güç paketleri: parlak folyo. Gövde bir kez çizilip saklanır; karakter ya da güç ikonları, ışık ve kıvılcımlar her karede üstüne gelir.
@@ -162,7 +164,7 @@ function magazaCiz() {
   if (!FLK.hazir) { FLK.hazir = 1; Object.keys(FOLYO).forEach((k, i) => setTimeout(() => { FLK[k] ||= folyoYap(k); }, 250 + i * 140)); } // folyolar takılma olmasın diye sırayla hazırlanır
   cuzdan(); $('mgS').innerHTML = SEK.map(([k, a, r, g]) => `<button class="${k === sekme ? 'on' : ''}" data-s="${k}" ${k === 'vitrin' && store.getPackState('pack_gunluk').canOpen ? 'data-n="1"' : ''}>${sekIkon(r, g)}${a}</button>`).join('');
   const kok = $('mgR'); kartlar = []; window.KAR = sekme === 'kis'; $('magaza').classList.toggle('kis', sekme === 'kis');
-  ({ vitrin: vitrinRaf, paket: paketRaf, aks: aksMagaza, kale: kaleMagaza, top: kaleMagaza, ifade: ifadeRaf, kis: kisMagaza, kazi: kaziRaf, takviye: takviyeRaf })[sekme](kok);
+  ({ vitrin: vitrinRaf, paket: paketRaf, aks: aksMagaza, kale: kaleMagaza, top: kaleMagaza, ifade: ifadeRaf, kis: kisMagaza, guc: gucRaf, kazi: kaziRaf, takviye: takviyeRaf })[sekme](kok);
 }
 function vitrinRaf(kok) {
   const g = db.getPack('pack_gunluk'), one = db.data.packs.filter(p => p.category === 'special'), o = one[prog.today() % one.length], D = prog.getDeals();
@@ -177,8 +179,12 @@ function paketRaf(kok) {
 function ifadeRaf(kok) {
   kok.innerHTML = `<h3>İfadeler<small>Maçta tek tuşla göster, Dolap'tan yuvaya koy</small></h3><div class="raf">${db.data.emotes.map(d => { const o = inv.getOwned('emotes', d.id), t = inv.getEquipped().emoteIds.includes(d.id); return urunKart(renk(d.rarity), `<img alt="" src="${ifResim(d.id)}">`, IFD.find(q => q.id === d.id).ad, '', o ? `<button class="bt" disabled>${t ? 'Yuvada' : 'Senin'}</button>` : `<button class="bt al ${rafYeter('emotes', d.id)}" data-if="${d.id}">${rafFiyat('emotes', d.id)}</button>`); }).join('')}</div>`;
 }
+function gucRaf(kok) {
+  kok.innerHTML = `<h3>Süper güçler<small>Her alış ${db.config.powerBuyStock} kullanım hakkı verir, sende yoksa gücü de açar</small></h3><div class="raf">${db.data.powers.slice().sort((a, b) => a.shopCoins - b.shopCoins).map(d => { const o = inv.getOwned('powers', d.id); return urunKart(renk(d.rarity), ikon(d.id), d.name, `<p>${d.description}. ${nad(d.rarity)}.</p>`, `<button class="bt al ${rafYeter('powers', d.id)}" data-gc="${d.id}">${rafFiyat('powers', d.id)}</button>`, `<i class="et ind">${o ? `${o.stock} hak` : 'Kilitli'}</i>`); }).join('')}</div>`;
+}
+function gucAl(id) { const yeni = !inv.getOwned('powers', id); if (!sonuc(store.buyPower(id))) return false; const b = inv.getEquipped().powerIds.indexOf(''); if (yeni && b >= 0) inv.equipPower(b, id); SES.hazir(); bildir(`${db.getPower(id).name}: +${db.config.powerBuyStock} hak${yeni && b < 0 ? '. Dolaptan yuvaya koy' : ''}`, 1); return true; }
 function kaziRaf(kok) {
-  kok.innerHTML = `<h3>Kazı kazan<small>Aynı simgeden 3 tane bulursan ödül senin</small></h3><div class="vtr es">${db.data.scratchCards.map((s, i) => `<div class="vbg" style="--u:${i ? '#4aa0ff' : '#ffb52e'};--a:${i ? '#2a2f9a' : '#a8400c'}"><img src="g/${i ? 'elmas3' : 'sandik'}.webp" alt=""><b>${s.name}</b><p>${BUYUK[s.id]}. Kazanma şansı %${100 - s.outcomes[0].dropRate}.</p>${satDug(s.currency, s.price, `data-kz="${s.id}"`)}</div>`).join('')}</div>`;
+  kok.innerHTML = `<h3>Kazı kazan<small>Aynı simgeden 3 tane bulursan ödül senin</small></h3><div class="vtr es">${db.data.scratchCards.map((s, i) => `<div class="vbg" style="--u:${i ? '#4aa0ff' : '#ffb52e'};--a:${i ? '#2a2f9a' : '#a8400c'}"><img src="g/${i ? 'elmas3' : 'sandik'}.webp" alt=""><b>${s.name}</b><p>${BUYUK[s.id]}. Kazanma şansı %${100 - s.outcomes[0].dropRate}.</p>${satDug(s.currency, s.price, `data-kz="${s.id}"`)}</div>`).join('')}</div><h3>Şans çarkı<small>Boş dilim yok, her çevirişte bir ödül</small></h3><div class="vtr es">${db.data.wheels.map((w, i) => `<div class="vbg" style="--u:${i ? '#4aa0ff' : '#ffb52e'};--a:${i ? '#2a2f9a' : '#a8400c'}"><img src="i/cark${i ? 2 : ''}.webp" alt=""><b>${w.name}</b><p>${CARKY[w.id]}.</p><button class="bt ${i ? 'mv' : 'al'}" data-cr="${w.id}">Çarka git</button></div>`).join('')}</div>`;
 }
 function takviyeRaf(kok) {
   const N = { boost_cift_altin: 'Sonraki maçta kazandığın altın iki katına çıkar.', boost_cift_taraftar: 'Sonraki maçta iki kat taraftar kazanırsın.', boost_ekstra_sure: 'Maça 15 saniye eklenir.', boost_dolu_enerji: 'Maça özel şut enerjin dolu başlarsın.' };
@@ -265,6 +271,8 @@ $('mgR').onclick = e => {
   if (d.ks) { const T = kaleRaf(), n = Math.ceil(T.length / 10); kSay = (kSay + +d.ks + n) % n; kSec = T[kSay * 10].id; magazaCiz(); }
   if (d.kal && sonuc(store.buyItem(rafT(), d.kal))) { SUS[rafT()].tak(d.kal); SES.hazir(); bildir('Satın aldın ve taktın', 1); magazaCiz(); }
   if (d.ktak) { SUS[rafT()].tak(susTak(rafT(), d.ktak) ? '' : d.ktak); SES.sec(); magazaCiz(); }
+  if (d.gc && gucAl(d.gc)) { const y = $('mgR').scrollTop; magazaCiz(); $('mgR').scrollTop = y; }
+  if (d.cr) { carkId = d.cr; git('cark'); }
   if (d.sat && sonuc(store.buyItem('accessories', d.sat))) { inv.equipAccessory(d.sat); SES.hazir(); bildir('Satın aldın ve taktın', 1); magazaCiz(); }
   if (d.tak) { giyili(d.tak) ? inv.unequipAccessory(db.getAccessory(d.tak).slot) : inv.equipAccessory(d.tak); SES.sec(); magazaCiz(); }
   if (d.yuk && sonuc(inv.upgrade('accessories', d.yuk))) { SES.hazir(); magazaCiz(); }
@@ -337,6 +345,28 @@ async function kartCevir(R) {
 }
 $('acO').onclick = () => { acHiz = true; };
 
+/* ---------- Şans çarkı (çizim cark.js) ---------- */
+const CARKY = { wheel_altin: 'Büyük ödül 3.000 altın', wheel_elmas: 'Büyük ödül 150 elmas ya da Süper karakter parçası' };
+let carkId = 'wheel_altin';
+const carkAd = o => o.type === 'coins' ? `${say(o.maxAmount)} altın` : o.type === 'diamonds' ? `${say(o.maxAmount)} elmas` : `${nad(o.rarity)} ${{ character: 'karakter parçası', accessory: 'aksesuar parçası', power: `güç, ${o.maxAmount} hak` }[o.type]}`;
+function carkYaz() {
+  const w = db.getWheel(carkId);
+  $('crS').innerHTML = db.data.wheels.map(q => `<button class="${q.id === carkId ? 'on' : ''}" data-id="${q.id}">${sim(q.currency === 'coins' ? 'altin' : 'elmas')}${q.name}</button>`).join('');
+  $('crL').innerHTML = w.outcomes.slice().sort((a, b) => b.dropRate - a.dropRate).map(o => `<li style="--c:${o.rarity ? renk(o.rarity) : o.type === 'coins' ? '#ffc23a' : '#58c9ff'}"><span>${carkAd(o)}</span><b>%${o.dropRate}</b></li>`).join('');
+  $('crD').innerHTML = satDug(w.currency, w.price, 'id="crB"', `Çevir ${fiyat(w.currency, w.price)}`); $('crB').classList.add('buy');
+}
+SCR.cark = () => { $('crO').hidden = true; kartlar = []; CK.don = null; carkYaz(); ckKur(db.getWheel(carkId)); };
+function carkCevir() {
+  if (CK.don) return; const w = db.getWheel(carkId), c = inv.getBalance('coins'), d = inv.getBalance('diamonds'), r = wheel.spin(carkId); if (!sonuc(r)) return;
+  $('crO').hidden = true; kartlar = []; cuzdan(c - (w.currency === 'coins' ? w.price : 0), d - (w.currency === 'diamonds' ? w.price : 0)); for (const b of $('cark').querySelectorAll('.crP button')) b.disabled = true;
+  SES.tos?.(); ckDon(r.index, () => {
+    const o = w.outcomes[r.index], az = o.dropRate <= 5; az || r.reward.outcome === 'NEW' ? SES.kazan() : SES.hazir();
+    setTimeout(() => { if (ekran !== 'cark' || CK.don) return; cuzdan(); carkYaz(); acN = 1; $('crO').innerHTML = `${odulKart(r.reward)}<div class="sr"><button class="bt al" id="crT">Tamam</button>${satDug(w.currency, w.price, 'id="crY"', `Bir daha ${fiyat(w.currency, w.price)}`)}</div>`; $('crO').hidden = false; kartlar = [...$('crO').querySelectorAll('canvas')].map(canli); requestAnimationFrame(() => requestAnimationFrame(() => $('crO').querySelector('.odK')?.classList.add('acik'))); $('crT').onclick = () => { $('crO').hidden = true; CK.sec = -1; kartlar = []; $('crB').focus(); }; $('crY').onclick = carkCevir; $('crT').focus(); }, RM ? 100 : 750);
+  });
+}
+$('crS').onclick = e => { const b = e.target.closest('button'); if (b && !CK.don) { carkId = b.dataset.id; SCR.cark(); } };
+$('crD').onclick = e => { if (e.target.closest('#crB')) carkCevir(); };
+
 /* ---------- Kazı kazan ---------- */
 let kz = null; const KW = 1050, KH = 480, HW = 350, HH = 160;
 const SYAZI = { altin: 'Altın', kese: 'Bol altın', sandik: 'Hazine', elmas: 'Elmas', aksesuar: 'Aksesuar', karakter: 'Karakter', yildiz: 'Süper' };
@@ -394,7 +424,7 @@ function dolapCiz() {
   else { const s = d.baseStats, k = db.getLevel(o?.level || 1).statMultiplier; y = [['hız', s.speed], ['şut', s.shotPower], ['zıplama', s.jump], ['boyut', s.size]].filter(q => q[1] > 0).map(([a, v]) => `${T === 'characters' ? '' : '+'}${(v * k).toFixed(1).replace('.', ',')} ${a}`).join(', ') + (bonusYaz(d.bonus) ? `. ${bonusYaz(d.bonus)}` : ''); }
   const pr = !o && parca(T, dSec); if (pr) y += `<br>${nad(d.rarity)}. ${pr.need} parçada açılır, ${pr.n} parçan var.`;
   $('dty').innerHTML = (T === 'emotes' ? `<div class="slt" style="flex:none">${e.emoteIds.map((p, i) => `<button class="${i === iSlot ? 'on' : ''}" data-iy="${i}" aria-label="${i + 1}. ifade yuvası"><img alt="" src="${ifResim(p)}"></button>`).join('')}</div>` : '') + (T === 'powers' ? `<div class="slt" style="flex:none">${e.powerIds.map((p, i) => `<button class="${i === gSlot ? 'on' : ''}" data-g="${i}" aria-label="${i + 1}. güç yuvası">${p ? ikon(p) : i + 1}</button>`).join('')}</div>` : '') + `<div><b>${esc(adi(d))}</b><br>${y}</div>` +
-    (!o ? (T === 'accessories' || sus_(T) ? `<button class="bt al ${rafYeter(T, d.id)}" data-al="${d.id}">${rafFiyat(T, d.id)}</button>` : `<span>${T === 'characters' && d.shopDiamonds ? 'Mağazada, Kış özel sekmesinde' : 'Paketlerden çıkar'}</span>`) : ((T === 'accessories' || SUS[T]) && takili(dSec) ? `<button class="bt" data-c="${dSek}">Çıkar</button>` : '') + (m ? `<button class="bt ys ${o.shards < m.shards || !inv.canAfford('coins', m.coins) ? 'az' : ''}" data-y="1">Sv. ${m.level} ${fiyat('coins', m.coins)}</button>` : ''));
+    (T === 'powers' ? `<button class="bt al ${rafYeter(T, d.id)}" data-gc="${d.id}">+${db.config.powerBuyStock} hak ${rafFiyat(T, d.id)}</button>` : '') + (!o ? (T === 'powers' ? '' : T === 'accessories' || sus_(T) ? `<button class="bt al ${rafYeter(T, d.id)}" data-al="${d.id}">${rafFiyat(T, d.id)}</button>` : `<span>${T === 'characters' && d.shopDiamonds ? 'Mağazada, Kış özel sekmesinde' : 'Paketlerden çıkar'}</span>`) : ((T === 'accessories' || SUS[T]) && takili(dSec) ? `<button class="bt" data-c="${dSek}">Çıkar</button>` : '') + (m ? `<button class="bt ys ${o.shards < m.shards || !inv.canAfford('coins', m.coins) ? 'az' : ''}" data-y="1">Sv. ${m.level} ${fiyat('coins', m.coins)}</button>` : ''));
 }
 $('dlS').onclick = e => { const b = e.target.closest('button'); if (b) { dSek = b.dataset.s; dSec = ''; $('izg').scrollTop = 0; dolapCiz(); } };
 $('izg').onclick = e => {
@@ -402,7 +432,7 @@ $('izg').onclick = e => {
   if (inv.getOwned(T, id)) { if (T === 'characters') inv.equipCharacter(id); else if (T === 'accessories') inv.equipAccessory(id); else if (SUS[T]) SUS[T].tak(id); else if (T === 'emotes') { inv.equipEmote(iSlot, id); iSlot = (iSlot + 1) % 4; } else { inv.equipPower(gSlot, id); gSlot = (gSlot + 1) % 3; } SES.sec(); }
   dolapCiz(); $('izg').scrollTop = yer;
 };
-$('dty').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) gSlot = +b.dataset.g; if (b.dataset.iy) iSlot = +b.dataset.iy; if (b.dataset.c) SUS[b.dataset.c] ? SUS[b.dataset.c].tak('') : inv.unequipAccessory(b.dataset.c); if (b.dataset.al && sonuc(store.buyItem(tablo(), b.dataset.al))) { const T = tablo(); SUS[T] ? SUS[T].tak(b.dataset.al) : T === 'emotes' ? inv.equipEmote(iSlot, b.dataset.al) : inv.equipAccessory(b.dataset.al); SES.hazir(); } if (b.dataset.y && sonuc(inv.upgrade(tablo(), dSec))) SES.hazir(); dolapCiz(); };
+$('dty').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.gc) gucAl(b.dataset.gc); if (b.dataset.g) gSlot = +b.dataset.g; if (b.dataset.iy) iSlot = +b.dataset.iy; if (b.dataset.c) SUS[b.dataset.c] ? SUS[b.dataset.c].tak('') : inv.unequipAccessory(b.dataset.c); if (b.dataset.al && sonuc(store.buyItem(tablo(), b.dataset.al))) { const T = tablo(); SUS[T] ? SUS[T].tak(b.dataset.al) : T === 'emotes' ? inv.equipEmote(iSlot, b.dataset.al) : inv.equipAccessory(b.dataset.al); SES.hazir(); } if (b.dataset.y && sonuc(inv.upgrade(tablo(), dSec))) SES.hazir(); dolapCiz(); };
 
 /* ---------- Maça bağlanma ---------- */
 let secT = new Set();

@@ -116,6 +116,11 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - Akış: `kartDagit()` kartları ağızdan yerine uçurur, `kartCevir()` sırayla çevirir. Yırtılma sesi dosya değil, `paTampon()` üretir; hızı parmağın hızına bağlıdır.
 - Parça: karakter ve aksesuar kartı `inventory.addCard` ile parça verir; `unlockShards` (10/15/20/30) dolunca 1. seviyede açılır, artan yükseltmeye kalır. Kart başına `cardShards + seviye - 1`. Başlanmış eşya `config.pieceFocus` oranında öne geçer. Kayıt: `pieces: [{id,n}]`. Mağazadan doğrudan alınan eşya hemen açılır.
 
+## Şans çarkı, güç satışı, normal maç
+- Çark: `itemsData.json` `wheels` (dilim sırası = çizim sırası, oran toplamı 100). `ekonomi/WheelManager.js` sonucu ve ödülü çevirme anında işler; `cark.js` yalnız çizer ve o dilimde durdurur (`ckDon`). Ekran `#cark`, bağlantısı `magaza.js` `carkCevir`. Oranlar ekranda yazar. Menü simgesi `i/cark.webp`, `cark2.webp` çarkın kendi çiziminden alındı.
+- Güç satışı: `powers[].shopCoins`, her alış `config.powerBuyStock` hak (`store.buyPower`). Mağazada "Süper güçler", dolapta güç ayrıntısı.
+- Normal maç: `alt='normal'`, lig maçı kurallarıyla ama puansız. Online'da `OD.dz=1`: ayrı kuyruk, `ranked` gitmez, yarıda bırakma yenilgi sayılmaz.
+
 ## Çizici (`cizici.js`)
 - Telefonda ve bilgisayarda `#oyun` 2B tuval değil, WebGL2 yüzeyidir. `X`, `EKZ.X` olur: tuval komutlarını taklit eden, üçgenleri biriktirip toplu yollayan `Tv`. WebGL2 yoksa `EKZ` boştur, eski yol çalışır (`?eski` ile denenir). Yalnız telefona özel kısıtlar `TEL` ile ayrılır (kademe, seyrek kart yenileme, iki karede bir arka plan, skor tablosu önbelleği).
 - `Tv` yalnız oyunda kullanılan komutları bilir: source-over, lighter, source-atop; gölge/filtre/desen yok. Yeni bir 2B komutu kullanırsan buraya da ekle, yoksa oyun hata verir. Ara tuval gerekiyorsa `cvs` değil `cvsG` (boyu `boyG`).

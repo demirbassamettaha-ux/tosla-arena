@@ -17,7 +17,7 @@ const hsAyni=(()=>{try{const{savedAt,...e}=JSON.parse(localStorage.getItem('tosl
 const hsGoc=({savedAt,...e})=>{if(!hsAyni)return;const h=hsOz({e});if(h!=HSP.d.h){HSP.d.h=h;hsYaz()}};
 const hsTaze=p=>!(p.e.progress?.stats?.matches)&&p.e.characters.length<2&&p.e.accessories.length<2&&!p.e.goals.length&&!(p.e.balls||[]).length&&!(p.e.pieces||[]).length;
 const hsGecer=p=>p&&p.e&&typeof p.e=='object'&&p.e.version===EKO.inv.saves.data.version&&Array.isArray(p.e.characters)&&p.e.characters.length&&p.e.equipped&&Number.isFinite(p.e.coins);
-async function hsKur(){if(HSP.F)return HSP.F;const m=await import('./fb/ayar.js?v=7fdaa1960e');return HSP.F={...m,...await m.kur()}}
+async function hsKur(){if(HSP.F)return HSP.F;const m=await import('./fb/ayar.js?v=155927b176');return HSP.F={...m,...await m.kur()}}
 async function hsOku(){const{iste,auth}=HSP.F,j=await iste(auth,'kayit/'+auth.currentUser.uid);if(!j)return null;let p=null;try{p=JSON.parse(j.fields.d.stringValue)}catch{}return{p,ut:j.updateTime}}
 async function hsYolla(ut,kapan){if(HSP.kpl)return true;// yeni kayıt açılırken eldeki eski kayıt yazılmaz
  const{belgeYaz,auth}=HSP.F,p=hsPaket(),v=await belgeYaz(auth,'kayit/'+auth.currentUser.uid,JSON.stringify(p),ut,kapan);
@@ -59,7 +59,7 @@ function hsCiz(){const d=HSP.d,b=$('aHs');b.hidden=!HSP.ac;if(HSP.ac)b.innerHTML
 SCR.hesap=()=>{hsCiz();hsKur().then(hsCiz).catch(()=>{HSP.not='Bağlantı kurulamadı, internetini kontrol et';hsCiz()})};
 $('hsG').onclick=e=>{const k=e.target.closest('[data-hs]')?.dataset.hs;if(k=='gir')hsGir();if(k=='cik')hsCik();if(k=='cihaz')hsSec(false);if(k=='bulut')hsSec(true);if(k=='vazgec'){HSP.ger=null;try{localStorage.removeItem('tosla-giris')}catch{}hsCiz()}};
 $('aHs').onclick=()=>git('hesap');
-import('./fb/ayar.js?v=7fdaa1960e').then(m=>{if(!m.FB.apiKey||window.claude)return;HSP.ac=true;const bas_=()=>{if(!EKO)return setTimeout(bas_,300);hsCiz();
+import('./fb/ayar.js?v=155927b176').then(m=>{if(!m.FB.apiKey||window.claude)return;HSP.ac=true;const bas_=()=>{if(!EKO)return setTimeout(bas_,300);hsCiz();
  try{if(sessionStorage.getItem('hsYeni')){sessionStorage.removeItem('hsYeni');haber('Hesabındaki kayıt açıldı')}}catch{}
  let z=0;EKO.inv.onChange(()=>{if(!HSP.d)return;clearTimeout(z);const f=()=>{if(ekran=='mac')z=setTimeout(f,5000);else hsEsle(false)};z=setTimeout(f,5000)});
  setTimeout(()=>hsEsle(),1200);if(HSP.ger)hsBekle();setInterval(()=>{if(HSP.sor&&!HSP.sor.gos&&ekran=='menu'&&hsMusait()){HSP.sor.gos=1;git('hesap')}if(HSP.bek&&hsMusait()){const b=HSP.bek;HSP.bek=null;hsUygula(b)}},1500);setInterval(()=>{if(!document.hidden&&ekran!='mac')hsEsle()},9e4);

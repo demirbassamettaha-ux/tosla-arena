@@ -1,4 +1,4 @@
-import { pickWeighted, pickUniform, randomInt } from './WeightedRandom.js?v=7fdaa1960e';
+import { pickWeighted, pickUniform, randomInt } from './WeightedRandom.js?v=155927b176';
 
 /**
  * Mağaza: paket açma, takviye satın alma, elmas bozdurma. DOM bilmez.
@@ -15,8 +15,8 @@ const POOL_TABLES = { character: 'characters', accessory: 'accessories', power: 
 
 export class StoreManager {
   /**
-   * @param {import('./ItemDatabase.js?v=7fdaa1960e').ItemDatabase} db
-   * @param {import('./InventoryManager.js?v=7fdaa1960e').InventoryManager} inventory
+   * @param {import('./ItemDatabase.js?v=155927b176').ItemDatabase} db
+   * @param {import('./InventoryManager.js?v=155927b176').InventoryManager} inventory
    * @param {{random?:()=>number, now?:()=>number}} [options]
    */
   constructor(db, inventory, { random = Math.random, now = Date.now } = {}) {
@@ -114,7 +114,7 @@ export class StoreManager {
 
   /** Raftan doğrudan satın alma: aksesuar, kale ve top altınla, sezon karakteri elmasla. Günün fırsatında `isDeal` indirimi uygular. @param {'characters'|'accessories'|'goals'|'balls'|'emotes'} table */
   getShelfPrice(table, id) {
-    const def = table === 'characters' ? this.db.getCharacter(id) : table === 'goals' ? this.db.getGoal(id) : table === 'balls' ? this.db.getBall(id) : table === 'emotes' ? this.db.getEmote(id) : this.db.getAccessory(id);
+    const def = table === 'characters' ? this.db.getCharacter(id) : table === 'goals' ? this.db.getGoal(id) : table === 'balls' ? this.db.getBall(id) : table === 'emotes' ? this.db.getEmote(id) : table === 'powers' ? this.db.getPower(id) : this.db.getAccessory(id);
     if (!def) return null;
     const currency = table === 'characters' ? 'diamonds' : 'coins', price = table === 'characters' ? def.shopDiamonds : def.shopCoins;
     // günün fırsatı: indirimli fiyat bütün raflarda aynıdır
@@ -122,6 +122,7 @@ export class StoreManager {
   }
 
   buyItem(table, id) {
+    if (table === 'powers') return this.buyPower(id);
     const offer = this.getShelfPrice(table, id);
     if (!offer) return fail('NOT_FOR_SALE');
     if (this.inventory.getOwned(table, id)) return fail('ALREADY_OWNED');
@@ -132,6 +133,16 @@ export class StoreManager {
       if (table === 'balls') return this.inventory.addBall(id);
       if (table === 'emotes') return this.inventory.addEmote(id);
       return table === 'characters' ? this.inventory.addCharacter(id) : this.inventory.addAccessory(id);
+    });
+  }
+
+  /** Süper güç: her alışta config.powerBuyStock kullanım hakkı verir, ilk alış gücü de açar. Tekrar alınabilir. */
+  buyPower(id) {
+    const offer = this.getShelfPrice('powers', id);
+    if (!offer) return fail('NOT_FOR_SALE');
+    return this.inventory.transaction(() => {
+      const payment = this.inventory.spendCurrency(offer.currency, offer.price);
+      return payment.ok ? this.inventory.addPower(id, this.db.config.powerBuyStock) : payment;
     });
   }
 

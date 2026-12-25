@@ -15,6 +15,7 @@ const krkt=(x,i,X,Y,s,d,o={},t=mt)=>{golge(x,X,Y+3*s,82*s,.45);drawChar(x,i,X,Y,
 const zipla=(t,h)=>RM?0:Math.abs(Math.sin(t))*h,topK=(x,X,Y,r,t=mt*2)=>x.drawImage(ballTex(t),X-r,Y-r,r*2,r*2);
 const MODC={
  lig:(x,w,h)=>{const s=h/330,i=EKO?EKO.prog.getLeague().index:0;x.save();x.translate(w*.5,h*.47);ligCiz(x,i,h/215*(1+(RM?0:.015*Math.sin(mt*2))));x.restore()},
+ normal:(x,w,h)=>{const s=h/330,u=(mt*.7)%1,im=GI.kale;if(im){const q=250*s;x.drawImage(im,w-im.width/im.height*q*.86,h-q-4*s,im.width/im.height*q,q)}krkt(x,19,w*.3,h-8*s,s*.92,1);topK(x,w*(.45+.42*Math.min(1,u*1.5)),h*(.5-.34*Math.sin(Math.min(1,u*1.5)*Math.PI*.7)),24*s,mt*6)},
  online:(x,w,h)=>{const s=h/330;krkt(x,3,w*.27,h-8*s,s*.86,1);krkt(x,12,w*.73,h-8*s,s*.86,-1,{},mt+1);topK(x,w*.5,h*.62-zipla(mt*3,h*.3),21*s)},
  macera:(x,w,h)=>{const s=h/330;x.drawImage(GI.sandik||ballTex(0),w*.52,h-150*s,150*s,140*s);krkt(x,8,w*.34,h-8*s,s*.92,1)},
  kupa:(x,w,h)=>{const im=GI.kupa,q=(1+(RM?0:.02*Math.sin(mt*2)))*h*.92;if(im){const W_=im.width/im.height*q;x.save();x.globalCompositeOperation='lighter';gl_(x,'#ffd23f',w/2,h*.45,h*.6,.5);x.restore();x.drawImage(im,w/2-W_/2,h*.5-q/2,W_,q)}},

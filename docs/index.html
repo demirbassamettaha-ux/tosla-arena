@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script>window.SURUM='7fdaa1960e';fetch('surum.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[0-9a-f]{10}$/.test(v)&&v!=SURUM&&!location.search.includes(v))location.replace('?s='+v)}).catch(()=>{})</script>
+<script>window.SURUM='155927b176';fetch('surum.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[0-9a-f]{10}$/.test(v)&&v!=SURUM&&!location.search.includes(v))location.replace('?s='+v)}).catch(()=>{})</script>
 <link rel="icon" href="g/simge.png">
 <title>Tosla Arena</title>
 <meta name="description" content="Tosla Arena, tarayıcıda oynanan kafa futbolu oyunu. 139 karakter, özel şutlar, lig, 30 bölümlük macera, çılgın kurallar ve online maç.">
@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" href="f/tosla.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="g/logo.webp" as="image">
 <meta name="theme-color" content="#0c2a34">
-<link rel="stylesheet" href="stil.css?v=7fdaa1960e">
+<link rel="stylesheet" href="stil.css?v=155927b176">
 </head>
 <body>
 <div id="yuk"><div class="yz0"></div><div class="yis"><i></i><i></i></div><div class="yfl"></div><div class="yko"></div>
@@ -40,6 +40,7 @@ const d=()=>{p.innerHTML='<b>İpucu</b> '+I[n++%6];p.style.animation='none';p.of
   <nav class="yan" aria-label="Mağaza">
     <button class="dk" data-mg="kis" style="--u:#a4f0ff;--a:#2f9fe0"><img src="a/0.webp" alt=""><b>Kış özel</b></button>
     <button class="dk" data-mg="kazi" style="--u:#d3a8ff;--a:#7a3fe0"><img src="g/bpara.webp" alt=""><b>Kazı kazan</b></button>
+    <button class="dk" data-git="cark" style="--u:#ff9d8a;--a:#d8332c"><img src="i/cark.webp" alt=""><b>Şans çarkı</b></button>
     <button class="dk" id="mgB" data-mg="vitrin" style="--u:#ffd95a;--a:#f08a12"><img src="g/sandik.webp" alt=""><b>Mağaza</b></button>
   </nav>
   <div id="kah"><button class="ib" id="kG" aria-label="Önceki karakter"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><div id="kahA"></div><button class="ib" id="kI" aria-label="Sonraki karakter"><svg class="ic" aria-hidden="true"><use href="#i-ileri"/></svg></button></div>
@@ -110,7 +111,7 @@ const d=()=>{p.innerHTML='<b>İpucu</b> '+I[n++%6];p.style.animation='none';p.of
 
 <section id="online" class="ek koyu"><header class="bas"><button class="ib geri" data-git="modlar" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2 lang="en">Online</h2><span class="onDur" id="onDur" role="status"></span></header>
  <div class="onG"><div class="pnl onS"><div class="sah"><canvas id="onBen"></canvas></div><label>Oyuncu adın<input id="onAd" maxlength="14" autocomplete="off" spellcheck="false"></label><div class="onK"><span>Arkadaş kodun<b id="onKod"></b></span><button class="bt kc" id="onKopya">Kopyala</button></div></div>
- <div class="onO"><button class="bt oy oyna" id="onHizli"><svg class="dud" aria-hidden="true"><use href="#i-dud"/></svg>Hızlı maç</button><p id="onAra" role="status"></p><button class="bt mv buy" id="onKur">Lobi kur</button><form id="onF"><input id="onGir" maxlength="7" placeholder="Lobi kodu" aria-label="Lobi kodu" autocomplete="off" spellcheck="false"><button class="bt" id="onKat">Katıl</button></form><p id="onYok" class="uy" hidden>Online bu görünümde açılamadı. Diğer modlar her yerde çalışır.</p></div>
+ <div class="onO"><button class="bt oy oyna" id="onHizli"><svg class="dud" aria-hidden="true"><use href="#i-dud"/></svg>Hızlı maç</button><button class="bt mv buy" id="onNormal">Normal maç</button><p id="onAra" role="status"></p><button class="bt mv buy" id="onKur">Lobi kur</button><form id="onF"><input id="onGir" maxlength="7" placeholder="Lobi kodu" aria-label="Lobi kodu" autocomplete="off" spellcheck="false"><button class="bt" id="onKat">Katıl</button></form><p id="onYok" class="uy" hidden>Online bu görünümde açılamadı. Diğer modlar her yerde çalışır.</p></div>
  <div class="pnl onR"><form id="onAF"><input id="onArk" maxlength="8" placeholder="Arkadaş kodu" aria-label="Arkadaş kodu" autocomplete="off" spellcheck="false"><button class="bt ys">Ekle</button></form><div id="onL"></div></div></div></section>
 
 <section id="lobi" class="ek koyu"><header class="bas"><button class="ib geri" id="lbCik" aria-label="Lobiden çık"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2>Lobi</h2><div class="lbK" id="lbK">Lobi kodu <b id="lbKod"></b><button class="bt kc" id="lbKopya">Kopyala</button></div></header>
@@ -124,6 +125,7 @@ const d=()=>{p.innerHTML='<b>İpucu</b> '+I[n++%6];p.style.animation='none';p.of
 <section id="magaza" class="ek koyu"><header class="bas"><button class="ib geri" data-git="menu" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2>Mağaza</h2><div class="cuz" data-cuz></div></header><div class="mg"><nav class="ray" id="mgS" aria-label="Raflar"></nav><div id="mgR"></div></div></section>
 <section id="dolap" class="ek koyu"><header class="bas"><button class="ib geri" data-git="menu" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2>Dolap</h2><div class="cuz" data-cuz></div></header><div class="mg dl"><div class="pnl ben" id="ben"></div><div class="sag"><div class="skm" id="dlS"></div><div class="izg" id="izg"></div><div class="pnl dty" id="dty"></div></div></div></section>
 <section id="ac" class="ek koyu"><canvas id="acA" aria-hidden="true"></canvas><div id="acO"></div><canvas id="acP" role="button" tabindex="0" aria-label="Paketi yırt"></canvas><div class="sr" id="acB"></div></section>
+<section id="cark" class="ek koyu"><header class="bas"><button class="ib geri" data-git="menu" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-geri"/></svg></button><h2>Şans çarkı</h2><div class="cuz" data-cuz></div></header><div class="crG"><div class="crW"><canvas id="crC" role="img" aria-label="Şans çarkı"></canvas></div><div class="pnl crP"><div class="crS" id="crS"></div><ul id="crL"></ul><div id="crD"></div></div></div><div id="crO" hidden></div></section>
 <section id="kazi" class="ek koyu"><div class="kzz"><img id="kazT_" src="g/t_kazi.webp" alt="Kazı Kazan"><div class="blt"><b id="kazB"></b><p id="kazP"></p><div id="kazK"><canvas id="kazA"></canvas><canvas id="kazU"></canvas></div></div><img id="kazC" src="g/bpara.webp" alt=""><div id="kazR"></div><div class="sr" id="kazD"></div></div></section>
 
 <aside id="antP" class="pnl" hidden></aside>
@@ -133,6 +135,6 @@ const d=()=>{p.innerHTML='<b>İpucu</b> '+I[n++%6];p.style.animation='none';p.of
 <div id="bild" role="status"></div>
 <div id="gcs" aria-hidden="true"><i></i></div>
 
-<script src="data.js?v=7fdaa1960e"></script><script src="cizici.js?v=7fdaa1960e"></script><script src="ses.js?v=7fdaa1960e"></script><script src="canlan.js?v=7fdaa1960e"></script><script src="gfx.js?v=7fdaa1960e"></script><script src="kar100.js?v=7fdaa1960e"></script><script src="ruzgar.js?v=7fdaa1960e"></script><script src="sahne.js?v=7fdaa1960e"></script><script src="grafik.js?v=7fdaa1960e"></script><script src="ag.js?v=7fdaa1960e"></script><script src="oyuncu.js?v=7fdaa1960e"></script><script src="bot.js?v=7fdaa1960e"></script><script src="tekrar.js?v=7fdaa1960e"></script><script src="oyun.js?v=7fdaa1960e"></script><script src="hud.js?v=7fdaa1960e"></script><script src="simgeler.js?v=7fdaa1960e"></script><script src="ui.js?v=7fdaa1960e"></script><script src="modlar.js?v=7fdaa1960e"></script><script src="ilerleme.js?v=7fdaa1960e"></script><script src="paket.js?v=7fdaa1960e"></script><script src="ara.js?v=7fdaa1960e"></script><script src="dokun.js?v=7fdaa1960e"></script><script src="duzen.js?v=7fdaa1960e"></script><script src="baglan.js?v=7fdaa1960e"></script><script src="online.js?v=7fdaa1960e"></script><script src="masa.js?v=7fdaa1960e"></script><script src="hesap.js?v=7fdaa1960e"></script><script type="module" src="magaza.js?v=7fdaa1960e"></script>
+<script src="data.js?v=155927b176"></script><script src="cizici.js?v=155927b176"></script><script src="ses.js?v=155927b176"></script><script src="canlan.js?v=155927b176"></script><script src="gfx.js?v=155927b176"></script><script src="kar100.js?v=155927b176"></script><script src="ruzgar.js?v=155927b176"></script><script src="sahne.js?v=155927b176"></script><script src="grafik.js?v=155927b176"></script><script src="ag.js?v=155927b176"></script><script src="oyuncu.js?v=155927b176"></script><script src="bot.js?v=155927b176"></script><script src="tekrar.js?v=155927b176"></script><script src="oyun.js?v=155927b176"></script><script src="hud.js?v=155927b176"></script><script src="simgeler.js?v=155927b176"></script><script src="ui.js?v=155927b176"></script><script src="modlar.js?v=155927b176"></script><script src="ilerleme.js?v=155927b176"></script><script src="paket.js?v=155927b176"></script><script src="cark.js?v=155927b176"></script><script src="ara.js?v=155927b176"></script><script src="dokun.js?v=155927b176"></script><script src="duzen.js?v=155927b176"></script><script src="baglan.js?v=155927b176"></script><script src="online.js?v=155927b176"></script><script src="masa.js?v=155927b176"></script><script src="hesap.js?v=155927b176"></script><script type="module" src="magaza.js?v=155927b176"></script>
 </body>
 </html>

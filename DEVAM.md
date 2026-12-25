@@ -167,6 +167,13 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - Rakip arama (`ara.js`): `AR.hal` ara → dur → bul. Zemin `hizZemin` (iki yarım, hız çizgileri), ad hapı `kunye_`. Bota karşı `aramaBasla()`, online hızlı maçta `aramaOnline()`; ikisi de aynı ekran. Online'da lobi arka planda kurulur, rakip `onRakipAl()` ile karta gelir, maç iki tarafta da kart gösterilince başlar (`araBitti`, `macYukle`).
 - Telefonda menü çiziminde ışık, işaret ve toz sayısı azdır (`TEL`), hız için.
 
+## 500 temalı aksesuar (`aks500.js`, `araclar/aks500/`)
+- No 176-675: 25 tema (`TEMA5`) x 20 parça (yer başına 4). Kimlik `acc_<tema>_<yer>_<model>`; `RES[id].tm` tema sırası, mağazadaki tema şeridi bununla süzer.
+- Üretim `araclar/aks500/`: `tema.cjs` (renk, süs, yüzey), `model.cjs` (yer başına 20 model), `liste.cjs` (hangi parça, ad, nadirlik), `cizim.cjs` (resim), `noktalar.cjs` (tutunma noktaları), `paketle.py` (webp + `AK5` tablosu), `ekonomi.cjs` (`itemsData.json` satırları). Yalnız bir parçayı değiştirmek için `node cizim.cjs <ham> <no>`, sonra `paketle.py <ham>`. Ham resimler depoda değildir.
+- `AK5` satırları elle değiştirilmez. Oturma ayarı `aks500.js` sonundaki kayıt döngüsündedir (`d` kaydırma, `f` boy, `w` kuyruk boyu).
+- Canlanma: `AN5[n]` yüzey (canlan.js `yuz`), `PER5` pervane, `IS[id]` parçacık (`PA5`), `GC5` gözlük camı.
+- Aksesuar resimleri istendikçe yüklenir, bellekte son kullanılan `AIL` tanesi kalır (`aimTemiz`).
+
 ## Ekran tuşlarını yerleştirme (`duzen.js`)
 - Ayarlar ya da mola > "Ekran tuşlarını yerleştir". Yer ekranın oranı olarak saklanır: `A.dkd={b:{tuş:[x,y,boy]},op}`. Dokunulmayan tuş `dokun.js` `DT`/`DTU` yerinde kalır; yeri `dkYer(tuş)` verir. Hazır düzenler: Standart, Solak, Büyük.
 - Kayıt bu cihazda durur, hesaba gitmez (her telefonun ekranı ayrı).

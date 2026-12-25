@@ -1,13 +1,13 @@
 /* Ekonomi sınıfları (ekonomi/) ile oyun ekranları arasındaki köprü. Bütün DOM işi burada; mantık sınıfları DOM bilmez. */
-import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=66c40e951e';
-import { SaveManager } from './ekonomi/SaveManager.js?v=66c40e951e';
-import { InventoryManager } from './ekonomi/InventoryManager.js?v=66c40e951e';
-import { StoreManager } from './ekonomi/StoreManager.js?v=66c40e951e';
-import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=66c40e951e';
-import { MatchRewards } from './ekonomi/MatchRewards.js?v=66c40e951e';
-import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=66c40e951e';
-import { WheelManager } from './ekonomi/WheelManager.js?v=66c40e951e';
-import { Progression } from './ekonomi/Progression.js?v=66c40e951e';
+import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=7c16f6b1c0';
+import { SaveManager } from './ekonomi/SaveManager.js?v=7c16f6b1c0';
+import { InventoryManager } from './ekonomi/InventoryManager.js?v=7c16f6b1c0';
+import { StoreManager } from './ekonomi/StoreManager.js?v=7c16f6b1c0';
+import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=7c16f6b1c0';
+import { MatchRewards } from './ekonomi/MatchRewards.js?v=7c16f6b1c0';
+import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=7c16f6b1c0';
+import { WheelManager } from './ekonomi/WheelManager.js?v=7c16f6b1c0';
+import { Progression } from './ekonomi/Progression.js?v=7c16f6b1c0';
 
 const db = await ItemDatabase.load('ekonomi/itemsData.json');
 const inv = new InventoryManager(db, new SaveManager());
@@ -22,7 +22,7 @@ const urls = {}, SIMG = { altin: 'g/para.webp', elmas: 'g/gem.webp', kese: 'g/yi
 const HATA = { NOT_ENOUGH_COINS: 'Altın yetmiyor', NOT_ENOUGH_DIAMONDS: 'Elmas yetmiyor', NOT_ENOUGH_SHARDS: 'Parça yetmiyor', ON_COOLDOWN: 'Paket henüz hazır değil' };
 const statTr = s => ({ hiz: s.speed, zip: s.jump, sut: s.shotPower, den: s.size });
 const eqOf = e => ({ g: e.glassesId, h: e.hatId, s: e.shoesId, t: e.tailId, y: e.collarId, k: e.goalId || undefined, b: e.ballId || undefined });
-const aksGor = (id, sinif = '') => RES[id] ? `<img alt="" class="${sinif}" src="a/${RES[id].n}.webp">` : `<canvas data-t="accessory" data-id="${id}"></canvas>`;
+const aksGor = (id, sinif = '') => RES[id] ? `<img alt="" loading="lazy" decoding="async" class="${sinif}" src="a/${RES[id].n}.webp">` : `<canvas data-t="accessory" data-id="${id}"></canvas>`;
 const bonusYaz = b => [['coinMultiplier', 'altın'], ['fanMultiplier', 'taraftar'], ['xpMultiplier', 'XP']].filter(([k]) => b[k] > 1.0001).map(([k, t]) => `+%${Math.round((b[k] - 1) * 100)} ${t}`).join(', ');
 const fiyat = (cur, n) => cur === 'free' ? 'Ücretsiz' : `<span class="pr">${sim(cur === 'coins' ? 'altin' : 'elmas')}${say(n)}</span>`;
 const gucVer = (id, level, stok) => { const d = db.getPower(id); return { id, ad: d.name, tur: d.category, lv: d.levels.find(l => l.level === level), stok }; };
@@ -191,7 +191,7 @@ function takviyeRaf(kok) {
   kok.innerHTML = `<h3>Takviyeler<small>Serbest maç ve kupada, karakter seçerken aç</small></h3><div class="raf">${db.data.boosters.map(b => { const v = inv.getOwned('boosters', b.id)?.count || 0; return urunKart('#8a6cf0', `<img alt="" src="${odulIk({ type: 'booster', id: b.id })[0]}">`, b.name, `<p>${N[b.id]}</p>`, satDug('coins', b.coinPrice, `data-tk="${b.id}"`), v ? `<i class="et ind">×${v}</i>` : ''); }).join('')}</div><h3>Elmas bozdur<small>Elmasını altına çevir</small></h3><div class="raf">${db.data.currencyExchange.map((x, i) => urunKart('#3f8bf0', sim(['altin', 'kese', 'sandik'][i]), x.name, `<p>${say(x.coins)} altın</p>`, satDug('diamonds', x.diamonds, `data-dv="${x.id}"`))).join('')}</div>`;
 }
 /* ---------- Aksesuar rafı ---------- */
-let aSlot = 'hepsi', aSay = 0, aSec = '';
+let aSlot = 'hepsi', aSay = 0, aSec = '', aTema = -1, aKay = 0;
 const AT = [['hepsi', 'Hepsi'], ['hat', 'Şapka'], ['shoes', 'Krampon'], ['tail', 'Kuyruk'], ['collar', 'Yaka'], ['glasses', 'Gözlük']];
 const IK_ = { al: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l3 11h10l3-8H7"/><circle cx="9.500" cy="19.500" r="1.400" fill="#fff"/><circle cx="17" cy="19.500" r="1.400" fill="#fff"/></svg>' };
 const statYaz = (d, k = 1, arti = '+') => { const s = d.baseStats; return [['hız', s.speed], ['şut', s.shotPower], ['zıplama', s.jump], ['boyut', s.size]].filter(q => q[1] > 0).map(([a, v]) => `${arti}${(v * k).toFixed(1).replace('.', ',')} ${a}`).join(', '); };
@@ -207,11 +207,12 @@ function aksDugme(d) {
 const deneEq = d => ({ ...eqOf(inv.getEquipped()), ...(d ? { [SLOT[d.slot][1]]: d.id } : {}) });
 const canliAks = kok => [...kok.querySelectorAll('.ak canvas')].map(canli);
 // son gelenler rafın başında
-const aksRaf = () => { const L = db.data.accessories.filter(a => aSlot === 'hepsi' || a.slot === aSlot), y = a => a.imageId > 165 ? 2 : a.imageId > 85 ? 1 : 0; return L.map(a => [a, y(a)]).sort((a, b) => b[1] - a[1]).map(q => q[0]); };
+const aksRaf = () => { const L = db.data.accessories.filter(a => (aSlot === 'hepsi' || a.slot === aSlot) && (aTema < 0 || RES[a.id]?.tm === aTema)), y = a => a.imageId > 175 ? 3 : a.imageId > 165 ? 2 : a.imageId > 85 ? 1 : 0; return L.map(a => [a, y(a)]).sort((a, b) => b[1] - a[1]).map(q => q[0]); };
 function aksMagaza(kok) {
   const T = aksRaf(), ns = Math.ceil(T.length / 10); aSay = clamp(aSay, 0, ns - 1); const L = T.slice(aSay * 10, aSay * 10 + 10);
   if (!T.some(a => a.id === aSec)) aSec = L[0].id; const d = db.getAccessory(aSec), k = db.getLevel(inv.getOwned('accessories', aSec)?.level || 1).statMultiplier;
-  kok.innerHTML = `<div class="dkn"><div class="pnl den"><div class="sah"><canvas></canvas></div><b>${esc(d.name)}</b><p>${nad(d.rarity)}. ${statYaz(d, k)}${bonusYaz(d.bonus) ? '. ' + bonusYaz(d.bonus) : ''}</p>${aksDugme(d)}</div><div class="sag"><div class="alt2 skm">${AT.map(([s, a]) => `<button class="${s === aSlot ? 'on' : ''}" data-as="${s}">${a}</button>`).join('')}<span>${ns > 1 ? `<button class="ib" data-sy="-1" aria-label="Önceki sayfa">${ik('geri')}</button>${aSay + 1}/${ns}<button class="ib" data-sy="1" aria-label="Sonraki sayfa">${ik('ileri')}</button>` : ''}</span></div><div class="akg">${L.map(aksKart).join('')}</div></div></div>`;
+  kok.innerHTML = `<div class="dkn"><div class="pnl den"><div class="sah"><canvas></canvas></div><b>${esc(d.name)}</b><p>${nad(d.rarity)}. ${statYaz(d, k)}${bonusYaz(d.bonus) ? '. ' + bonusYaz(d.bonus) : ''}</p>${aksDugme(d)}</div><div class="sag"><div class="alt2 skm">${AT.map(([s, a]) => `<button class="${s === aSlot ? 'on' : ''}" data-as="${s}">${a}</button>`).join('')}<span>${ns > 1 ? `<button class="ib" data-sy="-1" aria-label="Önceki sayfa">${ik('geri')}</button>${aSay + 1}/${ns}<button class="ib" data-sy="1" aria-label="Sonraki sayfa">${ik('ileri')}</button>` : ''}</span></div><div class="tmS">${[['', 'Tümü', 0, '#5b86c9', '#a9c8ff'], ...TEMA5].map((q, i) => `<button class="${i - 1 === aTema ? 'on' : ''}" data-tm="${i - 1}" style="--c:${q[3]};--a:${q[4]}"><i></i>${q[1]}</button>`).join('')}</div><div class="akg">${L.map(aksKart).join('')}</div></div></div>`;
+  const ts = kok.querySelector('.tmS'); ts.scrollLeft = aKay; ts.onscroll = () => aKay = ts.scrollLeft; ts.onwheel = e => { if (!e.deltaX) { ts.scrollLeft += e.deltaY; e.preventDefault(); } };
   kartlar = [[kok.querySelector('.den canvas'), EKO.secili(), 1, 1, { eq: deneEq(d) }], ...canliAks(kok)];
 }
 /* ---------- Kale rafı ---------- */
@@ -264,6 +265,7 @@ $('mgS').onclick = e => { const b = e.target.closest('button'); if (b) { sekme =
 $('mgR').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.ak) { aSec = d.ak; SES.sec(); magazaCiz(); }
+  if (d.tm) { aTema = +d.tm; aSay = 0; aSec = ''; SES.sec(); magazaCiz(); }
   if (d.as) { aSlot = d.as; aSay = 0; aSec = ''; magazaCiz(); }
   if (d.sy) { const n = Math.ceil(aksRaf().length / 10); aSay = (aSay + +d.sy + n) % n; aSec = ''; const T = aksRaf(); aSec = T[aSay * 10].id; magazaCiz(); }
   if (d.ks_) { kSec = d.ks_; SES.sec(); magazaCiz(); }

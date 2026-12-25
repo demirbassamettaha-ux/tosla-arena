@@ -245,8 +245,10 @@ const tepeY=(i,E)=>{const r=E&&RES[E.h],im=r&&aim(r.n);if(!im)return 0;const q=y
 
 /* ================= RESİMLİ AKSESUARLAR (a/<no>.webp) =================
    Çizim sırası: kuyruk → açık şapkanın arkası → karakter → krampon → yaka → kafa → şapka. Yaka ve krampon böylece çenenin altında kalır. */
-const AIM={};
-function aim(n){if(AIM[n]!==undefined)return AIM[n];AIM[n]=null;fetch('a/'+n+'.webp').then(r=>r.blob()).then(b=>{const im=new Image();im.onload=()=>AIM[n]=im;im.src=URL.createObjectURL(b)}).catch(()=>{delete AIM[n]});return null}
+// aksesuar resimleri istendikçe yüklenir; bellekte en son kullanılan AIL tanesi kalır (telefonda az)
+const AIM={},AIL=TEL?56:140;
+function aimTemiz(){const L=Object.keys(AIM).filter(k=>AIM[k]);if(L.length<=AIL)return;const t=performance.now()-5000;for(const k of L.sort((a,b)=>AIM[a].son-AIM[b].son).slice(0,L.length-AIL)){const im=AIM[k];if(im.son>t)break;delete AIM[k];delete GOL_[k];aksSil(im);URL.revokeObjectURL(im.src)}}
+function aim(n){const v=AIM[n];if(v!==undefined){if(v)v.son=performance.now();return v}AIM[n]=null;fetch('a/'+n+'.webp').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{const im=new Image();im.onload=()=>{im.son=performance.now();AIM[n]=im;aimTemiz()};im.onerror=()=>setTimeout(()=>delete AIM[n],1500);im.src=URL.createObjectURL(b)}).catch(()=>setTimeout(()=>delete AIM[n],1500));return null}
 const R_=(n,yer,o)=>({n,yer,...o}),hazir_=r=>{const a=aim(r.n),b=!r.o||aim(r.n+'f'),d=!r.agiz||aim(r.n+'b');return a&&b&&d};
 /* b: resimde karaktere oturan iki uç (piksel: sol x,y, sağ x,y) · o: ayrı ön katmanı var · f: ek ölçek · d: kaydırma · goz: göz hizasına oturur · tam: bütün başı kaplar · bas: saçı silmez */
 const RES={
@@ -456,7 +458,7 @@ function resCiz(c,i,P,t,r,on,gol){const im=aim(on=='b'?r.n+'b':on&&r.o?r.n+'f':r
   if(y=='g')c.translate((P.yx||0)*4.6,(P.yy||0)*3.3+clamp((P.ly||0)*1.6,-2,2));else if(!r.tam)c.translate((P.yx||0)*1.2,clamp((P.ly||0)*2.2,-2.6,1.2))}
  c.translate(q.cx,q.cy);c.rotate(q.A);c.scale(q.s,q.s*(q.k||1));const G_=gol&&golgeIm(on=='b'?r.n+'b':on&&r.o?r.n+'f':r.n);if(G_)sirala(c,c=>{c.globalCompositeOperation='source-atop';c.globalAlpha=.66;c.drawImage(G_,-q.mx-40,-q.my-40+gol/q.s);c.globalCompositeOperation='source-over';c.globalAlpha=1});
  let o;if(y=='s'){const f=(x,Y)=>{const a=Math.cos(-q.A)/q.s,b=Math.sin(-q.A)/q.s,u=x-q.cx,v=Y-q.cy;return[u*a-v*b+q.mx,u*b+v*a+q.my]};o={burun:[...f(160,300),...f(212,300)]}}
- const G=y=='g';if(G)sirala(c,c=>{c.save();c.beginPath();c.rect(Math.min((KAFA[CH[i].no][0]+19-q.cx)/q.s,r.n>165?72-q.mx:9e3),-900,2400,1800);c.clip()});
+ const G=y=='g';if(G)sirala(c,c=>{c.save();c.beginPath();c.rect(Math.min((KAFA[CH[i].no][0]+19-q.cx)/q.s,r.sx!=null?r.sx-q.mx:r.n>165?72-q.mx:9e3),-900,2400,1800);c.clip()});
  aksCiz(c,im,r.n,P,t,-q.mx,-q.my,o);if(G)sirala(c,c=>{if(!P.still&&GZC[r.n]){c.translate(-q.mx,-q.my);gozCam(c,r.n,t)}c.restore()});c.restore()}
 function kuyrukCiz(c,i,P,t,r){const im=aim(r.n),w=r.w,h=w*im.height/im.width;c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX,-AY);c.translate(84+(P.hx||0)*.4+(r.d?r.d[0]:0),258+(P.hy||0)*.5+(r.d?r.d[1]:0));const k=KEK[r.n],ln=P.lag||0,l2=P.l2||0,ly=P.ly||0,sr=-ln*.7-l2*.5-ly*.55;
  c.rotate(r.don?t*r.don:r.a+Math.sin(t*2.1+i)*.045+sr*.13+(P.sa||0)*.18);if(r.don){const z=1+.05*Math.sin(t*2.6);c.scale(z,z)}if(r.f)c.scale(-1,1);const s=w/im.width;c.scale(s,s);

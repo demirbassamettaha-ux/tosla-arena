@@ -1,0 +1,8 @@
+// 500 parçanın mağaza satırlarını site/ekonomi/itemsData.json içine yazar (varsa yeniler): node ekonomi.cjs
+const fs=require('fs'),{P}=require('./liste.cjs'),F=__dirname+'/../../site/ekonomi/itemsData.json',d=JSON.parse(fs.readFileSync(F,'utf8')),A={h:['jump','shotPower','size'],s:['speed','shotPower','jump'],t:['speed','size','jump'],y:['size','speed','jump'],g:['shotPower','jump','speed']},B=['coinMultiplier','fanMultiplier','xpMultiplier'];
+const Q={common:[300,.2,.1,0,[1,1,1]],rare:[800,.5,.3,0,[1.03,1.01,1.01]],legendary:[2000,.9,.6,0,[1.06,1.03,1.03]],super:[4000,1.5,.9,0,[1.1,1.05,1.05]]};
+const L=P.map(p=>{const[f,a,b,c,m]=Q[p.q],s={speed:0,jump:0,shotPower:0,size:0},K=A[p.y],i=p.n%2,b_={};s[K[0]]=a;s[K[1+i]]=b;const r=p.n%3;B.forEach((k,j)=>b_[k]=m[(j+r)%3]);return{id:p.id,name:p.ad,slot:p.slot,rarity:p.q,season:'',imageId:p.n,shopCoins:f,assetKey:`a/${p.n}.webp`,baseStats:s,bonus:b_}});
+const H=new Set(d.accessories.filter(a=>a.imageId<176||a.imageId>675).map(a=>a.name));for(const a of L)if(H.has(a.name))console.log('ayni ad',a.name);
+// dosyanın düzeni korunur: her parça tek satır, aksesuar dizisinin sonunda
+let t=fs.readFileSync(F,'utf8').split('\n').filter(s=>!/"imageId":(17[6-9]|1[89]\d|[2-5]\d\d|6[0-6]\d|67[0-5]),/.test(s));const a=t.findIndex(s=>/^\s*"accessories": \[/.test(s));let b=a+1;while(!/^\s*\],?\s*$/.test(t[b]))b++;
+const gir=t[b-1].match(/^\s*/)[0];t[b-1]=t[b-1].replace(/,?\s*$/,',');t.splice(b,0,...L.map((x,i)=>gir+JSON.stringify(x)+(i<L.length-1?',':'')));t=t.join('\n');fs.writeFileSync(F,t);console.log(JSON.parse(t).accessories.length,'aksesuar');

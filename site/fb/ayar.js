@@ -1,5 +1,5 @@
 // Firebase projesi. Bunlar gizli anahtar değildir (her web sayfasında açık durur); koruma araclar/firestore.rules içindedir.
-export const FB={apiKey:'',authDomain:'tosla-arena-6a890.firebaseapp.com',projectId:'tosla-arena-6a890',appId:'1:264752783099:web:5c91690afbff4b99ae9a5e'};
+export const FB={apiKey:'AIzaSyCCqQ-mFEEBpZttqRhsspyFDPWrmJFWmA0',authDomain:'tosla-arena-6a890.firebaseapp.com',projectId:'tosla-arena-6a890',appId:'1:264752783099:web:5c91690afbff4b99ae9a5e'};
 export const KOK=()=>`${FB.emu?'http://127.0.0.1:8088':'https://firestore.googleapis.com'}/v1/projects/${FB.projectId}/databases/(default)/documents`;
 let ist;
 export const kur=()=>ist||=(async()=>{

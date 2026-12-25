@@ -105,13 +105,17 @@ function arkaPlan(T,s){const q=Math.min(dpr,(HAFIF?1100:1672)/vw),w=vw*q|0,h=vh*
  const[A_,c]=AP.a;if(AP.T==T&&AP.n++%(HAFIF||TEL?3:2))return A_;AP.T=T;c.setTransform(s*q,0,0,s*q,(vw-W*s)/2*q,(vh-H*s)*q);drawArena(c,T,mt,0);return A_}
 function karYag(s,t){X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);const L=-(vw-W*s)/2/s;for(let k=0;k<130;k++){const h=(k*.618)%1,z_=.5+((k*.37)%1),y=((t*(38+z_*60)+h*3000)%860)-60;X.fillStyle=`rgba(255,255,255,${.35+z_*.35})`;X.beginPath();X.arc(L+((h*7919+Math.sin(t*.8+k)*22+k*97)%(vw/s)),y,1.4+z_*2.6,0,TAU);X.fill()}}
 // başın üst sınırı (sprite birimi): top buraya konar
-const UST={0:258,1:285,2:272,3:282,4:260,5:282,6:276,7:270,8:285,9:276,10:248,11:247,12:248,13:256,14:260,15:285,16:262,17:276,18:258,19:285,20:276,21:270,22:262,23:247,24:262,25:272,26:262,27:278,28:252,29:280,30:248,32:270,33:248,35:276,36:270,37:256,38:262,39:285,40:285,41:290};
+const UST={0:258,1:285,2:272,3:282,4:260,5:282,6:276,7:270,8:285,9:276,10:248,11:247,12:248,13:256,14:260,15:285,16:262,17:276,18:258,19:285,20:276,21:270,22:262,23:247,24:262,25:272,26:262,27:278,28:252,29:280,30:248,32:270,33:248,35:276,36:270,37:256,38:262,39:285,40:285,41:290,...UST1};
 // Kartlar sırayla yenilenir: ekran açılırken hepsi, sonra her karede bir bölümü. Kilitli kart bir kez çizilir.
 let KRS=[],ki=0;const KRD=new WeakSet;
 const kartHazir=k=>KRD.has(k)&&k[0].width==(k[0].clientWidth*Math.min(2,devicePixelRatio||1)|0);
-function kartCiz(){const n=kartlar.length;if(!n)return;let L=kartlar;if(KRS==kartlar){const a=HAFIF||EKZ&&TEL?1:Math.ceil(n/(ekran=='menu'||ekran=='modlar'||ekran=='cilgin'?3:5));L=[];for(let j=0;j<n&&L.length<a;j++){const k=kartlar[ki=(ki+1)%n];if(!kartHazir(k))L.push(k)}for(const k of kartlar)if(k.hep&&!L.includes(k)&&(!TEL||ki&1))L.push(k)}else KRS=kartlar;
- for(const kr of L){const[c,i,q,d,ek]=kr;if(typeof i=='function'){i(c);continue}const w=c.clientWidth,h=c.clientHeight;if(!w)continue;if(ekran=='dolap'){const b=c.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)continue}const e=Math.min(2,devicePixelRatio||1),nw=w*e|0,nh=h*e|0;if(c.width!=nw||c.height!=nh){c.width=nw;c.height=nh}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,nw,nh);const z=ek&&ek.z,s=z?Math.min(nw,nh)/z[2]:Math.min(nw/250,nh/(ek&&ek.eq?352:318))*(d<0||c.parentNode.classList.contains('tar')?1:.98),ust=c.parentNode.matches(':hover,:focus-visible');const X0=z?nw/2+(AX-z[0])*s*d:nw/2,Y0=z?nh/2+(AY-z[1])*s:nh-10*s;
-  if(!z)golge(x,X0,Y0+2*s,84*s,.5);const P=idle(mt,i);if(ek)P.eq=ek.eq;const kb=!z&&P.eq&&RES[P.eq.h]&&RES[P.eq.h].agiz;if(z){P.hx=P.hy=0;P.ha=0;P.qx=P.qy=1}if(ust&&!z){const z=Math.abs(Math.sin(mt*7));P.hy-=z*10;P.sy=-z*7;P.sa=-z*.2;P.te=-(1-z)*.25;P.lo=.6;P.ce=.5;P.br=.9;P.ly=Math.cos(mt*14)*.8;P.lag+=Math.sin(mt*7)*.6}if(drawChar(x,i,X0+(kb?14*s*d:0),Y0,kb?s*.82:s,d,P,mt)&&c.closest('.kilit,.yok'))KRD.add(kr);else sus(x,CH[i],X0,Y0,s,mt,d)}}
+const KRC=new WeakSet,kartGor=k=>{const b=k[0].getBoundingClientRect();return b.width&&b.bottom>-60&&b.top<innerHeight+60&&b.right>-60&&b.left<innerWidth+60};// ekranda görünen kart
+function kartCiz(){const n=kartlar.length;if(!n)return;const yeni=KRS!=kartlar;KRS=kartlar;const a=HAFIF||EKZ&&TEL?1:Math.min(6,Math.ceil(n/(ekran=='menu'||ekran=='modlar'||ekran=='cilgin'?3:5))),ilk=yeni?TEL?6:14:TEL?2:5;let L=[];
+ // önce hiç çizilmemiş görünen kartlar, sonra sırayla yenileme
+ for(const k of kartlar){if(L.length>=ilk)break;if(!KRC.has(k)&&kartGor(k))L.push(k)}
+ if(!L.length){for(let j=0;j<n&&L.length<a;j++){const k=kartlar[ki=(ki+1)%n];if(!kartHazir(k)&&kartGor(k))L.push(k)}}for(const k of kartlar)if(k.hep&&!L.includes(k)&&(!TEL||ki&1))L.push(k);
+ for(const kr of L){const[c,i,q,d,ek]=kr;if(typeof i=='function'){i(c);KRC.add(kr);continue}const w=c.clientWidth,h=c.clientHeight;if(!w)continue;if(!sprite(i).img)continue;const e=Math.min(2,devicePixelRatio||1),nw=w*e|0,nh=h*e|0;if(c.width!=nw||c.height!=nh){c.width=nw;c.height=nh}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,nw,nh);const z=ek&&ek.z,s=z?Math.min(nw,nh)/z[2]:Math.min(nw/250,nh/(ek&&ek.eq?352:318))*(d<0||c.parentNode.classList.contains('tar')?1:.98),ust=c.parentNode.matches(':hover,:focus-visible');const X0=z?nw/2+(AX-z[0])*s*d:nw/2,Y0=z?nh/2+(AY-z[1])*s:nh-10*s;
+  if(!z)golge(x,X0,Y0+2*s,84*s,.5);const P=idle(mt,i);if(ek)P.eq=ek.eq;const kb=!z&&P.eq&&RES[P.eq.h]&&RES[P.eq.h].agiz;if(z){P.hx=P.hy=0;P.ha=0;P.qx=P.qy=1}if(ust&&!z){const z=Math.abs(Math.sin(mt*7));P.hy-=z*10;P.sy=-z*7;P.sa=-z*.2;P.te=-(1-z)*.25;P.lo=.6;P.ce=.5;P.br=.9;P.ly=Math.cos(mt*14)*.8;P.lag+=Math.sin(mt*7)*.6}KRC.add(kr);if(drawChar(x,i,X0+(kb?14*s*d:0),Y0,kb?s*.82:s,d,P,mt)&&c.closest('.kilit,.yok'))KRD.add(kr);else sus(x,CH[i],X0,Y0,s,mt,d)}}
 let son=performance.now();
 // Cihaz yetişemiyorsa: ışık motorunun çözünürlüğü iner; seçim otomatikse Orta'ya, orada da yetmezse hafif çizime geçilir.
 // Elle seçilen seviye değişmez, ayarlarda uyarı görünür.
@@ -138,12 +142,14 @@ function grafikYaz(){const s=A.gr==null?SEV:A.gr;for(const e of document.querySe
   e.querySelector('p').textContent=s>1&&!PG.ok?'Bu cihaz ışık motorunu açamıyor, Orta görünüm kullanılıyor.':YAVAS?'Cihazın bu seviyede zorlanıyor. Bir alt seviye daha akıcı olur.':GRF[s].ac}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gr]');if(!b)return;A.gr=+b.dataset.gr;yaz_();grafikUygula();grafikYaz()});
 
+// iki karakterin resmi inmeden santra yapılmaz (en çok 5 sn beklenir)
+const macHazir=n=>M.hzr||(M.hzr=M.p.every(p=>sprite(p.i).img)||n-(M.hzb??=n)>5000);
 let kn_x=0;const KRE=()=>!['mac','ara','mola','ayar','nasil','kazi'].includes(ekran);
 function don(n){hzOlc(n);if(TEL&&HZ.hizli&&n-son<12.5){requestAnimationFrame(don);return}fpsYaz(n);const dt=Math.min(.05,(n-son)/1000);son=n;mt+=dt;
- kolAdim();if(ekran=='mac')dokAdim();if(M&&M.mod=='on'){if(AG.on&&['mac','mola','son'].includes(ekran))AG.adim(dt)}else if(M&&(ekran=='mac'||ekran=='son'))macAdim(dt)
+ kolAdim();if(ekran=='mac')dokAdim();if(M&&M.mod=='on'){if(AG.on&&['mac','mola','son'].includes(ekran))AG.adim(dt)}else if(M&&(ekran=='mac'||ekran=='son')&&macHazir(n))macAdim(dt)
  // telefonda kartlar yüzeyi geçici kullanır, önce çizilir; karta kopya pahalı: ana ekranda seyrek, öbür ekranlarda iki karede bir
  if(EKZ&&KRE()){const yeni=KRS!=kartlar;kn_x=yeni?0:kn_x+1;if(yeni||(TEL&&ekran=='menu'?kn_x%(kn_x<240?30:400)==0:kn_x%2==0)){X.sifirla();kartCiz()}else if(TEL&&ekran!='menu'&&ekran!='son'){sureOlc(n);requestAnimationFrame(don);return}}
  if(M&&['mac','mola','son'].includes(ekran)){gorus();if(AG.on)AG.ciz(X);else macCiz(X)}else if(ekran=='ara')araCiz(dt);else menuCiz(dt);
  ISIK={ust:'#d9cfff',alt:'#2a1470'};sureOlc(n);if(!EKZ&&KRE())kartCiz();if(ekran=='mac'&&M?.alt=='ant')antAdim();if(EKZ)EKZ.bitir();requestAnimationFrame(don)}
-grafikUygula();grafikYaz();CH.forEach((c,i)=>setTimeout(()=>sprite(i),i<20?0:600));
+grafikUygula();grafikYaz();sprite(ben_());
 (document.fonts?.load?Promise.all([document.fonts.load(`700 40px Teko`,'TOSLAĞ'),document.fonts.load('600 17px Barlow')]):Promise.resolve()).catch(()=>{}).then(()=>document.readyState!='loading'?0:new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}))).then(()=>requestAnimationFrame(don));// bütün dosyalar yüklenmeden döngü başlamaz

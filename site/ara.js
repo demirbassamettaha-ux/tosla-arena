@@ -10,12 +10,12 @@ function giydir(hazir){const E={},yer=['h','y','s','t'];for(const y of yer)if(Ma
 function sec_(E,y,hazir){const L=hazir?YERI[y].filter(k=>hazir_(RES[k])):YERI[y];if(L.length)E[y]=pick(L)}
 const hazirK=i=>{const s=sprite(i);return maske(i)&&s.img?1:0};
 // adaylar yalnız inmiş kıyafetleri giyer: her yerden birkaç tane yeter, hepsini indirmek gereksiz
-function araOnYukle(){for(const y in YERI)for(let j=0;j<9;j++)hazir_(RES[pick(YERI[y])]);for(const c of CH)hazirK(c.i)}
+function araOnYukle(){for(const y in YERI)for(let j=0;j<9;j++)hazir_(RES[pick(YERI[y])]);for(let j=0;j<(TEL?10:16);j++)hazirK(pick(CH).i)}
 function aramaBasla(){let i;do i=pick(CH).i;while(i==ben_()||i==(AR.r&&AR.r.i));
  AR.r={i,takma:takma(),eq:giydir(),...(EKO?EKO.rakipUret(gucNo()):{sv:1,guc:[]})};
  Object.assign(AR,{t:0,hal:'ara',sure:2.8+Math.random()*2.6,aday:null,son:-9,bt:0,gec:0});araOnYukle();adayDeg();
  $('araD').textContent='Rakip aranıyor';$('araI').hidden=false;git('ara')}
-function adayDeg(){const L=CH.filter(c=>c.i!=(AR.aday&&AR.aday.i)&&hazirK(c.i));AR.aday={i:(L.length?pick(L):CH[AR.r.i]).i,eq:giydir(true)};AR.son=AR.t}
+function adayDeg(){hazirK(pick(CH).i);const L=CH.filter(c=>c.i!=(AR.aday&&AR.aday.i)&&SP[c.no]&&hazirK(c.i));AR.aday={i:(L.length?pick(L):CH[AR.r.i]).i,eq:giydir(true)};AR.son=AR.t}
 function aramaBul(){const c=CH[AR.r.i];AR.hal='bul';AR.bt=0;$('araI').hidden=true;$('araD').textContent=`Rakip bulundu: ${AR.r.takma}, ${c.ad}`;SES.carp(900);SES.hazir()}
 $('araI').onclick=()=>{AR.hal='yok';git(alt=='serbest'?'sec':alt=='cilgin'?'cilgin':'menu')};
 const [arT,arC]=cvsG(760,900);// solgun adayın ara tuvali

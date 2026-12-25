@@ -50,11 +50,13 @@ if(gl){
  const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
  aksKur(gl,mk);if(EKZ)EKZ.geri=pr;gl.useProgram(pr);gl.uniform1i(U.s,0);gl.uniform1i(U.msk,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.SCISSOR_TEST);
 }
-const SP={};
-function sprite(i){const k=CH[i].no;if(SP[k])return SP[k];const s=SP[k]={img:null,tex:null};
- fetch(`s/${k}.webp`).then(r=>r.blob()).then(b=>{const im=new Image();im.onload=()=>{s.img=im;
-  if(gl){s.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}};im.src=URL.createObjectURL(b)}).catch(()=>{delete SP[k]});return s}
+/* Resimler istendikçe yüklenir; bellekte en son kullanılan SPL tanesi kalır (telefonda az) */
+const SP={},SPL=TEL?36:80;
+function spTemiz(){const L=Object.keys(SP).filter(k=>SP[k].tex);if(L.length<=SPL)return;const t=performance.now()-4000;for(const k of L.sort((a,b)=>SP[a].son-SP[b].son).slice(0,L.length-SPL)){if(SP[k].son>t)break;gl.deleteTexture(SP[k].tex);delete SP[k];if(MSK[k]){gl.deleteTexture(MSK[k]);delete MSK[k]}}}
+function sprite(i){const k=CH[i].no;if(SP[k]){SP[k].son=performance.now();return SP[k]}const s=SP[k]={img:null,tex:null,son:performance.now()};
+ fetch(`s/${k}.webp`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b,{premultiplyAlpha:'premultiply',colorSpaceConversion:'none'})).then(im=>{
+  if(gl){s.tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);im.close();s.img=1;spTemiz()}else s.img=im}).catch(()=>setTimeout(()=>{if(SP[k]==s)delete SP[k]},1500));return s}
 const Z4=[0,0,0,0];
 /* Bölge maskesi (m/<no>.webp): sol yarı R=yüz+saç, G=krampon, B=şapka altında kalan; sağ yarı R=yaka altında kalan, G=krampon değişince de kalan kürk yaka. Yalnız aksesuar takılınca yüklenir. */
 const MSK={},YED={5:21,19:5,22:10,29:34,30:4}; // YED: sakalı ayakkabıya sarkanlar, tam başlıkta bu sıradaki karakterin kramponunu giyer

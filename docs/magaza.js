@@ -1,15 +1,16 @@
 /* Ekonomi sınıfları (ekonomi/) ile oyun ekranları arasındaki köprü. Bütün DOM işi burada; mantık sınıfları DOM bilmez. */
-import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=c3518b603f';
-import { SaveManager } from './ekonomi/SaveManager.js?v=c3518b603f';
-import { InventoryManager } from './ekonomi/InventoryManager.js?v=c3518b603f';
-import { StoreManager } from './ekonomi/StoreManager.js?v=c3518b603f';
-import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=c3518b603f';
-import { MatchRewards } from './ekonomi/MatchRewards.js?v=c3518b603f';
-import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=c3518b603f';
-import { Progression } from './ekonomi/Progression.js?v=c3518b603f';
+import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=f1a257a733';
+import { SaveManager } from './ekonomi/SaveManager.js?v=f1a257a733';
+import { InventoryManager } from './ekonomi/InventoryManager.js?v=f1a257a733';
+import { StoreManager } from './ekonomi/StoreManager.js?v=f1a257a733';
+import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=f1a257a733';
+import { MatchRewards } from './ekonomi/MatchRewards.js?v=f1a257a733';
+import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=f1a257a733';
+import { Progression } from './ekonomi/Progression.js?v=f1a257a733';
 
 const db = await ItemDatabase.load('ekonomi/itemsData.json');
-const inv = new InventoryManager(db, new SaveManager()); inv.init();
+const inv = new InventoryManager(db, new SaveManager());
+if (inv.init().status === 'new') { inv.saves.data.gifts.push(HDY.k); inv.saves.save(); } // toplu hediye yalnız eski kayıtlara
 const store = new StoreManager(db, inv), calc = new StatsCalculator(db, inv), rewards = new MatchRewards(db, inv, calc), scratch = new ScratchCardManager(db, inv, store), prog = new Progression({ db, inventory: inv, store });
 store.isDeal = (table, id) => prog.isDeal(table, id); prog.init(); hsGoc(inv.saves.data);
 

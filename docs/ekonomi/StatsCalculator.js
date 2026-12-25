@@ -1,4 +1,4 @@
-import { ACCESSORY_SLOTS } from './ItemDatabase.js?v=c3518b603f';
+import { ACCESSORY_SLOTS } from './ItemDatabase.js?v=f1a257a733';
 
 /**
  * Kuşanılan karakter + 4 aksesuarı maç motorunun okuyacağı tek nesneye indirir. DOM bilmez.

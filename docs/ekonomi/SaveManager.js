@@ -5,7 +5,7 @@
  * Kayıt şeması JsonUtility'nin sınırlarına uyar: sözlük yok, null yok, boş slot = "".
  * Zaman damgaları milisaniyedir; C# tarafında `long` kullan (int'e sığmaz).
  */
-import { createProgress } from './Progression.js?v=c3518b603f';
+import { createProgress } from './Progression.js?v=f1a257a733';
 export const SAVE_VERSION = 1;
 
 export class LocalStoragePrefs {

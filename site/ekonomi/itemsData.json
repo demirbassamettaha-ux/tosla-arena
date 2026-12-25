@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "config": {"maxLevel":7,"maxPowerLevel":5,"powerSlots":3,"levelDropDecay":0.5},
+  "retired": {"char_sen_oyuncu":"super"},
   "starter": {"coins":1000,"diamonds":100,"characterId":"char_alev","accessoryIds":["acc_toprak_saha"],"powerIds":["pow_ates_topu","pow_dev_top","pow_bomba"],"powerStock":5},
   "rarities": [
     {"id":"common","name":"Sıradan","color":"#8fa9dc","order":0,"duplicateShards":8,"maxedCoins":60,"upgradeCostMultiplier":1},
@@ -68,7 +69,6 @@
     {"id":"char_buz_ejderi","name":"Buz Ejderi","rarity":"super","spriteId":107,"themeColor":"#7fdcff","signatureShot":"buz","season":"","shopDiamonds":0,"baseStats":{"speed":9,"jump":7,"shotPower":10,"size":10},"bonus":{"coinMultiplier":1.2,"fanMultiplier":1.2,"xpMultiplier":1.15}},
     {"id":"char_kostebek_madenci","name":"Köstebek Madenci","rarity":"common","spriteId":108,"themeColor":"#e8a52c","signatureShot":"pence","season":"","shopDiamonds":0,"baseStats":{"speed":5,"jump":6,"shotPower":8,"size":9},"bonus":{"coinMultiplier":1,"fanMultiplier":1,"xpMultiplier":1}},
     {"id":"char_golge_savasci","name":"Gölge Savaşçı","rarity":"legendary","spriteId":109,"themeColor":"#8a5cff","signatureShot":"hayalet","season":"","shopDiamonds":0,"baseStats":{"speed":10,"jump":10,"shotPower":7,"size":6},"bonus":{"coinMultiplier":1.12,"fanMultiplier":1.1,"xpMultiplier":1.1}},
-    {"id":"char_sen_oyuncu","name":"Sen (Oyuncu)","rarity":"super","spriteId":110,"themeColor":"#ffc83a","signatureShot":"cogul","season":"","shopDiamonds":0,"baseStats":{"speed":10,"jump":7,"shotPower":10,"size":9},"bonus":{"coinMultiplier":1.2,"fanMultiplier":1.2,"xpMultiplier":1.15}},
     {"id":"char_mufettis","name":"Müfettiş","rarity":"rare","spriteId":111,"themeColor":"#c9974c","signatureShot":"hayalet","season":"","shopDiamonds":0,"baseStats":{"speed":6,"jump":9,"shotPower":9,"size":6},"bonus":{"coinMultiplier":1.05,"fanMultiplier":1.05,"xpMultiplier":1.05}},
     {"id":"char_kiber_goril","name":"Kiber Goril","rarity":"super","spriteId":112,"themeColor":"#3ddc6a","signatureShot":"agir","season":"","shopDiamonds":0,"baseStats":{"speed":7,"jump":9,"shotPower":10,"size":10},"bonus":{"coinMultiplier":1.2,"fanMultiplier":1.2,"xpMultiplier":1.15}},
     {"id":"char_astronot_kedi","name":"Astronot Kedi","rarity":"legendary","spriteId":113,"themeColor":"#ff9a3c","signatureShot":"isin","season":"","shopDiamonds":0,"baseStats":{"speed":10,"jump":10,"shotPower":7,"size":6},"bonus":{"coinMultiplier":1.12,"fanMultiplier":1.1,"xpMultiplier":1.1}},

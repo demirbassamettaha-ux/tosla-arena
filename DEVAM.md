@@ -14,17 +14,17 @@ Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu 
 
 ## Kurallar
 - Özgün oyun: kendi adı, sahaları, müziği. Kafa Topu 2'nin görseli, adı, metni kopyalanmaz. Kahraman (31) ve Buz Prensesi (34) bilinen karakterlere çok benzediği için bilerek dışarıda.
-- Karakterlerin eli yok. Yazı tipleri `Arena` (Barlow Condensed 800 eğik) + Barlow Semi Condensed (Türkçe harf için).
+- Karakterlerin eli yok. Yazı tipleri: başlık `Tosla` (Lilita One; Ğ ğ Ş ş İ harfleri eklenip `tosla.woff2` olarak yeniden adlandırıldı, `site/f/OFL.txt`), metin `Nunito` 800.
 
 ## Dosyalar (`site/`, derleme adımı yok)
 Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.html sonu). Aynı adı iki dosyada tanımlama: bütün dosyaları birleştirip `node --check` ile dene. Ana döngü (`don`) bütün dosyalar yüklenince başlar.
 - `index.html` ekranlar + `i-…` SVG simgeleri · `stil.css` bütün görünüm (1rem = 16px @1280×720; kalın koyu çerçeve `--k`, parlak düğmeler; altın=ana eylem, mavi=sen, mercan=rakip, yeşil=kazanç)
 - `data.js` karakterler, sahalar, zorluk (`ZOR`), çılgın kurallar (`KRL`), tuş adları · `oyun.js` maç motoru · `oyuncu.js` hareket ve vuruşlar · `bot.js` yapay zekâ · `tekrar.js` gol tekrarı ve ifadeler (`IFD`) · `hud.js` maç göstergeleri
 - `canlan.js`, `gfx.js`, `ruzgar.js`, `sahne.js`, `grafik.js` çizim · `ses.js` ses · `simgeler.js` lig armaları, madalyalar, ifade yüzleri, mod ve kural kartları
-- `ui.js` girdi, ekran geçişi (`git(ekran)` → `SCR[ekran]()`), menü, seçim, ayarlar, ana döngü · `modlar.js` modlar, lig, macera, çılgın maç, antrenman, kupa, maçı kurma (`mac()`) ve bitirme · `ilerleme.js` görevler, profil, maç sonu, ödül penceresi · `ara.js` sahte rakip arama · `dokun.js` ekran tuşları, oyun kolu, menüde yön tuşları · `ag.js` + `baglan.js` + `online.js` online
+- `ui.js` girdi, ekran geçişi (`git(ekran)` → `SCR[ekran]()`), menü, seçim, ayarlar, ana döngü · `modlar.js` modlar, lig, macera, çılgın maç, antrenman, kupa, maçı kurma (`mac()`) ve bitirme · `ilerleme.js` görevler, profil, maç sonu, ödül penceresi · `ara.js` rakip arama ekranı (bota karşı sahte, online hızlı maçta gerçek) · `dokun.js` ekran tuşları, oyun kolu, menüde yön tuşları · `ag.js` + `baglan.js` + `online.js` online
 - `magaza.js` (modül) mağaza, dolap, paket, kazı kazan ve `EKO` köprüsü (`EKO.prog` ilerleme, `EKO.inv` envanter, `EKO.store`)
 - `ekonomi/*` DOM'dan bağımsız saf mantık + `itemsData.json` (Unity JsonUtility uyumlu: null ve sözlük yok, iç içe dizi yok, satır şeması aynı). Dosya artık elle düzenlenir, `uret.cjs` çalıştırılırsa lig, görev, başarım, macera, antrenman ve ifade tabloları silinir.
-- `s/` 140 karakter · `a/` aksesuarlar · `m/<no>.webp` bölge maskeleri · `h/` sahalar · `g/` afiş, para, paket · `ses/`, `f/`
+- `s/` 139 karakter · `a/` aksesuarlar · `m/<no>.webp` bölge maskeleri · `h/` sahalar · `g/` afiş, para, paket · `ses/`, `f/`
 
 ## Modlar ve ilerleme
 - `mod` motorun türü (bot, iki, kupa, on), `alt` bota karşı maçın çeşidi (lig, serbest, macera, cilgin, ant). Yeni mod: `MODL` satırı, `modGit`, gerekiyorsa `SCR` ekranı.
@@ -122,20 +122,24 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 ## Google hesabı
 - `site/hesap.js` (eşitleme, ekran), `site/fb/` (Firebase app+auth paketi, `ayar.js` proje bilgisi), `site/giris.html|js` (telefon uygulamasının tarayıcıdaki giriş sayfası), `araclar/firestore.rules` (kurallar, konsola yapıştırılır). `ayar.js` içindeki `apiKey` boşsa bölüm gizlidir.
 - Bulutta `kayit/<uid>` tek belge; her yazma `:commit` ile okunan sürüme bağlıdır. İki cihazda ayrı ilerleme varsa oyuncuya sorulur. Kayıt değişince sayfa yenilenir; o sırada `HSP.kpl` eski kaydın yazılmasını engeller.
+- Yeni sürüm kaydı açarken düzeltirse (kaldırılan karakter, yeni alan) `hsGoc` bunu ilerleme saymaz; yoksa öbür cihaz boş yere "hangi kayıt" diye sorar.
 - WebView'da Google girişi yasak: uygulama `http://` adresini açar, kabuk bunu tarayıcıya verir. Belge `gecis/<rastgele>` üstünden şifreli döner. APK değişmez.
 - Deneme: firebase-tools@13 `emulators:start` (auth 9099, firestore 8088), `FB.emu=1`.
 
 ## 100 yeni karakter (`kar100.js`, `araclar/kar100/`)
-- `CH` 140 satır; yeniler no 100-199 ve **hep sona eklenir** (online karakteri `CH` sırasıyla gönderir). `CH.cins`: `i` insan, `h` hayvan, `r` robot, `c` canavar (`CINS` + satırın son alanı).
+- `CH` 139 satır; yeniler no 100-199 (110 boş) ve **hep sona eklenir** (online karakteri `CH` sırasıyla gönderir). `CH.cins`: `i` insan, `h` hayvan, `r` robot, `c` canavar (`CINS` + satırın son alanı).
 - `kar100.js`: göz, çene, oynak parça ve aksesuar noktaları. Ekonomi satırları `itemsData.json` içinde `char_…`.
 - Resimler gerektikçe yüklenir: `sprite(i)` yüklenmediyse `img` boştur; çizen yer buna hazır olmalı. `SPL` bellekte tutulacak sayı. Maçtan önce `macHazir`.
 - `araclar/kar100/`: resimlerden kesme ve bağlama araçları. `araclar/yer.py` doğrudan çalıştırılmaz (`site/m` klasörünü siler).
 - `canlan.js` `HRK[cins]`: boşta dururken yapılan kısa hareketler. `oyun.js` `SUSN` + `sus()`: karakter auraları. `ALEVLI`: saçı alev gibi kıpırdayanlar.
-- "Sen (Oyuncu)" (no 110) herkese hediye: `duyuru` ekranı (`ilerleme.js`), kayıttaki `gifts` listesinde `yuz-karakter`. Google hesabı bağlıysa önce eşleşme biter (`HSP.tmm`). `gifts` hesap özetine (`hsOz`) girmez.
+- no 110 oyundan kaldırıldı, numarası yeniden kullanılmaz. `itemsData.json` `retired`: kaldırılan karakterin nadirliği; eski kayıtta varsa `InventoryManager._sanitize` onu siler, yükseltmeye harcanan altını geri verir. `duyuru` ekranı (`ilerleme.js`) kayıttaki `gifts` listesinde `yuz-karakter` yoksa bir kez açılır; Google hesabı bağlıysa önce eşleşme biter (`HSP.tmm`). `gifts` hesap özetine (`hsOz`) girmez.
 
 ## Arayüz
-- Lacivert gece yayını: `--k`, `--z0..4`, `--pn`, `--ci`; altın ana iş, camgöbeği sen, mercan rakip, yeşil kazanç. `--vr` seçili karakterin rengi (`vurguKur`). Düğme zeminleri `::before` ile -9 derece eğik.
-- Ekran geçişi `gecis()` (`#gcs`), sıralı giriş `.yeni`, arkadaki dev ekran adı `data-b` (`adYaz`). Menüde dev karakter adı `devAd`.
+- Dolgun mobil oyun görünümü: kalın lacivert dış çizgi (`--k` #0c1747), parlak üst yarı, koyu alt dudak, yuvarlak köşe, dış çizgili yazı (`--ko`). Zemin kraliyet mavisi + futbol deseni (`--des`). Altın ana iş, mavi sen, kırmızı rakip, yeşil kazanç. **Eğik levha, neon ve koyu düz panel kullanılmaz** (oyun sahibi "aşırı dijital" buldu).
+- Düğme ve kart renkleri `--u` üst, `--a` alt, `--d` dudak. `--vr` seçili karakterin rengi (`vurguKur`). Uzun karakter adları kesilmez, `ui.js` sığana kadar küçültür.
+- Tuvalde aynı dil `hud.js` yardımcılarıyla çizilir: `levha` (dolgun levha), `yz` (dış çizgili yazı), `sigdir`, `harfler` (üç katlı büyük yazı), `isin` (ışınlar), renkler `TKM` (0 sen, 1 rakip), `LCV`, `ALT_`, `HI`. Yeni gösterge ve ekran bunlarla yapılır.
+- Ekran geçişi `gecis()` (`#gcs`, daralan daire), sıralı giriş `.yeni`. Menüde kürsü `kursu()`. Geniş telefonda tabela büyür, altındakiler `SKZ` kadar iner.
+- Rakip arama (`ara.js`): `AR.hal` ara → dur → bul. Bota karşı `aramaBasla()`, online hızlı maçta `aramaOnline()`; ikisi de aynı ekran. Online'da lobi arka planda kurulur, rakip `onRakipAl()` ile karta gelir, maç iki tarafta da kart gösterilince başlar (`araBitti`, `macYukle`).
 - Telefonda menü çiziminde ışık, işaret ve toz sayısı azdır (`TEL`), hız için.
 
 ## Ekran tuşlarını yerleştirme (`duzen.js`)

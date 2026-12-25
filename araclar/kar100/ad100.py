@@ -11,6 +11,7 @@ L=[
 ['Buz Ejderi',10,'#7fdcff','buz','Buzul Nefesi','sd','kar','c'],
 ['Köstebek Madenci',7,'#e8a52c','pence','Tünel Kazısı','ds','','h'],
 ['Gölge Savaşçı',9,'#8a5cff','hayalet','Ay Tutulması','hz','golge','i'],
+# no 110 oyundan kaldırıldı; satır yalnız numaralar kaymasın diye duruyor
 ['Sen (Oyuncu)',10,'#ffc83a','cogul','Efsane Vuruşu','sh','altin','i'],
 ['Müfettiş',8,'#c9974c','hayalet','Büyüteç Hilesi','sz','','i'],
 ['Kiber Goril',10,'#3ddc6a','agir','Çelik Yumruk','ds','neon','r'],

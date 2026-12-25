@@ -324,6 +324,11 @@ export class InventoryManager {
       return rows.filter(o => o && get(o.id) && !seen.has(o.id) && seen.add(o.id)).map(map);
     };
     for (const c of CURRENCIES) d[c] = int(d[c], 0);
+    // oyundan kaldırılan karaktere harcanan yükseltme altını geri verilir
+    for (const c of d.characters) {
+      const rarity = c && !this.db.getCharacter(c.id) && this.db.data.retired?.[c.id];
+      if (rarity) for (let l = 2; l <= int(c.level, 1, maxLevel); l++) d.coins += Math.round(this.db.getLevel(l).coinCost * this.db.getRarity(rarity).upgradeCostMultiplier);
+    }
     const leveled = o => ({ id: o.id, level: int(o.level, 1, maxLevel), shards: int(o.shards, 0) });
     d.characters = clean(d.characters, id => this.db.getCharacter(id), leveled);
     d.accessories = clean(d.accessories, id => this.db.getAccessory(id), leveled);

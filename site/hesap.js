@@ -11,7 +11,11 @@ const hsDiz=v=>Array.isArray(v)?'['+v.map(hsDiz).join()+']':v&&typeof v=='object
 const hsPaket=()=>{const{savedAt,...e}=EKO.inv.saves.data;return{e:JSON.parse(JSON.stringify(e)),o:{k:OB.k,ad:OB.ad,ark:OB.ark,is:OB.is}}};
 // ilerleme sayılan kısım: günün görevleri ve takılı eşyalar iki cihazda kendiliğinden değişebilir, çakışma sayılmaz
 const hsOz=p=>{const{equipped,gifts,progress:g={},...e}=p.e,{day,tasks,deals,bonusClaimed,...i}=g;return hsOzet(hsDiz([e,i]))},hsTam=p=>hsOzet(hsDiz(p));
-const hsTaze=p=>!(p.e.progress?.stats?.matches)&&p.e.characters.filter(c=>c.id!='char_sen_oyuncu').length<2&&p.e.accessories.length<2&&!p.e.goals.length&&!(p.e.balls||[]).length;
+// Yeni sürüm kaydı açarken düzeltebilir (kaldırılan karakter, yeni alan). Kayıt eşitlendiğinden beri değişmediyse düzeltme oyuncunun ilerlemesi sayılmaz,
+// yoksa öbür cihaz boş yere "hangi kayıt" diye sorar. hsAyni kayıt düzeltilmeden önce ölçülür, hsGoc magaza.js'te düzeltme bitince çağrılır.
+const hsAyni=(()=>{try{const{savedAt,...e}=JSON.parse(localStorage.getItem('tosla-ekonomi'));return!!HSP.d?.h&&hsOz({e})==HSP.d.h}catch{return false}})();
+const hsGoc=({savedAt,...e})=>{if(!hsAyni)return;const h=hsOz({e});if(h!=HSP.d.h){HSP.d.h=h;hsYaz()}};
+const hsTaze=p=>!(p.e.progress?.stats?.matches)&&p.e.characters.length<2&&p.e.accessories.length<2&&!p.e.goals.length&&!(p.e.balls||[]).length;
 const hsGecer=p=>p&&p.e&&typeof p.e=='object'&&p.e.version===EKO.inv.saves.data.version&&Array.isArray(p.e.characters)&&p.e.characters.length&&p.e.equipped&&Number.isFinite(p.e.coins);
 async function hsKur(){if(HSP.F)return HSP.F;const m=await import('./fb/ayar.js');return HSP.F={...m,...await m.kur()}}
 async function hsOku(){const{iste,auth}=HSP.F,j=await iste(auth,'kayit/'+auth.currentUser.uid);if(!j)return null;let p=null;try{p=JSON.parse(j.fields.d.stringValue)}catch{}return{p,ut:j.updateTime}}

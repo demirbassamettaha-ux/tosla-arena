@@ -11,7 +11,7 @@ import { Progression } from './ekonomi/Progression.js';
 const db = await ItemDatabase.load('ekonomi/itemsData.json');
 const inv = new InventoryManager(db, new SaveManager()); inv.init();
 const store = new StoreManager(db, inv), calc = new StatsCalculator(db, inv), rewards = new MatchRewards(db, inv, calc), scratch = new ScratchCardManager(db, inv, store), prog = new Progression({ db, inventory: inv, store });
-store.isDeal = (table, id) => prog.isDeal(table, id); prog.init();
+store.isDeal = (table, id) => prog.isDeal(table, id); prog.init(); hsGoc(inv.saves.data);
 
 const IX = new Map(db.data.characters.map(d => [d.id, CH.findIndex(c => c.no === d.spriteId)])), ID = CH.map(c => db.data.characters.find(d => d.spriteId === c.no).id);
 const SLOT = { glasses: ['Gözlük', 'g'], hat: ['Şapka', 'h'], shoes: ['Krampon', 's'], tail: ['Kuyruk', 't'], collar: ['Yaka', 'y'] };
@@ -349,7 +349,7 @@ function dolapCiz() {
   if (!liste().some(x => x.id === dSec)) dSec = (liste().find(x => takili(x.id)) || L[0]).id;
   $('dlS').innerHTML = DS.map(([k, a, r, g]) => `<button class="${k === dSek ? 'on' : ''}" data-s="${k}">${sekIkon(r, g)}${a}</button>`).join('');
   $('ben').innerHTML = `<div class="sah"><canvas></canvas></div><b>${esc(c.name)}</b><small>${nad(c.rarity)}, seviye ${inv.getOwned('characters', c.id).level}</small>${istat([stats.speed, stats.shotPower, stats.jump, stats.size], 1)}<small>${bonusYaz(bonus) ? 'Maç sonu bonusu ' + bonusYaz(bonus) : 'Maç sonu bonusu yok'}</small>`;
-  $('izg').innerHTML = L.map(d => { const o = inv.getOwned(T, d.id), m = o && inv.getUpgradeCost(T, d.id); return `<button class="kut ${o ? '' : 'yok'} ${takili(d.id) ? 'kusan' : ''} ${d.id === dSec ? 'secili' : ''}" style="--c:${renk(d.rarity)}" data-id="${d.id}">${o ? (sus_(T) ? '' : `<span class="lv">${o.level}</span>`) : `<span class="kl">${ik('kilit')}</span>`}<span class="kr_">${T === 'powers' ? ikon(d.id) : T === 'accessories' ? aksGor(d.id, 'ag') : urunGor(T, d.id)}</span><em${uzAd(adi(d))}>${esc(adi(d))}</em><i>${o && sus_(T) ? (takili(d.id) ? 'Takılı' : 'Senin') : o ? (T === 'powers' ? o.stock + ' hak, ' : '') + (m ? `${o.shards}/${m.shards} parça` : 'En üst seviye') : nad(d.rarity)}</i>${m ? `<u style="--v:${Math.min(100, o.shards / m.shards * 100)}%"></u>` : ''}</button>`; }).join('');
+  $('izg').innerHTML = L.map(d => { const o = inv.getOwned(T, d.id), m = o && inv.getUpgradeCost(T, d.id); return `<button class="kut ${o ? '' : 'yok'} ${takili(d.id) ? 'kusan' : ''} ${d.id === dSec ? 'secili' : ''}" style="--c:${renk(d.rarity)}" data-id="${d.id}">${o ? (sus_(T) ? '' : `<span class="lv">${o.level}</span>`) : `<span class="kl">${ik('kilit')}</span>`}<span class="kr_">${T === 'powers' ? ikon(d.id) : T === 'accessories' ? aksGor(d.id, 'ag') : urunGor(T, d.id)}</span><em>${esc(adi(d))}</em><i>${o && sus_(T) ? (takili(d.id) ? 'Takılı' : 'Senin') : o ? (T === 'powers' ? o.stock + ' hak, ' : '') + (m ? `${o.shards}/${m.shards} parça` : 'En üst seviye') : nad(d.rarity)}</i>${m ? `<u style="--v:${Math.min(100, o.shards / m.shards * 100)}%"></u>` : ''}</button>`; }).join('');
   kartlar = [[$('ben').querySelector('canvas'), EKO.secili(), 1, 1, { eq: eqOf(e) }], ...[...$('izg').querySelectorAll('canvas')].map(canli)];
   // ayrıntı ve yükseltme
   const d = liste().find(x => x.id === dSec), o = inv.getOwned(T, dSec), m = o && inv.getUpgradeCost(T, dSec); let y = '';

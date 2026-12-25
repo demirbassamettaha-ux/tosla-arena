@@ -57,7 +57,6 @@ const C_=[
 [107,'Buz Ejderi',10,'#7fdcff','buz','Buzul Nefesi',[9,10,7,10],0,'kar','c'],
 [108,'Köstebek Madenci',7,'#e8a52c','pence','Tünel Kazısı',[5,8,6,9],0,'','h'],
 [109,'Gölge Savaşçı',9,'#8a5cff','hayalet','Ay Tutulması',[10,7,10,6],0,'golge','i'],
-[110,'Sen (Oyuncu)',10,'#ffc83a','cogul','Efsane Vuruşu',[10,10,7,9],[[177,192,20,13],[245,185,15,13]],'altin','i'],
 [111,'Müfettiş',8,'#c9974c','hayalet','Büyüteç Hilesi',[6,9,9,6],[[174,201,20,13],[250,199,17,13]],'','i'],
 [112,'Kiber Goril',10,'#3ddc6a','agir','Çelik Yumruk',[7,10,9,10],0,'neon','r'],
 [113,'Astronot Kedi',9,'#ff9a3c','isin','Sıfır Yerçekimi',[10,7,10,6],[[169,204,27,23],[256,204,23,23]],'yildiz','h'],

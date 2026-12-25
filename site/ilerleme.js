@@ -15,14 +15,14 @@ function menuSag(){const m=modu(A.son||'lig'),k=$('mdk');k.style.cssText=`--u:${
  const f=$('frs'),yeni=!P.getStats().matches&&!P.getDrills().some(d=>d.done),D=b.login||yeni?null:P.getDeals().find(d=>!d.owned);f.hidden=!b.login&&!D&&!yeni;for(const k of['gv','mg','md'])delete f.dataset[k];if(yeni){f.dataset.md='ant';f.innerHTML=`<span><img src="${madalya('top',3)}" alt=""></span><span><b>İlk kez mi oynuyorsun?</b><small>Antrenman yap, altın kazan</small></span>`}else if(b.login){const g=P.getLogin();f.dataset.gv='gorev';f.innerHTML=`<span><img src="${odIk(g.rewards[g.index].rewards[0])[0]}" alt=""></span><span><b>Günlük hediyen hazır</b><small>${g.index+1}. gün ödülünü al</small></span>`}
  else if(D){f.dataset.mg='vitrin';f.innerHTML=`<span>${EKO.urunGor(D.table,D.id)}</span><span><b>Günün fırsatı</b><small>${esc(EKO.urunAd(D.table,D.id))}</small></span><i class="et">−%30</i>`;const c=f.querySelector('canvas');if(c)kartlar.push(EKO.canli(c))}
  if(!menuSag.d&&duyuruVar()){menuSag.d=1;setTimeout(()=>{if(ekran=='menu'&&$('odul').hidden)git('duyuru');else menuSag.d=0},700)}else if(b.login&&!yeni&&!menuSag.g){menuSag.g=1;setTimeout(()=>{if(ekran=='menu')git('gorev')},900)}}
-/* --- büyük güncelleme duyurusu: bir kez açılır, hediye karakteri verir. Bağlı hesapta önce eşleşme beklenir. --- */
-const DYH='char_sen_oyuncu',DYK='yuz-karakter';
+/* --- karşılama: bir kez açılır. Bağlı hesapta önce eşleşme beklenir. --- */
+const DYK='yuz-karakter';
 const duyuruVar=()=>!!EKO&&!(EKO.inv.saves.data.gifts||[]).includes(DYK)&&(typeof HSP=='undefined'||!HSP.d||!!HSP.tmm&&!HSP.sor&&!HSP.bek);
-SCR.duyuru=()=>{const S=EKO.inv.saves,g=noIx(110),var_=EKO.sahip(g),ilk=!EKO.prog.getStats().matches;if(duyuruVar()){S.data.gifts.push(DYK);if(!var_)EKO.inv.addCharacter(DYH);S.save()}
- const L=CH.filter(c=>c.no>99&&c.i!=g).sort(()=>Math.random()-.5).slice(0,10);
- $('dyG').innerHTML=`<div class="dyS"><i class="et">${ilk?'Hoş geldin':'Büyük güncelleme'}</i><h2>${ilk?'Sahaya çık':'100 yeni karakter'}</h2><ul><li><b>140 karakter</b>Her birinin kendi özel şutu ve kendi hareketleri var.</li><li><b>Yepyeni görünüm</b>Bütün ekranlar yenilendi, renkler seçtiğin karaktere uyar.</li><li><b>Tuşlar senin</b>Telefonda ekran tuşlarını istediğin yere koy: Ayarlar'dan “Ekran tuşlarını yerleştir”.</li></ul><div class="sr"><button class="bt al buy" id="dyO">Hediyeni kuşan</button><button class="bt" data-git="menu">Ana ekran</button></div></div>
- <div class="pnl dyH"><div class="sah"><canvas></canvas></div><b>${esc(CH[g].ad)}</b><small>Hediyen, 10 yıldızlı Süper karakter</small></div><div class="dyP">${L.map((c,i)=>`<div class="krt" style="--c:${NADC[c.yil]}"><canvas></canvas><em${uzAd(c.ad)}>${esc(c.ad)}</em></div>`).join('')}</div>`;
- const K_=$('dyG').querySelectorAll('canvas');kartlar=[[K_[0],g,1,1],...L.map((c,i)=>[K_[i+1],c.i,.86,1])];$('dyO').onclick=()=>{EKO.kusan(g);yaz_();SES.kazan();git('menu')}};
+SCR.duyuru=()=>{const S=EKO.inv.saves,b=ben_(),ilk=!EKO.prog.getStats().matches;if(duyuruVar()){S.data.gifts.push(DYK);S.save()}
+ const L=CH.filter(c=>c.no>99&&c.i!=b).sort(()=>Math.random()-.5).slice(0,10);
+ $('dyG').innerHTML=`<div class="dyS"><h2>${ilk?'Hoş geldin!':'Yenilikler'}</h2><ul><li><b>${CH.length} karakter</b>Paketlerden çıkar, seviye atlat, dilediğin gibi giydir.</li><li><b>Özel şut</b>Enerjin dolunca özel güce bas, sonra topa dokun.</li><li><b>Tuşlar senin</b>Telefonda ekran tuşlarını istediğin yere koy: Ayarlar'dan “Ekran tuşlarını yerleştir”.</li></ul><div class="sr">${ilk?'<button class="bt al buy" data-md="ant">Antrenmanla başla</button><button class="bt" data-git="menu">Ana ekran</button>':'<button class="bt al buy" data-git="menu">Tamam</button>'}</div></div>
+ <div class="pnl dyH"><div class="sah"><canvas></canvas></div><b>${esc(CH[b].ad)}</b><small>Senin karakterin</small></div><div class="dyP">${L.map(c=>`<div class="krt" style="--c:${NADC[c.yil]}"><canvas></canvas><em>${esc(c.ad)}</em></div>`).join('')}</div>`;
+ const K_=$('dyG').querySelectorAll('canvas');kartlar=[[K_[0],b,1,1,{eq:eq_()}],...L.map((c,i)=>[K_[i+1],c.i,.86,1])]};
 /* --- görevler ve başarımlar --- */
 let gvS='gorev';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(b){gvS=b.dataset.gv;ekran=='gorev'?SCR.gorev():git('gorev')}});

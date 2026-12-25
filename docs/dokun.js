@@ -2,7 +2,7 @@
 /* ================= EKRAN TUŞLARI, OYUN KOLU, MENÜDE YÖN TUŞLARI =================
    Hepsi girdi() içinden okunur: online maçta da klavyeyle aynı yoldan gider. */
 // tuş: [kenar, yandan, alttan, çap, simge, açık renk, koyu renk]  (birim rem)
-const DT={sol:['left',2,2.4,7.6,'geri'],sag:['left',10.8,2.4,7.6,'ileri'],vur:['right',2,2.4,8.6,'sut','#ffd76a','#f0861a'],zip:['right',11.6,2.4,7.6,'zip','#7ff0c0','#199a68'],tos:['right',10.9,11.2,6,'hiz','#8fdcff','#1a78d8'],guc:['right',3,12.2,7,null,'#ff9db0','#d8204a'],
+const DT={sol:['left',2,2.4,7.6,'geri'],sag:['left',10.8,2.4,7.6,'ileri'],vur:['right',2,2.4,8.6,'sut','#ffe267','#ff9f14'],zip:['right',11.6,2.4,7.6,'zip','#a9ee62','#3fb537'],tos:['right',10.9,11.2,6,'hiz','#8feaff','#1f97ee'],guc:['right',3,12.2,7,null,'#ff9d8c','#ee3a4c'],
  g0:['left',2,11.8,5.4],g1:['left',8.2,11.8,5.4],g2:['left',14.4,11.8,5.4]};
 // mola ve ifade yukarıdan ölçülür (son sayı 1)
 const DTU={mola:['right',1.6,1.4,4.8],ifa:['right',1.6,7.4,4.8]};

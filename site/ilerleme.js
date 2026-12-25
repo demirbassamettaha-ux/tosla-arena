@@ -23,10 +23,10 @@ SCR.duyuru=()=>{const S=EKO.inv.saves,b=ben_(),ilk=!EKO.prog.getStats().matches;
  <div class="pnl dyH"><div class="sah"><canvas></canvas></div><b>${esc(CH[b].ad)}</b><small>Senin karakterin</small></div><div class="dyP">${L.map(c=>`<div class="krt" style="--c:${NADC[c.yil]}"><canvas></canvas><em>${esc(c.ad)}</em></div>`).join('')}</div>`;
  const K_=$('dyG').querySelectorAll('canvas');kartlar=[[K_[0],b,1,1,{eq:eq_()}],...L.map((c,i)=>[K_[i+1],c.i,.86,1])]};
 /* --- hediyeler: o gün kaydı olan herkese, `kim` varsa yalnız o ada (hsOzet özeti) bir kez. Ad ilk açılışta bakılır, sonradan ad değiştiren alamaz. Yeni açılan kayıt işaretli doğar (magaza.js), bağlı hesapta eşleşme beklenir ki iki cihazda iki kez verilmesin. --- */
-const HDL=[{k:'hediye-elmas-1',ad:'Hediyen geldi!',n:2000},{k:'hediye-ozel-1',ad:'Sana özel hediye!',n:1000,kim:'1cp7trw1rgjz8g'}];
+const HDL=[{k:'hediye-elmas-1',ad:'Hediyen geldi!',n:2000},{k:'hediye-ozel-1',ad:'Sana özel hediye!',n:1000,kim:['1cp7trw1rgjz8g']},{k:'hediye-ozel-2',ad:'Sana özel hediye!',n:5000,kim:['1cp7trw1rgjz8g','3ueu5no98cmr']}];
 {const z=setInterval(()=>{if(!EKO)return;const S=EKO.inv.saves,g=S.data.gifts,h=HDL.find(q=>!g.includes(q.k));if(!h)return clearInterval(z);
  if(ekran!='menu'||$('yuk')||!$('odul').hidden||duyuruVar()||HSP.d&&(!HSP.tmm||HSP.sor||HSP.bek||HSP.mes||HSP.kpl))return;
- g.push(h.k);if(h.kim&&hsOzet(temiz(OB.ad).toLocaleUpperCase('tr'))!=h.kim)return S.save();EKO.inv.addCurrency('diamonds',h.n);EKO.cuzdan();odulGoster(h.ad,[{type:'diamonds',amount:h.n}])},1200)}
+ g.push(h.k);if(h.kim&&!h.kim.includes(hsOzet(temiz(OB.ad).toLocaleUpperCase('tr'))))return S.save();EKO.inv.addCurrency('diamonds',h.n);EKO.cuzdan();odulGoster(h.ad,[{type:'diamonds',amount:h.n}])},1200)}
 /* --- görevler ve başarımlar --- */
 let gvS='gorev';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(b){gvS=b.dataset.gv;ekran=='gorev'?SCR.gorev():git('gorev')}});

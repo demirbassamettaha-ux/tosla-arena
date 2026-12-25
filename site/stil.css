@@ -245,3 +245,5 @@ h3,.ank button,.dzy label,.grf b,.tus>b,.lgy b,.ozt b,.ak em,.kut em,.ben>b,.den
 #yol{max-width:60rem}#son{background:linear-gradient(118deg,rgba(16,32,68,.72),rgba(5,11,26,.93) 60%)}#son.kaz{background:linear-gradient(118deg,rgba(255,176,31,.42),rgba(12,24,52,.8) 42%,rgba(5,11,26,.94))}#son.kay{background:linear-gradient(118deg,rgba(80,100,150,.45),rgba(12,20,42,.86) 42%,rgba(5,11,26,.95))}
 #nasil .tus{gap:.26rem .8rem}#nasil .tus kbd{height:1.86rem;padding-top:.2rem}#nasil .kutu{padding:1rem 1.6rem .9rem}#nasil .nas li{padding-top:.3rem;padding-bottom:.35rem}.ray{gap:.5rem;padding-top:1rem;padding-bottom:1rem}.ray button{min-height:3.55rem}
 @media(max-aspect-ratio:1/1){#deste{grid-template-columns:repeat(4,1fr)}.dl .skm{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.dl .skm button{flex:none;min-width:5.6rem}.frs b{white-space:normal;font-size:1.25rem;line-height:.95}}
+.kad{white-space:nowrap}.kad.k1{font-size:2.35rem}.kad.k2{font-size:1.75rem;gap:.4rem}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#kazK{width:min(47rem,88vw)}#kazT_{height:4.8rem}.blt{padding:1.4rem 1.2rem 1.1rem}.blt>p{margin-bottom:.4rem}.kzz{gap:.35rem;padding:.2rem}}

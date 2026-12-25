@@ -14,7 +14,7 @@ Kullanıcı Türkçe yazar. Kendi eğlencesi için web tabanlı 2D kafa futbolu 
 
 ## Kurallar
 - Özgün oyun: kendi adı, sahaları, müziği. Kafa Topu 2'nin görseli, adı, metni kopyalanmaz. Kahraman (31) ve Buz Prensesi (34) bilinen karakterlere çok benzediği için bilerek dışarıda.
-- Karakterlerin eli yok. Yazı tipleri Teko + Barlow Semi Condensed (Türkçe harf için).
+- Karakterlerin eli yok. Yazı tipleri `Arena` (Barlow Condensed 800 eğik) + Barlow Semi Condensed (Türkçe harf için).
 
 ## Dosyalar (`site/`, derleme adımı yok)
 Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.html sonu). Aynı adı iki dosyada tanımlama: bütün dosyaları birleştirip `node --check` ile dene. Ana döngü (`don`) bütün dosyalar yüklenince başlar.
@@ -24,7 +24,7 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - `ui.js` girdi, ekran geçişi (`git(ekran)` → `SCR[ekran]()`), menü, seçim, ayarlar, ana döngü · `modlar.js` modlar, lig, macera, çılgın maç, antrenman, kupa, maçı kurma (`mac()`) ve bitirme · `ilerleme.js` görevler, profil, maç sonu, ödül penceresi · `ara.js` sahte rakip arama · `dokun.js` ekran tuşları, oyun kolu, menüde yön tuşları · `ag.js` + `baglan.js` + `online.js` online
 - `magaza.js` (modül) mağaza, dolap, paket, kazı kazan ve `EKO` köprüsü (`EKO.prog` ilerleme, `EKO.inv` envanter, `EKO.store`)
 - `ekonomi/*` DOM'dan bağımsız saf mantık + `itemsData.json` (Unity JsonUtility uyumlu: null ve sözlük yok, iç içe dizi yok, satır şeması aynı). Dosya artık elle düzenlenir, `uret.cjs` çalıştırılırsa lig, görev, başarım, macera, antrenman ve ifade tabloları silinir.
-- `s/` 40 karakter · `a/` aksesuarlar · `m/<no>.webp` bölge maskeleri · `h/` sahalar · `g/` afiş, para, paket · `ses/`, `f/`
+- `s/` 140 karakter · `a/` aksesuarlar · `m/<no>.webp` bölge maskeleri · `h/` sahalar · `g/` afiş, para, paket · `ses/`, `f/`
 
 ## Modlar ve ilerleme
 - `mod` motorun türü (bot, iki, kupa, on), `alt` bota karşı maçın çeşidi (lig, serbest, macera, cilgin, ant). Yeni mod: `MODL` satırı, `modGit`, gerekiyorsa `SCR` ekranı.
@@ -124,3 +124,20 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - Bulutta `kayit/<uid>` tek belge; her yazma `:commit` ile okunan sürüme bağlıdır. İki cihazda ayrı ilerleme varsa oyuncuya sorulur. Kayıt değişince sayfa yenilenir; o sırada `HSP.kpl` eski kaydın yazılmasını engeller.
 - WebView'da Google girişi yasak: uygulama `http://` adresini açar, kabuk bunu tarayıcıya verir. Belge `gecis/<rastgele>` üstünden şifreli döner. APK değişmez.
 - Deneme: firebase-tools@13 `emulators:start` (auth 9099, firestore 8088), `FB.emu=1`.
+
+## 100 yeni karakter (`kar100.js`, `araclar/kar100/`)
+- `CH` 140 satır; yeniler no 100-199 ve **hep sona eklenir** (online karakteri `CH` sırasıyla gönderir). `CH.cins`: `i` insan, `h` hayvan, `r` robot, `c` canavar (`CINS` + satırın son alanı).
+- `kar100.js`: göz, çene, oynak parça ve aksesuar noktaları. Ekonomi satırları `itemsData.json` içinde `char_…`.
+- Resimler gerektikçe yüklenir: `sprite(i)` yüklenmediyse `img` boştur; çizen yer buna hazır olmalı. `SPL` bellekte tutulacak sayı. Maçtan önce `macHazir`.
+- `araclar/kar100/`: resimlerden kesme ve bağlama araçları. `araclar/yer.py` doğrudan çalıştırılmaz (`site/m` klasörünü siler).
+- `canlan.js` `HRK[cins]`: boşta dururken yapılan kısa hareketler. `oyun.js` `SUSN` + `sus()`: karakter auraları. `ALEVLI`: saçı alev gibi kıpırdayanlar.
+- "Sen (Oyuncu)" (no 110) herkese hediye: `duyuru` ekranı (`ilerleme.js`), kayıttaki `gifts` listesinde `yuz-karakter`. Google hesabı bağlıysa önce eşleşme biter (`HSP.tmm`). `gifts` hesap özetine (`hsOz`) girmez.
+
+## Arayüz
+- Lacivert gece yayını: `--k`, `--z0..4`, `--pn`, `--ci`; altın ana iş, camgöbeği sen, mercan rakip, yeşil kazanç. `--vr` seçili karakterin rengi (`vurguKur`). Düğme zeminleri `::before` ile -9 derece eğik.
+- Ekran geçişi `gecis()` (`#gcs`), sıralı giriş `.yeni`, arkadaki dev ekran adı `data-b` (`adYaz`). Menüde dev karakter adı `devAd`.
+- Telefonda menü çiziminde ışık, işaret ve toz sayısı azdır (`TEL`), hız için.
+
+## Ekran tuşlarını yerleştirme (`duzen.js`)
+- Ayarlar ya da mola > "Ekran tuşlarını yerleştir". Yer ekranın oranı olarak saklanır: `A.dkd={b:{tuş:[x,y,boy]},op}`. Dokunulmayan tuş `dokun.js` `DT`/`DTU` yerinde kalır; yeri `dkYer(tuş)` verir. Hazır düzenler: Standart, Solak, Büyük.
+- Kayıt bu cihazda durur, hesaba gitmez (her telefonun ekranı ayrı).

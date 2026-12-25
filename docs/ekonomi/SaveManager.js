@@ -5,7 +5,7 @@
  * Kayıt şeması JsonUtility'nin sınırlarına uyar: sözlük yok, null yok, boş slot = "".
  * Zaman damgaları milisaniyedir; C# tarafında `long` kullan (int'e sığmaz).
  */
-import { createProgress } from './Progression.js?v=19e937f3b6';
+import { createProgress } from './Progression.js?v=4041bbb305';
 export const SAVE_VERSION = 1;
 
 export class LocalStoragePrefs {
@@ -49,6 +49,7 @@ export function createEmptySave() {
     packTimers: [],   // { id, lastOpenedAt }
     equipped: { characterId: '', glassesId: '', hatId: '', shoesId: '', tailId: '', collarId: '', goalId: '', ballId: '', powerIds: ['', '', ''], emoteIds: ['', '', '', ''] },
     progress: createProgress(), // Progression.js
+    gifts: [],        // alınan duyuru hediyeleri
     savedAt: 0
   };
 }

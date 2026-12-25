@@ -46,7 +46,7 @@ function git(e){const onc=ekran;ekran=e;gecis(e,onc);if(TEL)glBoy(e=='mac'?560:8
  if(typeof OD!='undefined')onEkran(e,onc);if(EKO)EKO.ekran(e,onc);SCR[e]?.(onc);adYaz(e);if(typeof dokCiz!='undefined')dokCiz();$('antP').hidden=!(e=='mac'&&M?.alt=='ant')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SES.tik();const d=b.dataset;if(d.git)git(d.git);if(d.md)modGit(d.md)});
 /* --- ana ekran --- */
-function kah(){const c=CH[ben_()];$('kahA').innerHTML=`<div class="kad">${yl(c.yil)}${esc(c.ad)}${EKO?`<em>Sv. ${EKO.seviye(c.i)}</em>`:''}</div><p class="kgu" style="--r:${GUC[c.guc][0]}"><strong>${esc(c.gad)}</strong>: ${GUC[c.guc][1]}</p>`}
+function kah(){const c=CH[ben_()];$('kahA').innerHTML=`<div class="kad${c.ad.length>10?c.ad.length>13?" k2":" k1":""}">${yl(c.yil)}<span>${esc(c.ad)}</span>${EKO?`<em>Sv. ${EKO.seviye(c.i)}</em>`:''}</div><p class="kgu" style="--r:${GUC[c.guc][0]}"><strong>${esc(c.gad)}</strong>: ${GUC[c.guc][1]}</p>`}
 function tuval(c,f){const w=c.clientWidth,h=c.clientHeight;if(!w)return;const e=Math.min(2,devicePixelRatio||1),nw=w*e|0,nh=h*e|0;if(c.width!=nw||c.height!=nh){c.width=nw;c.height=nh}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,nw,nh);f(x,nw,nh)}
 SCR.menu=()=>{vurguKur();kah();kartlar=[];const p=$('pro').querySelector('canvas');kartlar.push([p,c=>tuval(c,(x,w,h)=>{const i=ben_(),s=h/175;drawChar(x,i,w*.5,h*1.5,s,1,{...idle(mt,i),hx:0,eq:eq_()},mt)})]);menuSag()};
 function kahDeg(d){let i=ben_();do i=(i+d+CH.length)%CH.length;while(!acik(i));if(EKO)EKO.kusan(i);else A.sec[0]=i;yaz_();vurguKur();kah();SES.sec();kahS=.45}
@@ -101,20 +101,20 @@ function menuCiz(dt){const s=Math.max(vw/W,vh/H),t=mt,sh=SAHA[MN];kahS=Math.max(
  const A_=devAd(c,vr);if(A_){const w=Math.min(1020,vw/s*(dar?1.1:.74)),h=w*A_.height/A_.width;X.globalAlpha=e_;X.drawImage(A_,hx-w/2+(1-e_)*-260+Math.sin(t*.35)*-9,hy-292*q-h*.44,w,h);X.globalAlpha=1}
  const T=1.15,u=(t%T)/T,by=1-(2*u-1)**2,vur=Math.max(0,1-u*6)+Math.max(0,(u-.93)*10),P=idle(t,c.i);// kafada top sektirme
  P.hy+=vur*9;P.qy-=vur*.035+kahS*.25;P.qx+=vur*.03+kahS*.2;P.ha-=.05+by*.07;P.lag=Math.sin(u*TAU)*.35;P.sa=0;P.eq=eq_();P.gx=.05+Math.sin(t*.8)*.2;P.gy=-.35-by*.65;P.yx=.1+Math.sin(t*.8)*.35;P.yy=-.2-by*.7;P.br=.35+by*.5;P.kz=0;P.ce=vur*.35;P.hs=-vur*.05+Math.sin(u*TAU*2)*.008;P.ly=(u<.5?-1:1)*Math.sin(u*TAU)*.55+vur*.9;P.te=-vur*.3;P.bl=Math.max(P.bl*(by>.3?1:.2),vur>.55?.5:0);
- X.globalCompositeOperation='lighter';for(const[a,d]of[[-.34,.12],[.02,.17],[.36,.12]]){X.save();X.translate(hx+a*760,hy-900);X.rotate(a*.78+Math.sin(t*.5+a*5)*.035);X.fillStyle=lgr(X,0,0,0,900,hexA(sh.lamp,d),hexA(sh.lamp,0));poly(X,-26,0,26,0,170,960,-170,960);X.fill();X.restore()}gl_(X,vr,hx,hy-180*q,330*q,.5);
+ X.globalCompositeOperation='lighter';for(const[a,d]of TEL?[[-.2,.2]]:[[-.34,.12],[.02,.17],[.36,.12]]){X.save();X.translate(hx+a*760,hy-900);X.rotate(a*.78+Math.sin(t*.5+a*5)*.035);X.fillStyle=lgr(X,0,0,0,900,hexA(sh.lamp,d),hexA(sh.lamp,0));poly(X,-26,0,26,0,170,960,-170,960);X.fill();X.restore()}gl_(X,vr,hx,hy-180*q,330*q,.5);
  X.save();X.translate(hx,hy+8);X.scale(1,.2);gl_(X,vr,0,0,330*q,.85);X.restore();X.globalCompositeOperation='source-over';
  // ışıklı kürsü: kat kat disk, dönen işaretler, açılan halkalar
  for(const[r,y,f]of[[196*q,30,'#040917'],[190*q,22,lgr(X,hx-190*q,0,hx+190*q,0,'#0c1836','#3b5fae','#0c1836')],[184*q,12,'#081128'],[176*q,8,lgr(X,hx-176*q,0,hx+176*q,0,'#0b1734',[.5,'#1d3468'],[1,'#0b1734'])]]){oval(X,hx,hy+y,r,r*.17);X.fillStyle=f;X.fill()}
  oval(X,hx,hy+8,168*q,168*q*.17);X.lineWidth=5;X.strokeStyle=hexA(vr,.95);X.stroke();oval(X,hx,hy+8,122*q,122*q*.17);X.lineWidth=2;X.strokeStyle='rgba(255,255,255,.35)';X.stroke();
- if(!RM)for(let k=0;k<28;k++){const a=k/28*TAU+t*.3,r1=132*q,r2=(k%7?142:154)*q,C=Math.cos(a),S=Math.sin(a)*.17;X.beginPath();X.moveTo(hx+C*r1,hy+8+S*r1);X.lineTo(hx+C*r2,hy+8+S*r2);X.lineWidth=k%7?2:4;X.strokeStyle=k%7?'rgba(170,205,255,.45)':hexA(vr,1);X.stroke()}
+ if(!RM)for(let k=0,n_=TEL?14:28;k<n_;k++){const a=k/n_*TAU+t*.3,r1=132*q,r2=(k%7?142:154)*q,C=Math.cos(a),S=Math.sin(a)*.17;X.beginPath();X.moveTo(hx+C*r1,hy+8+S*r1);X.lineTo(hx+C*r2,hy+8+S*r2);X.lineWidth=k%7?2:4;X.strokeStyle=k%7?'rgba(170,205,255,.45)':hexA(vr,1);X.stroke()}
  if(!RM)for(const o of[0,.5]){const z=(t*.42+o)%1;oval(X,hx,hy+8,(176+z*120)*q,(176+z*120)*q*.17);X.lineWidth=3*(1-z)+.5;X.strokeStyle=hexA(vr,(1-z)*.55);X.stroke()}
  golge(X,hx,hy+6,92*q,.65);if(drawChar(X,c.i,hx+(1-e_)*220,hy,q,-1,P,t)){sus(X,c,hx,hy,q,t,-1);
   const us=Math.max(tepeY(c.i,P.eq),P.eq&&RES[P.eq.h]&&!RES[P.eq.h].bas?0:UST[c.no]||262),r=30*q/1.46*1.1,ty=hy-us*q-r*.8-by*Math.max(40,Math.min(150,hy-us*q-60+(dar?200:90)))+vur*12;topCiz(X,P.eq&&P.eq.b,hx,ty,r,t*2.2,t)}
  // havada parlayan tozlar
- X.globalCompositeOperation='lighter';for(let k=0;k<30;k++){const h=(k*.618)%1,q_=(t*(.03+h*.05)+h*7)%1;gl_(X,k%3?vr:sh.lamp,L+((h*7919+Math.sin(t*.5+k)*26)%1)*vw/s+Math.sin(t*.4+k)*20+(k*137%(vw/s)),720-q_*(vh/s+40),3+h*8,.6*Math.sin(q_*Math.PI))}X.globalCompositeOperation='source-over'}
+ X.globalCompositeOperation='lighter';for(let k=0,n_=TEL?12:30;k<n_;k++){const h=(k*.618)%1,q_=(t*(.03+h*.05)+h*7)%1;gl_(X,k%3?vr:sh.lamp,L+((h*7919+Math.sin(t*.5+k)*26)%1)*vw/s+Math.sin(t*.4+k)*20+(k*137%(vw/s)),720-q_*(vh/s+40),3+h*8,.6*Math.sin(q_*Math.PI))}X.globalCompositeOperation='source-over'}
 // Dev ad: karakter değişince bir kez çizilir. Sığmıyorsa iki satır olur.
 let DA={};
-function devAd(c,vr){const k=c.i+vr;if(DA.k==k)return DA.v;const ad=c.ad.toLocaleUpperCase('tr'),b=ad.split(' '),S=b.length>1&&ad.length>8?[b.slice(0,Math.ceil(b.length/2)).join(' '),b.slice(Math.ceil(b.length/2)).join(' ')]:[ad],w=TEL?1024:1400,o=cvs(8,8)[1];o.font=`700 100px ${FN}`;
+function devAd(c,vr){const k=c.i+vr;if(DA.k==k)return DA.v;const ad=c.ad.replace(/ *\(.*\)/,'').toLocaleUpperCase('tr'),b=ad.split(' '),S=b.length>1&&ad.length>8?[b.slice(0,Math.ceil(b.length/2)).join(' '),b.slice(Math.ceil(b.length/2)).join(' ')]:[ad],w=TEL?1024:1400,o=cvs(8,8)[1];o.font=`700 100px ${FN}`;
  const px=Math.min(w*.5,...S.map(s=>(w-60)/o.measureText(s).width*100)),sat=px*.82,h=Math.ceil(sat*S.length+px*.12),[v,x]=cvs(w,h);x.font=`700 ${px}px ${FN}`;x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';
  S.forEach((s,i)=>{const y=sat*(i+1)-px*.02;x.fillStyle=lgr(x,0,y-px*.7,0,y,hexA(vr,.5),hexA(vr,.1));x.fillText(s,w/2,y);x.lineWidth=px*.014;x.strokeStyle='rgba(255,255,255,.5)';x.strokeText(s,w/2,y)});
  if(DA.v&&EKZ&&EKZ.birak)EKZ.birak({t:DA.v});DA={k,v};return v}

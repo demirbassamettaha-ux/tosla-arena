@@ -10,15 +10,15 @@ const hsOzet=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCo
 const hsDiz=v=>Array.isArray(v)?'['+v.map(hsDiz).join()+']':v&&typeof v=='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>k+':'+hsDiz(v[k])).join()+'}':JSON.stringify(v??null);// alan sırası fark sayılmaz
 const hsPaket=()=>{const{savedAt,...e}=EKO.inv.saves.data;return{e:JSON.parse(JSON.stringify(e)),o:{k:OB.k,ad:OB.ad,ark:OB.ark,is:OB.is}}};
 // ilerleme sayılan kısım: günün görevleri ve takılı eşyalar iki cihazda kendiliğinden değişebilir, çakışma sayılmaz
-const hsOz=p=>{const{equipped,progress:g={},...e}=p.e,{day,tasks,deals,bonusClaimed,...i}=g;return hsOzet(hsDiz([e,i]))},hsTam=p=>hsOzet(hsDiz(p));
-const hsTaze=p=>!(p.e.progress?.stats?.matches)&&p.e.characters.length<2&&p.e.accessories.length<2&&!p.e.goals.length&&!(p.e.balls||[]).length;
+const hsOz=p=>{const{equipped,gifts,progress:g={},...e}=p.e,{day,tasks,deals,bonusClaimed,...i}=g;return hsOzet(hsDiz([e,i]))},hsTam=p=>hsOzet(hsDiz(p));
+const hsTaze=p=>!(p.e.progress?.stats?.matches)&&p.e.characters.filter(c=>c.id!='char_sen_oyuncu').length<2&&p.e.accessories.length<2&&!p.e.goals.length&&!(p.e.balls||[]).length;
 const hsGecer=p=>p&&p.e&&typeof p.e=='object'&&p.e.version===EKO.inv.saves.data.version&&Array.isArray(p.e.characters)&&p.e.characters.length&&p.e.equipped&&Number.isFinite(p.e.coins);
-async function hsKur(){if(HSP.F)return HSP.F;const m=await import('./fb/ayar.js?v=19e937f3b6');return HSP.F={...m,...await m.kur()}}
+async function hsKur(){if(HSP.F)return HSP.F;const m=await import('./fb/ayar.js?v=4041bbb305');return HSP.F={...m,...await m.kur()}}
 async function hsOku(){const{iste,auth}=HSP.F,j=await iste(auth,'kayit/'+auth.currentUser.uid);if(!j)return null;let p=null;try{p=JSON.parse(j.fields.d.stringValue)}catch{}return{p,ut:j.updateTime}}
 async function hsYolla(ut,kapan){if(HSP.kpl)return true;// yeni kayıt açılırken eldeki eski kayıt yazılmaz
  const{belgeYaz,auth}=HSP.F,p=hsPaket(),v=await belgeYaz(auth,'kayit/'+auth.currentUser.uid,JSON.stringify(p),ut,kapan);
  if(!v)return false;HSP.d={...HSP.d,ut:v,h:hsOz(p),t:hsTam(p)};hsYaz();return true}
-const hsMusait=()=>['menu','ayar','hesap','gorev','profil'].includes(ekran)&&!AG.on&&!OD.lb&&!OD.ara&&$('odul').hidden;
+const hsMusait=()=>['menu','ayar','hesap','gorev','profil','duyuru'].includes(ekran)&&!AG.on&&!OD.lb&&!OD.ara&&$('odul').hidden;
 function hsUygula(b){// buluttaki kaydı bu cihaza koyar ve oyunu yeniden açar
  if(!hsMusait()){HSP.bek=b;return}const S=EKO.inv.saves,o=b.p.o||{};
  try{localStorage.setItem(S.key+'.yedek',JSON.stringify(S.data));localStorage.setItem(S.key,JSON.stringify({...b.p.e,savedAt:Date.now()}));if(kodMu(o.k,6)){OB={...OB,k:o.k,ad:temiz(o.ad)||OB.ad,ark:Array.isArray(o.ark)?o.ark.filter(q=>q&&kodMu(q.k,6)).slice(0,60):[],is:Array.isArray(o.is)?o.is.filter(k=>kodMu(k,6)):[]};obYaz()}sessionStorage.setItem('hsYeni','1')}catch{HSP.not='Kayıt bu cihaza yazılamadı';return hsCiz()}
@@ -31,7 +31,7 @@ async function hsEsle(oku=true){
    if(b.ut!=HSP.d.ut){if(!hsGecer(b.p)){HSP.not='Hesaptaki kayıt okunamadı, bu cihazdaki kayıt duruyor';return}
     const p=hsPaket(),y=hsOz(p);if(y!=hsOz(b.p)){if(HSP.d.h?y==HSP.d.h:hsTaze(p))return hsUygula(b);HSP.sor=b;if(hsMusait())git('hesap');return}}
    if(hsTam(hsPaket())==hsTam(b.p)){HSP.d={...HSP.d,ut:b.ut,h:hsOz(b.p),t:hsTam(b.p)};hsYaz();bit=true}else bit=await hsYolla(b.ut)}
-  HSP.not=bit?'':'Kayıt hesaba yazılamadı, yeniden denenecek'}
+  if(bit)HSP.tmm=1;HSP.not=bit?'':'Kayıt hesaba yazılamadı, yeniden denenecek'}
  catch(e){HSP.not=e.kod==403||e.kod==401?'Hesap kaydına ulaşılamadı':'Bağlantı kurulamadı, yeniden denenecek'}
  finally{HSP.mes=false;hsCiz()}}
 async function hsBagla(u){HSP.ger=null;try{localStorage.removeItem('tosla-giris')}catch{}const ay=HSP.d&&HSP.d.uid==u.uid;HSP.d={...(ay?HSP.d:{}),uid:u.uid,ad:u.displayName||'',ep:u.email||''};delete HSP.d.cik;hsYaz();HSP.not='';hsCiz();await hsEsle()}
@@ -55,7 +55,7 @@ function hsCiz(){const d=HSP.d,b=$('aHs');b.hidden=!HSP.ac;if(HSP.ac)b.innerHTML
 SCR.hesap=()=>{hsCiz();hsKur().then(hsCiz).catch(()=>{HSP.not='Bağlantı kurulamadı, internetini kontrol et';hsCiz()})};
 $('hsG').onclick=e=>{const k=e.target.closest('[data-hs]')?.dataset.hs;if(k=='gir')hsGir();if(k=='cik')hsCik();if(k=='cihaz')hsSec(false);if(k=='bulut')hsSec(true);if(k=='vazgec'){HSP.ger=null;try{localStorage.removeItem('tosla-giris')}catch{}hsCiz()}};
 $('aHs').onclick=()=>git('hesap');
-import('./fb/ayar.js?v=19e937f3b6').then(m=>{if(!m.FB.apiKey||window.claude)return;HSP.ac=true;const bas_=()=>{if(!EKO)return setTimeout(bas_,300);hsCiz();
+import('./fb/ayar.js?v=4041bbb305').then(m=>{if(!m.FB.apiKey||window.claude)return;HSP.ac=true;const bas_=()=>{if(!EKO)return setTimeout(bas_,300);hsCiz();
  try{if(sessionStorage.getItem('hsYeni')){sessionStorage.removeItem('hsYeni');haber('Hesabındaki kayıt açıldı')}}catch{}
  let z=0;EKO.inv.onChange(()=>{if(!HSP.d)return;clearTimeout(z);const f=()=>{if(ekran=='mac')z=setTimeout(f,5000);else hsEsle(false)};z=setTimeout(f,5000)});
  setTimeout(()=>hsEsle(),1200);if(HSP.ger)hsBekle();setInterval(()=>{if(HSP.sor&&!HSP.sor.gos&&ekran=='menu'&&hsMusait()){HSP.sor.gos=1;git('hesap')}if(HSP.bek&&hsMusait()){const b=HSP.bek;HSP.bek=null;hsUygula(b)}},1500);setInterval(()=>{if(!document.hidden&&ekran!='mac')hsEsle()},9e4);

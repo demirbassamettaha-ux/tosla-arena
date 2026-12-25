@@ -50,11 +50,13 @@ if(gl){
  const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
  aksKur(gl,mk);if(EKZ)EKZ.geri=pr;gl.useProgram(pr);gl.uniform1i(U.s,0);gl.uniform1i(U.msk,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.SCISSOR_TEST);
 }
-const SP={};
-function sprite(i){const k=CH[i].no;if(SP[k])return SP[k];const s=SP[k]={img:null,tex:null};
- fetch(`s/${k}.webp`).then(r=>r.blob()).then(b=>{const im=new Image();im.onload=()=>{s.img=im;
-  if(gl){s.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}};im.src=URL.createObjectURL(b)}).catch(()=>{delete SP[k]});return s}
+/* Resimler istendikçe yüklenir; bellekte en son kullanılan SPL tanesi kalır (telefonda az) */
+const SP={},SPL=TEL?36:80;
+function spTemiz(){const L=Object.keys(SP).filter(k=>SP[k].tex);if(L.length<=SPL)return;const t=performance.now()-4000;for(const k of L.sort((a,b)=>SP[a].son-SP[b].son).slice(0,L.length-SPL)){if(SP[k].son>t)break;gl.deleteTexture(SP[k].tex);delete SP[k];if(MSK[k]){gl.deleteTexture(MSK[k]);delete MSK[k]}}}
+function sprite(i){const k=CH[i].no;if(SP[k]){SP[k].son=performance.now();return SP[k]}const s=SP[k]={img:null,tex:null,son:performance.now()};
+ fetch(`s/${k}.webp`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b,{premultiplyAlpha:'premultiply',colorSpaceConversion:'none'})).then(im=>{
+  if(gl){s.tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);im.close();s.img=1;spTemiz()}else s.img=im}).catch(()=>setTimeout(()=>{if(SP[k]==s)delete SP[k]},1500));return s}
 const Z4=[0,0,0,0];
 /* Bölge maskesi (m/<no>.webp): sol yarı R=yüz+saç, G=krampon, B=şapka altında kalan; sağ yarı R=yaka altında kalan, G=krampon değişince de kalan kürk yaka. Yalnız aksesuar takılınca yüklenir. */
 const MSK={},YED={5:21,19:5,22:10,29:34,30:4}; // YED: sakalı ayakkabıya sarkanlar, tam başlıkta bu sıradaki karakterin kramponunu giyer
@@ -94,7 +96,7 @@ function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)retu
  {const q=P.still||!CMETAL.has(ch.no)?[-9,0]:parilti(t,i,.55);gl.uniform2f(U.par,q[0],q[1]);gl.uniform1f(U.nab,P.still||!CNABIZ.has(ch.no)?0:.1+.16*Math.sin(t*2.8+i))}
  gl.uniform4fv(U.e0,ch.goz[0]||Z4);gl.uniform4fv(U.e1,ch.goz[1]||Z4);gl.uniform4fv(U.tint,P.tint||Z4);gl.uniform4fv(U.sho,Z4);
  gl.uniform1f(U.bl,P.bl||0);gl.uniform1f(U.lo,P.lo||0);gl.uniform1f(U.flash,P.flash||0);
- gl.uniform1f(U.flick,P.still?0:ch.sus=='ates'&&ch.ad=='Alev'?1:ch.sus=='simsek'?.35:0);
+ gl.uniform1f(U.flick,P.still?0:ALEVLI.has(ch.no)?1:ch.sus=='simsek'?.35:0);
  const mk=(H||K||Y)&&maske(i);
  const kk=n/VS,ox=Math.max(0,Math.floor((KX-VX)*kk)),oy=Math.max(0,Math.floor((VY+VS-350)*kk)),bw=Math.min(n-ox,Math.ceil(KG*kk)+1),bh=Math.min(n-oy,Math.ceil(KU*kk)+1);
  const bas=EKZ?m=>{EKZ.yolla();EKZ.kurHedef(kt);const N=Math.round(VS*px);gl.viewport(Math.round((VX-KX)*px),Math.round((VY-KY)*px),N,N);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(pr);gl.uniform1i(U.mod,m);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0)}:m=>{const[x,y]=yerAl(bw,bh);gl.viewport(x-ox,y-oy,n,n);gl.uniform1i(U.mod,m);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);sirala(c,c=>c.drawImage(glc,x,GLN-y-bh,bw,bh,VX+ox/kk-AX,VY+VS-(oy+bh)/kk-AY,bw/kk,bh/kk))};
@@ -122,15 +124,15 @@ function drawChar(o,i,x,y,s,dir,P,t){const sp=sprite(i),ch=CH[i];if(!sp.img)retu
  boya('#160a24');const w=1.5*px,ny=HAFIF||w<.9?4:8;ks.globalCompositeOperation='copy';D(ks,krT,w,0);ks.globalCompositeOperation='source-over';for(let k=1;k<ny;k++)D(ks,krT,YAY[k][0]*w,YAY[k][1]*w);D(ks,ktT,0,0);
  o.drawImage(ksT,0,0,kw,kh,KX-AX,KY-AY,kw/px,kh/px);if(E&&!P.still)aksIsik(o,i,P,t);o.restore();return true}
 /* ================= YARDIMCI ÇİZİM ================= */
-const FN='Teko,"Arial Narrow",Impact,sans-serif';
+const FN='Arena,"Arial Narrow",Impact,sans-serif';
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 const lgr=(c,x0,y0,x1,y1,...s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>Array.isArray(v)?g.addColorStop(v[0],v[1]):g.addColorStop(i/(s.length-1),v));return g};
 const rgr=(c,x,y,r,...s)=>{const g=c.createRadialGradient(x,y,0,x,y,r);s.forEach((v,i)=>Array.isArray(v)?g.addColorStop(v[0],v[1]):g.addColorStop(i/(s.length-1),v));return g};
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 const poly=(c,...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(p[i],p[i+1]):c.moveTo(p[i],p[i+1]);c.closePath()};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function txt(c,s,x,y,px,fill,o={}){if(c.gx){c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';return c.yazi(s,x,y,c.font,c.textAlign,c.textBaseline,fill,o.st===0?null:o.sc||'#140b2e',o.st||px*.16,'round',px*.07)}c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';
- if(o.st!==0){c.lineWidth=o.st||px*.16;c.strokeStyle=o.sc||'#140b2e';c.strokeText(s,x,y+px*.07)}c.fillStyle=fill;c.fillText(s,x,y+px*.07)}
+function txt(c,s,x,y,px,fill,o={}){if(c.gx){c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';return c.yazi(s,x,y,c.font,c.textAlign,c.textBaseline,fill,o.st===0?null:o.sc||'#140b2e',o.st||px*.16,"round",0)}c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';
+ if(o.st!==0){c.lineWidth=o.st||px*.16;c.strokeStyle=o.sc||'#140b2e';c.strokeText(s,x,y)}c.fillStyle=fill;c.fillText(s,x,y)}
 const GLOW={};
 function glow(col){if(GLOW[col])return GLOW[col];const[c,x]=cvs(64,64);x.fillStyle=rgr(x,32,32,32,hexA(col,1),[.25,hexA(col,.62)],[.6,hexA(col,.16)],[1,hexA(col,0)]);x.fillRect(0,0,64,64);return GLOW[col]=c}
 const gl_=(c,col,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(glow(col),x-r,y-r,r*2,r*2);c.globalAlpha=1};

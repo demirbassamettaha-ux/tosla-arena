@@ -1,12 +1,12 @@
 /* Ekonomi sınıfları (ekonomi/) ile oyun ekranları arasındaki köprü. Bütün DOM işi burada; mantık sınıfları DOM bilmez. */
-import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=0b63bb26dc';
-import { SaveManager } from './ekonomi/SaveManager.js?v=0b63bb26dc';
-import { InventoryManager } from './ekonomi/InventoryManager.js?v=0b63bb26dc';
-import { StoreManager } from './ekonomi/StoreManager.js?v=0b63bb26dc';
-import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=0b63bb26dc';
-import { MatchRewards } from './ekonomi/MatchRewards.js?v=0b63bb26dc';
-import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=0b63bb26dc';
-import { Progression } from './ekonomi/Progression.js?v=0b63bb26dc';
+import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=c3518b603f';
+import { SaveManager } from './ekonomi/SaveManager.js?v=c3518b603f';
+import { InventoryManager } from './ekonomi/InventoryManager.js?v=c3518b603f';
+import { StoreManager } from './ekonomi/StoreManager.js?v=c3518b603f';
+import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=c3518b603f';
+import { MatchRewards } from './ekonomi/MatchRewards.js?v=c3518b603f';
+import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=c3518b603f';
+import { Progression } from './ekonomi/Progression.js?v=c3518b603f';
 
 const db = await ItemDatabase.load('ekonomi/itemsData.json');
 const inv = new InventoryManager(db, new SaveManager()); inv.init();
@@ -16,7 +16,7 @@ store.isDeal = (table, id) => prog.isDeal(table, id); prog.init(); hsGoc(inv.sav
 const IX = new Map(db.data.characters.map(d => [d.id, CH.findIndex(c => c.no === d.spriteId)])), ID = CH.map(c => db.data.characters.find(d => d.spriteId === c.no).id);
 const SLOT = { glasses: ['Gözlük', 'g'], hat: ['Şapka', 'h'], shoes: ['Krampon', 's'], tail: ['Kuyruk', 't'], collar: ['Yaka', 'y'] };
 const say = n => Math.round(n).toLocaleString('tr-TR'), renk = r => db.getRarity(r).color, nad = r => db.getRarity(r).name;
-const urls = {}, SIMG = { altin: 'g/para.webp', elmas: 'g/gem.webp', kese: 'g/yigin.webp', sandik: 'g/sandik.webp' }, sim = n => `<img alt="" src="${SIMG[n] || (urls[n] ||= simge(n).toDataURL())}">`, ikon = id => `<img alt="" src="${urls[id] ||= gucIkon(id).toDataURL()}">`;
+const urls = {}, SIMG = { altin: 'g/para.webp', elmas: 'g/gem.webp', kese: 'g/yigin.webp', sandik: 'g/sandik.webp' }, sim = n => `<img alt="" src="${SIMG[n] || (urls[n] || (SETH ? urls[n] = simge(n).toDataURL() : simge(n).toDataURL()))}">`, ikon = id => `<img alt="" src="${urls[id] ||= gucIkon(id).toDataURL()}">`;
 const HATA = { NOT_ENOUGH_COINS: 'Altın yetmiyor', NOT_ENOUGH_DIAMONDS: 'Elmas yetmiyor', NOT_ENOUGH_SHARDS: 'Parça yetmiyor', ON_COOLDOWN: 'Paket henüz hazır değil' };
 const statTr = s => ({ hiz: s.speed, zip: s.jump, sut: s.shotPower, den: s.size });
 const eqOf = e => ({ g: e.glassesId, h: e.hatId, s: e.shoesId, t: e.tailId, y: e.collarId, k: e.goalId || undefined, b: e.ballId || undefined });
@@ -35,8 +35,8 @@ function cuzdan() {
 }
 // Ödül simgesi ve adı: [resim, yazı]
 const TKV = { boost_cift_altin: ['Çift altın', () => simge('kese')], boost_cift_taraftar: ['Çift taraftar', () => simge('taraftar')], boost_ekstra_sure: ['Ek süre', () => gucIkon('pow_zaman_yavaslat')], boost_dolu_enerji: ['Dolu enerji', () => gucIkon('pow_ates_topu')] };
-const odulIk = r => r.type === 'coins' ? [(r.amount > 499 ? SIMG.kese : SIMG.altin), 'altın'] : r.type === 'diamonds' ? [SIMG.elmas, 'elmas'] : r.type === 'booster' ? [urls[r.id] ||= TKV[r.id][1]().toDataURL(), TKV[r.id][0]] : r.type === 'pack' ? ['g/p_kar2.webp', db.getPack(r.id).name] : r.type === 'fans' ? [urls.taraftar ||= simge('taraftar').toDataURL(), 'taraftar'] : [xpResim(), 'XP'];
-const xpResim = () => urls.xp ||= resimYap('xp', 96, 96, c => { c.translate(48, 48); poly(c, 0, -42, 38, -20, 38, 20, 0, 42, -38, 20, -38, -20); hat(c, 9); c.fillStyle = lgr(c, 0, -42, 0, 42, '#a6e4ff', [.5, '#3f8ff0'], [1, '#173f9e']); c.fill(); txt(c, 'XP', 0, 4, 44, '#fff', { st: 6, sc: '#0a1328' }); });
+const odulIk = r => r.type === 'coins' ? [(r.amount > 499 ? SIMG.kese : SIMG.altin), 'altın'] : r.type === 'diamonds' ? [SIMG.elmas, 'elmas'] : r.type === 'booster' ? [urls[r.id] || (SETH ? urls[r.id] = TKV[r.id][1]().toDataURL() : TKV[r.id][1]().toDataURL()), TKV[r.id][0]] : r.type === 'pack' ? ['g/p_kar2.webp', db.getPack(r.id).name] : r.type === 'fans' ? [urls.taraftar ||= simge('taraftar').toDataURL(), 'taraftar'] : [xpResim(), 'XP'];
+const xpResim = () => resimYap('xp', 128, 128, c => setCiz(c, 'xp', 64, 64, 128));
 const urunGor = (table, id) => table === 'goals' ? kaleTuval(id) : table === 'balls' ? topTuval(id) : table === 'emotes' ? `<img alt="" src="${ifResim(id)}">` : table === 'characters' ? `<canvas data-t="character" data-id="${id}"></canvas>` : aksGor(id);
 const urunAd = (table, id) => table === 'emotes' ? IFD.find(q => q.id === id).ad : (table === 'goals' ? db.getGoal(id) : table === 'balls' ? db.getBall(id) : table === 'characters' ? db.getCharacter(id) : db.getAccessory(id)).name;
 // indirim varsa eski fiyat üstü çizili durur
@@ -317,7 +317,7 @@ function kaziAl(id) {
     x.save(); x.beginPath(); x.roundRect(l, t, w, h, 16); x.fillStyle = rgr(x, cx, t + h * .42, 190, '#f0a050', [.45, '#a02a58'], [1, '#54184a']); x.fill(); x.clip(); x.globalCompositeOperation = 'lighter'; for (let k = 0; k < 14; k++) { x.save(); x.translate(cx, t + h * .42); x.rotate(k * TAU / 14); x.fillStyle = 'rgba(255,220,140,.10)'; poly(x, 0, 0, -16, -220, 16, -220); x.fill(); x.restore(); } x.restore();
     x.lineWidth = 5; x.strokeStyle = '#ffc94a'; x.beginPath(); x.roundRect(l, t, w, h, 16); x.stroke(); x.drawImage(simge(s, 208), cx - 52, t + 2, 104, 104); txt(x, SYAZI[s].toLocaleUpperCase('tr'), cx, t + h - 20, 33, '#fff', { st: 7, sc: '#3a0c30' });
     y.save(); y.beginPath(); y.roundRect(l, t, w, h, 16); y.fillStyle = lgr(y, l, t, l + w, t + h, '#eef2f8', [.3, '#aab4c4'], [.52, '#e2e8f0'], [.8, '#98a2b4'], [1, '#c4ccd8']); y.fill(); y.clip();
-    y.globalAlpha = .3; for (const [X, Y, R] of [[l + 34, t + 26, 34], [l + w - 34, t + 24, 32], [l + 30, t + h - 22, 32], [l + w - 32, t + h - 24, 34], [cx, t + h / 2, 48]]) top_(y, X, Y, R); y.globalAlpha = 1;
+    y.globalAlpha = .3; for (const [X, Y, R] of [[l + 34, t + 26, 34], [l + w - 34, t + 24, 32], [l + 30, t + h - 22, 32], [l + w - 32, t + h - 24, 34], [cx, t + h / 2, 48]]) setCiz(y, 'em_top', X, Y, R * 2.15); y.globalAlpha = 1;
     for (let k = 0; k < 260; k++) { y.fillStyle = `rgba(${k % 2 ? '255,255,255' : '60,70,90'},.14)`; y.fillRect(l + Math.random() * w, t + Math.random() * h, 5, 2); }
     y.lineWidth = 6; y.strokeStyle = '#7a8598'; y.beginPath(); y.roundRect(l, t, w, h, 16); y.stroke(); txt(y, 'KAZI', cx, t + h / 2, 56, '#3f4a60', { sc: 'rgba(255,255,255,.75)', st: 8 }); y.restore();
   });

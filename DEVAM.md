@@ -73,6 +73,12 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - P yalnız görüntüdür, oynanış P'ye bakmamalı (online'da gönderilmez).
 - Katmanlar `yerAl`/`sirala`/`bosalt` ile tek tuvalde toplanıp bir kerede birleşir; `drawChar` içinde 2B çizim `sirala` ile sıraya konmalı.
 
+## Simgeler (`site/i/`)
+- Düz çizim simge yok: hepsi hacimli, ışıklı, kalın konturlu resim. Üretici `araclar/simge/`: `sekil.cjs` şekiller, `ortak.glsl` ışık ve malzeme, `son.glsl` kontur. Önce `simge.cjs` 960 px ham resimleri çizer, sonra `paketle.py` oyuna koyar (komutlar dosyaların başında).
+- Tek resimler `i/<ad>.webp`: menü kutuları, düğmeler (`index.html` `<symbol>` içindeki `<image>`), yıldız rozetleri (`stil.css` `.yl` `.sev`).
+- Tuvalde kullanılanlar `i/set.webp`: güçler, lig armaları, madalyalar, ifade yüzleri, taraftar, XP, bomba. `gfx.js` `SETA` sırası `paketle.py` ile aynı olmalı; çizim `setCiz(c,ad,x,y,boy)`. Resim inmeden (`SETH`) sonuç saklanmaz.
+- Ok, artı, tik, çarpı ve duraklat işaretleri bilerek beyaz kaldı.
+
 ## Karakter çizimi (`gfx.js`)
 - `drawChar` bütün katmanları ara tuvalde (`kt`) birleştirir: temas gölgeleri (`dusGolge`, `golgeIm`), ortak sahne ışığı, arkadan ışık ve TEK dış çizgi en sonda eklenir. Yeni aksesuar bu yüzden kendiliğinden karaktere uyar; resmine ayrı kontur ya da parıltı koyma.
 - `ISIK={ust,alt}` sahaya göre değişir. `HAFIF=1` yavaş cihazda kendiliğinden açılır (`sureOlc`).

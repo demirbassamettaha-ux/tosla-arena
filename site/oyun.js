@@ -275,7 +275,7 @@ function macCiz(c){if(M.hal=='tekrar'&&!TK.ic)return TK.ciz(c);const m=M,t=m.t,T
  if(m.sine){const q=Math.min(1,m.sine.t*6);cb.fillStyle=`rgba(10,4,34,${q*.72})`;cb.fillRect(BX,BY,BW,BH);if(pg){ca.save();ca.globalCompositeOperation='source-atop';ca.fillStyle=cb.fillStyle;ca.fillRect(BX,BY,BW,BH);ca.restore()}}
  cizFx(cb,false);const s=m.sine&&m.sine.p,sr=s?[...m.p].sort((a,b)=>(a==s)-(b==s)):[...m.p].sort((a,b)=>b.vurT-a.vurT);for(const p of sr){if(s&&p!=s)ca.globalAlpha=.35;cizOyuncu(ca,p,cb,cf);ca.globalAlpha=1}for(const i of[0,1]){const k=m.klon[i];if(k){golge(cb,k.x,G+5,60*k.ol,.35);ca.globalAlpha=(s?.3:.78)*Math.min(1,k.t*3);drawChar(ca,k.p.i,k.x,k.y,KS*k.ol,k.p.dir,{...idle(t,k.p.i),eq:k.p.P.eq,tint:[.55,.95,1.1,.62],flash:k.f*.6},t);ca.globalAlpha=1}}
  cizTop(ca,cb,cf);
- for(const q of m.bomba){const c=ca;golge(cb,q.x,G+5,46*(1-clamp((G-q.y)/900,0,.7)),.45);c.save();c.translate(q.x,q.y);c.rotate(Math.sin(q.r)*.4);c.scale(1.15,1.15);IK.pow_bomba(c);c.restore();c.strokeStyle='rgba(255,70,50,.75)';c.lineWidth=3.5;c.setLineDash([12,9]);c.beginPath();c.ellipse(q.x,G+4,120*q.m,22,0,0,TAU);c.stroke();c.setLineDash([])}
+ for(const q of m.bomba){const c=ca;golge(cb,q.x,G+5,46*(1-clamp((G-q.y)/900,0,.7)),.45);c.save();c.translate(q.x,q.y);c.rotate(Math.sin(q.r)*.4);c.scale(1.15,1.15);setCiz(c,'bomba',3,0,88);c.restore();c.strokeStyle='rgba(255,70,50,.75)';c.lineWidth=3.5;c.setLineDash([12,9]);c.beginPath();c.ellipse(q.x,G+4,120*q.m,22,0,0,TAU);c.stroke();c.setLineDash([])}
  cizFx(cf,true);
  goalH(ca,0,1,T);goalH(ca,1,1,T);if(T.kar)kar_(cf,t,1);if(pg)zerre(cf,T,t);for(const i of[0,1])if(m.kale[i]>0)buzDuvar(cf,i,m.kale[i],t);
  if(pg)pg.bitir(c,T,t,N,sokDalga(m),sn);

@@ -30,14 +30,13 @@ $('araI').onclick=()=>{AR.hal='yok';if(AR.on){OD.ara=0;OD.es=null;if(OD.lb)lobiC
 const IPU=['Havadayken şut çekersen vole olur, top daha sert gider.','Zıplama tuşunu basılı tutup vurursan top havadan aşar.','Enerjin dolunca özel güce bas, sonra topa dokun.','Tos rakibe gelirse onu savurur, topa gelirse sert vurur.','Hızlı gelen topa tam değerken vur, top patlar.','Donarsan şut tuşuna art arda bas, buz kırılır.','Rakibin özel şutunu tam zamanında şutla karşılayabilirsin.','Top başının üstündeyken havada şuta bas: röveşata!'];
 const sar=(c,s,px,en)=>{c.font=`700 ${px}px ${FN}`;const L=[''];for(const w of s.split(' ')){const y=(L.at(-1)+' '+w).trim();if(c.measureText(y).width>en&&L.at(-1))L.push(w);else L[L.length-1]=y}return L};
 // çok köşeli yıldız: köşe sayısı, dış ve iç yarıçap
-const yildiz_=(c,x,y,n,r,q,a=0)=>{c.beginPath();for(let i=0;i<n*2;i++){const w=a+i*Math.PI/n-Math.PI/2,z=i%2?q:r;i?c.lineTo(x+Math.cos(w)*z,y+Math.sin(w)*z):c.moveTo(x+Math.cos(w)*z,y+Math.sin(w)*z)}c.closePath()};
 /* hız çizgili yarım saha: a koyu, b ana, u ışık rengi; d çizgilerin akış yönü */
 function hizZemin(c,x0,x1,U,D,[a,b,u],d,t,v=1){const w=x1-x0,h=D-U;c.save();c.beginPath();c.rect(x0,U,w,h);c.clip();c.fillStyle=lgr(c,0,U,0,D,a,[.3,b],[.55,u],[.8,b],[1,a]);c.fillRect(x0,U,w,h);const n=TEL?16:30;
  for(let k=0;k<n;k++){const r=(k*.618034)%1,q=(k*.381966+.2)%1,g=260+q*620,y=U+r*h,z=((q*3+(RM?0:t*v*(.7+q*1.1)))%1)*(w+g)-g;c.fillStyle=k%3?`rgba(255,255,255,${.1+q*.26})`:'rgba(4,12,16,.16)';c.fillRect(d>0?x0+z:x1-z-g,y,g,3+q*9)}c.restore()}
 const YES_=['#0b6b3c','#21a95a','#7df0a0'],TUR_=['#a8310f','#ee6a1c','#ffc05a'],SIS_=['#16323c','#28505e','#5f8d99'];
 /* oyuncunun altı: ad hapı, solunda seviye yıldızı; altında karakter adı ve güçler */
 function kunye_(c,x,o){const w=330,y=560,ch=o&&CH[o.i];tab_(c,x-w/2-4,y-4,w+8,60,30,HI);tab_(c,x-w/2,y,w,52,26,'#1c2a34');if(!o){yz(c,'? ? ?',x,y+25,36,'#cfe6ea');return}
- yz(c,o.takma,x+16,y+25,sigdir(c,o.takma,31,232));yildiz_(c,x-w/2+8,y+28,5,44,24);c.lineJoin='round';c.lineWidth=11;c.strokeStyle=HI;c.stroke();c.fillStyle=lgr(c,0,y-14,0,y+64,'#c9a2ff','#5b2fc4');c.fill();yz(c,String(o.sv),x-w/2+8,y+31,25,'#fff',{st:6});
+ yz(c,o.takma,x+16,y+25,sigdir(c,o.takma,31,232));setCiz(c,'yildiz_mor',x-w/2+8,y+26,112);yz(c,String(o.sv),x-w/2+8,y+31,25,'#fff',{st:6});
  const s=ch.ad+', '+ch.yil+' yıldız';yz(c,s,x,y+76,sigdir(c,s,23,320),'#ffe766');const n=o.guc.length;o.guc.forEach((id,k)=>{const u=x+(k-(n-1)/2)*62,v=y+121;oval(c,u,v,28,28);c.fillStyle=HI;c.fill();c.drawImage(gucIkon(id),u-25,v-25,50,50)})}
 function araCiz(dt){const c=X,g=gorus(),L=-g.ox/g.s-20,R=W+g.ox/g.s+20,U=-g.oy/g.s-20,D=U+vh/g.s+40;AR.t+=dt;const t=AR.t;
  if(AR.hal=='ara'){if(AR.on&&!AR.r)onRakipAl();if(ekran!='ara')return;const n=Math.floor(AR.k);if(RM){if(t-n*.6>.6)AR.k=n+1}else AR.k+=dt*HIZ_;if(Math.floor(AR.k)!=n)cal('tik',{v:.2,p:1.15});

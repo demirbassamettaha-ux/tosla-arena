@@ -2,7 +2,7 @@
 /* ================= EKRAN TUŞLARI, OYUN KOLU, MENÜDE YÖN TUŞLARI =================
    Hepsi girdi() içinden okunur: online maçta da klavyeyle aynı yoldan gider. */
 // tuş: [kenar, yandan, alttan, çap, simge, açık renk, koyu renk]  (birim rem)
-const DT={sol:['left',2,2.4,7.6,'geri'],sag:['left',10.8,2.4,7.6,'ileri'],vur:['right',2,2.4,8.6,'sut','#ffe267','#ff9f14'],zip:['right',11.6,2.4,7.6,'zip','#a9ee62','#3fb537'],tos:['right',10.9,11.2,6,'hiz','#8feaff','#1f97ee'],guc:['right',3,12.2,7,null,'#ff9d8c','#ee3a4c'],
+const DT={sol:['left',2,2.4,7.6,'geri'],sag:['left',10.8,2.4,7.6,'ileri'],vur:['right',2,2.4,8.6,'sut','#ffe267','#ff9f14'],zip:['right',11.6,2.4,7.6,'zip','#a9ee62','#3fb537'],tos:['right',10.9,11.2,6,'tos','#8feaff','#1f97ee'],guc:['right',3,12.2,7,null,'#ff9d8c','#ee3a4c'],
  g0:['left',2,11.8,5.4],g1:['left',8.2,11.8,5.4],g2:['left',14.4,11.8,5.4]};
 // mola ve ifade yukarıdan ölçülür (son sayı 1)
 const DTU={mola:['right',1.6,1.4,4.8],ifa:['right',1.6,7.4,4.8]};
@@ -18,8 +18,8 @@ function dokCiz(){document.body.classList.toggle('dkt',DK.on);const d=$('dok'),d
  const p=dz?dkOrnek():M.p[AG.on?AG.ben:0];
  d.innerHTML=Object.entries(DT).filter(([k])=>k[0]!='g'||k=='guc'||p.gucler[k[1]]).map(([k,q])=>`<button data-t="${k}" style="${dkYer(k)}" tabindex="-1">${k=='guc'?`<img alt="" src="${dkOz()}">`:k[0]=='g'?`<img alt="" src="${gucIkon(p.gucler[k[1]].id).toDataURL()}">`:dkIc(q[4])}<i></i><u></u></button>`).join('')+
   `<button data-d="mola" style="${dkYer('mola')}" tabindex="-1">${dkIc('dur')}</button><button data-d="ifa" style="${dkYer('ifa')}" tabindex="-1"><img alt="" src="${ifResim(p.ifs[0])}"></button><div class="dkf" hidden>${p.ifs.map((id,i)=>`<button data-t="i${i}" tabindex="-1"><img alt="" src="${ifResim(id)}"></button>`).join('')}</div><p class="dky">Telefonu yan çevirirsen saha büyür</p>`}
-// özel şut simgesi: beyaz yıldızlı top
-const dkOz=()=>resimYap('dkoz',96,96,c=>{c.translate(48,48);const b=ballTex(0);c.shadowColor='#fff';c.shadowBlur=14;c.drawImage(b,-30,-30,60,60)});
+// özel şut simgesi: alevli yıldız
+const dkOz=()=>resimYap('dkoz',96,96,c=>setCiz(c,'em_ozel',48,48,96));
 // her karede: enerji ve bekleme halkaları
 function dokAdim(){if($('dok').hidden||!M)return;const p=M.p[AG.on?AG.ben:0],o={guc:[p.arm>0?p.arm/6:p.en/100,p.en>=100||p.arm>0,''],tos:[clamp(1-p.tosB/1.9,0,1),p.tosB<=0,'']};
  p.gucler.forEach((q,i)=>o['g'+i]=[q.cd>0?1-q.cd/q.cdm:1,q.cd<=0&&!(p.stoklu&&q.stok<1),q.cd>0?Math.ceil(q.cd):p.stoklu?'×'+q.stok:'']);

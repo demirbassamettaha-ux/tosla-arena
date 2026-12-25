@@ -131,8 +131,8 @@ const rgr=(c,x,y,r,...s)=>{const g=c.createRadialGradient(x,y,0,x,y,r);s.forEach
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 const poly=(c,...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(p[i],p[i+1]):c.moveTo(p[i],p[i+1]);c.closePath()};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function txt(c,s,x,y,px,fill,o={}){if(c.gx){c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';return c.yazi(s,x,y,c.font,c.textAlign,c.textBaseline,fill,o.st===0?null:o.sc||'#0c1747',o.st||px*.16,"round",0)}c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';
- if(o.st!==0){c.lineWidth=o.st||px*.16;c.strokeStyle=o.sc||'#0c1747';c.strokeText(s,x,y)}c.fillStyle=fill;c.fillText(s,x,y)}
+function txt(c,s,x,y,px,fill,o={}){if(c.gx){c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';return c.yazi(s,x,y,c.font,c.textAlign,c.textBaseline,fill,o.st===0?null:o.sc||'#0a0f16',o.st||px*.16,"round",0)}c.font=`700 ${px}px ${FN}`;c.textAlign=o.al||'center';c.textBaseline=o.bl||'middle';c.lineJoin='round';
+ if(o.st!==0){c.lineWidth=o.st||px*.16;c.strokeStyle=o.sc||'#0a0f16';c.strokeText(s,x,y)}c.fillStyle=fill;c.fillText(s,x,y)}
 const GLOW={};
 function glow(col){if(GLOW[col])return GLOW[col];const[c,x]=cvs(64,64);x.fillStyle=rgr(x,32,32,32,hexA(col,1),[.25,hexA(col,.62)],[.6,hexA(col,.16)],[1,hexA(col,0)]);x.fillRect(0,0,64,64);return GLOW[col]=c}
 const gl_=(c,col,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(glow(col),x-r,y-r,r*2,r*2);c.globalAlpha=1};

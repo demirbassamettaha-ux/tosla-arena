@@ -135,11 +135,14 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - no 110 oyundan kaldırıldı, numarası yeniden kullanılmaz. `itemsData.json` `retired`: kaldırılan karakterin nadirliği; eski kayıtta varsa `InventoryManager._sanitize` onu siler, yükseltmeye harcanan altını geri verir. `duyuru` ekranı (`ilerleme.js`) kayıttaki `gifts` listesinde `yuz-karakter` yoksa bir kez açılır; Google hesabı bağlıysa önce eşleşme biter (`HSP.tmm`). `gifts` hesap özetine (`hsOz`) girmez.
 
 ## Arayüz
-- Dolgun mobil oyun görünümü: kalın lacivert dış çizgi (`--k` #0c1747), parlak üst yarı, koyu alt dudak, yuvarlak köşe, dış çizgili yazı (`--ko`). Zemin kraliyet mavisi + futbol deseni (`--des`). Altın ana iş, mavi sen, kırmızı rakip, yeşil kazanç. **Eğik levha, neon ve koyu düz panel kullanılmaz** (oyun sahibi "aşırı dijital" buldu).
+- Görünüm "gece stadı": zemin karartılmış stat (`g/gece.webp`), yüzeyler koyu yarı saydam camgöbeği panel + ince açık çerçeve, içlerinde siyaha yakın haplar. Siyah kalın dış çizgi (`--k` #0a0f16), dolgun parlak düğme, dış çizgili yazı (`--ko`). Yeşil `.oy` + düdük (`#i-dud`, `DUD`) = oyna, altın = ödül ve satın alma, mavi sen, kırmızı rakip. **Eğik levha ve neon kullanılmaz** (oyun sahibi "aşırı dijital" buldu). Yerleşim fikri başka bir kafa topu oyunundan; onun resmi, adı, logosu kullanılmaz, her şey kendi çizimimiz.
+- Bu görünümün kuralları `stil.css` sonunda, "GECE STADI" başlığı altında. `stil.css` artık elle düzenlenir.
+- Ana ekran: `.ust` üst haplar, `.yan` sol kutular, `#kah` kaidedeki karakterin adı, `.sagk` sağ kartlar (mod afişi `#mdk`, lig `#lgk`, fırsat `#frs`), `.alt` OYNA + bölümler. Yükleme ekranı `#yuk` (`ui.js` sonu): kayıt, karakter, saha ve yazı hazır olunca kalkar, en geç 9 sn.
+- Maç sonu `#son`: `.snP` tek panel, `#sonY` portreler + ödüller, `#sonI` istatistik ve görevler (`#sT` düğmesi değiştirir). Profil `.pfK`.
 - Düğme ve kart renkleri `--u` üst, `--a` alt, `--d` dudak. `--vr` seçili karakterin rengi (`vurguKur`). Uzun karakter adları kesilmez, `ui.js` sığana kadar küçültür.
 - Tuvalde aynı dil `hud.js` yardımcılarıyla çizilir: `levha` (dolgun levha), `yz` (dış çizgili yazı), `sigdir`, `harfler` (üç katlı büyük yazı), `isin` (ışınlar), renkler `TKM` (0 sen, 1 rakip), `LCV`, `ALT_`, `HI`. Yeni gösterge ve ekran bunlarla yapılır.
 - Ekran geçişi `gecis()` (`#gcs`, daralan daire), sıralı giriş `.yeni`. Menüde kürsü `kursu()`. Geniş telefonda tabela büyür, altındakiler `SKZ` kadar iner.
-- Rakip arama (`ara.js`): `AR.hal` ara → dur → bul. Bota karşı `aramaBasla()`, online hızlı maçta `aramaOnline()`; ikisi de aynı ekran. Online'da lobi arka planda kurulur, rakip `onRakipAl()` ile karta gelir, maç iki tarafta da kart gösterilince başlar (`araBitti`, `macYukle`).
+- Rakip arama (`ara.js`): `AR.hal` ara → dur → bul. Zemin `hizZemin` (iki yarım, hız çizgileri), ad hapı `kunye_`. Bota karşı `aramaBasla()`, online hızlı maçta `aramaOnline()`; ikisi de aynı ekran. Online'da lobi arka planda kurulur, rakip `onRakipAl()` ile karta gelir, maç iki tarafta da kart gösterilince başlar (`araBitti`, `macYukle`).
 - Telefonda menü çiziminde ışık, işaret ve toz sayısı azdır (`TEL`), hız için.
 
 ## Ekran tuşlarını yerleştirme (`duzen.js`)

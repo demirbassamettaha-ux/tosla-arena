@@ -2,8 +2,8 @@
 /* ================= MAÇ İÇİ GÖSTERGELER =================
    Üstte skor tablosu, altta güç yuvaları. Her şey tuvale 1280×720 ölçüsünde çizilir.
    Dil menüyle aynı: kalın lacivert kontur, parlak üst yarı, koyu dudak, konturlu dolgun yazı. */
-const HI='#0c1747',TKM=[['#86cbff','#2f8dff','#1756c4'],['#ff9d8c','#f5404f','#b01c38']],// kontur, takım renkleri (açık, ana, dudak)
- ALT_=['#ffe766','#ffb11c','#d9760c'],LCV=['#3b7cec','#2458c6','#173b93'];
+const HI='#0a0f16',TKM=[['#86cbff','#2f8dff','#1756c4'],['#ff9d8c','#f5404f','#b01c38']],// kontur, takım renkleri (açık, ana, dudak)
+ ALT_=['#ffe766','#ffb11c','#d9760c'],LCV=['#3f7583','#1e4552','#112c36'];
 const HD={g:[0,0],gt:[9,9],en:[0,0],son:0};// sayı değişimi ve çubuk yumuşatma, yalnız görüntü
 const tab_=(c,x,y,w,h,r,f)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()};
 // dolgun levha: gölge, kontur, dudak, yüz, parlaklık

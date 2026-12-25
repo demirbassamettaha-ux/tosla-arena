@@ -49,6 +49,7 @@ function kah(){const c=CH[ben_()];$('kahA').innerHTML=`<div class="kad${c.ad.len
 function tuval(c,f){const w=c.clientWidth,h=c.clientHeight;if(!w)return;const e=Math.min(2,devicePixelRatio||1),nw=w*e|0,nh=h*e|0;if(c.width!=nw||c.height!=nh){c.width=nw;c.height=nh}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,nw,nh);f(x,nw,nh)}
 SCR.menu=()=>{vurguKur();kah();kartlar=[];const p=$('pro').querySelector('canvas');kartlar.push([p,c=>tuval(c,(x,w,h)=>{const i=ben_(),s=h/175;drawChar(x,i,w*.5,h*1.5,s,1,{...idle(mt,i),hx:0,eq:eq_()},mt)})]);menuSag()};
 function kahDeg(d){let i=ben_();do i=(i+d+CH.length)%CH.length;while(!acik(i));if(EKO)EKO.kusan(i);else A.sec[0]=i;yaz_();vurguKur();kah();SES.sec();kahS=.45}
+const DUD='<svg class="dud" aria-hidden="true"><use href="#i-dud"/></svg>';
 let kahS=0;$('kG').onclick=()=>kahDeg(-1);$('kI').onclick=()=>kahDeg(1);
 
 /* --- karakter seçimi --- */
@@ -89,33 +90,29 @@ let vw=0,vh=0,dpr=1;
 let KGEN=1280;// telefonda oyun yüzeyinin genişliği (kadeKur)
 function boy(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,SEV?2:1);const mx=TEL?KGEN:SEV?2560:1280;if(vw*dpr>mx)dpr=mx/vw;const w=vw*dpr|0,h=vh*dpr|0;if(!EKZ||cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}}addEventListener('resize',boy);boy();
 // dokunmatikte saha biraz yukarı alınır, düğmeler oyuncuların üstüne binmez
-function gorus(){const yt=DK.on&&vw>vh&&ekran!='ara',s=Math.min(vw/W,vh/(yt?H+100:H)),ox=(vw-W*s)/2,ex=vh-H*s,oy=yt?Math.max(0,ex-100*s)*.5:ex*.55;if(EKZ){X.sifirla();X.taban=s*dpr}X.setTransform(1,0,0,1,0,0);X.fillStyle=M&&ekran!='ara'?'#0c1747':'#1c4cbd';X.fillRect(0,0,cv.width,cv.height);X.setTransform(s*dpr,0,0,s*dpr,ox*dpr,oy*dpr);return{s,ox,oy}}
+function gorus(){const yt=DK.on&&vw>vh&&ekran!='ara',s=Math.min(vw/W,vh/(yt?H+100:H)),ox=(vw-W*s)/2,ex=vh-H*s,oy=yt?Math.max(0,ex-100*s)*.5:ex*.55;if(EKZ){X.sifirla();X.taban=s*dpr}X.setTransform(1,0,0,1,0,0);X.fillStyle=M&&ekran!='ara'?'#0a0f16':'#0c2a34';X.fillRect(0,0,cv.width,cv.height);X.setTransform(s*dpr,0,0,s*dpr,ox*dpr,oy*dpr);return{s,ox,oy}}
 function menuCiz(dt){const s=Math.max(vw/W,vh/H),t=mt,sh=SAHA[MN];kahS=Math.max(0,kahS-dt);if(EKZ){X.sifirla();X.taban=s*dpr}
- X.setTransform(1,0,0,1,0,0);X.fillStyle='#1c4cbd';X.fillRect(0,0,cv.width,cv.height);
+ X.setTransform(1,0,0,1,0,0);X.fillStyle='#0c2a34';X.fillRect(0,0,cv.width,cv.height);
  // tam sayfa ekranların zemini kapalıdır, arkaya sahne çizilmez
  if(ekran!='menu'&&$(ekran)?.classList.contains('koyu'))return;
  if(menuIsik(sh,s)){}else if(EKZ){X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);drawArena(X,sh,t,0);X.setTransform(1,0,0,1,0,0)}else X.drawImage(arkaPlan(sh,s),0,0,cv.width,cv.height);if(ekran!='menu')return;
  X.setTransform(s*dpr,0,0,s*dpr,(vw-W*s)/2*dpr,(vh-H*s)*dpr);ISIK={ust:sh.lamp,alt:sh.alt};
  const dar=vw<820,L=-(vw-W*s)/2/s,sag=L+vw/s,Y0=720-vh/s,kah_=$('kah').getBoundingClientRect(),hx=L+(kah_.left+kah_.width/2)/s,hy=720-(vh-kah_.top)/s-20,q=Math.max(.2,dar?Math.min(.9,(hy-330)/330+.45):Math.min(1.56,(hy-720+vh/s-66)/292)),c=CH[ben_()],vr=VR;
- // açık gün örtüsü, karakterin arkasında dönen ışınlar
- X.fillStyle=lgr(X,0,Y0,0,720,'rgba(24,84,220,.42)',[.42,'rgba(70,150,255,.12)'],[1,'rgba(10,44,140,.5)']);X.fillRect(L,Y0-2,vw/s,vh/s+4);
- const e_=1-(1-Math.min(1,(1-kahS/.45)))**3,iy=hy-190*q;X.globalCompositeOperation='lighter';X.beginPath();for(let k=0;k<11;k++){const a=k/11*TAU+(RM?0:t*.09);X.moveTo(hx,iy);X.lineTo(hx+Math.cos(a)*900,iy+Math.sin(a)*900);X.lineTo(hx+Math.cos(a+.27)*900,iy+Math.sin(a+.27)*900);X.closePath()}X.fillStyle=rgr(X,hx,iy,760,'rgba(255,236,170,.34)',[.45,'rgba(255,226,150,.13)'],[1,'rgba(255,220,140,0)']);X.fill();gl_(X,'#ffe9a8',hx,iy,360*q,.55);X.globalCompositeOperation='source-over';
+ // gece örtüsü, karakterin üstüne düşen iki projektör
+ X.fillStyle=lgr(X,0,Y0,0,720,'rgba(6,14,52,.74)',[.45,'rgba(10,34,70,.5)'],[1,'rgba(3,16,22,.72)']);X.fillRect(L,Y0-2,vw/s,vh/s+4);
+ const e_=1-(1-Math.min(1,(1-kahS/.45)))**3;X.globalCompositeOperation='lighter';for(const d of[-1,1]){const a=RM?0:Math.sin(t*.5+d)*24;X.fillStyle=lgr(X,0,Y0,0,hy,'rgba(190,240,255,.2)',[1,'rgba(190,240,255,.03)']);poly(X,hx+d*330-16,Y0-10,hx+d*330+16,Y0-10,hx+190*q+a,hy,hx-190*q+a,hy);X.fill()}gl_(X,'#bfeeff',hx,hy-190*q,330*q,.28);X.globalCompositeOperation='source-over';
  const T=1.15,u=(t%T)/T,by=1-(2*u-1)**2,vur=Math.max(0,1-u*6)+Math.max(0,(u-.93)*10),P=idle(t,c.i);// kafada top sektirme
  P.hy+=vur*9;P.qy-=vur*.035+kahS*.25;P.qx+=vur*.03+kahS*.2;P.ha-=.05+by*.07;P.lag=Math.sin(u*TAU)*.35;P.sa=0;P.eq=eq_();P.gx=.05+Math.sin(t*.8)*.2;P.gy=-.35-by*.65;P.yx=.1+Math.sin(t*.8)*.35;P.yy=-.2-by*.7;P.br=.35+by*.5;P.kz=0;P.ce=vur*.35;P.hs=-vur*.05+Math.sin(u*TAU*2)*.008;P.ly=(u<.5?-1:1)*Math.sin(u*TAU)*.55+vur*.9;P.te=-vur*.3;P.bl=Math.max(P.bl*(by>.3?1:.2),vur>.55?.5:0);
  kursu(X,hx,hy+4,q,t);
  golge(X,hx,hy+6,92*q,.65);if(drawChar(X,c.i,hx+(1-e_)*220,hy,q,-1,P,t)){sus(X,c,hx,hy,q,t,-1);
   const us=Math.max(tepeY(c.i,P.eq),P.eq&&RES[P.eq.h]&&!RES[P.eq.h].bas?0:UST[c.no]||262),r=30*q/1.46*1.1,ty=hy-us*q-r*.8-by*Math.max(40,Math.min(150,hy-us*q-60+(dar?200:90)))+vur*12;topCiz(X,P.eq&&P.eq.b,hx,ty,r,t*2.2,t)}
- // ağır ağır düşen konfeti
- if(!RM)for(let k=0,n_=TEL?9:22;k<n_;k++){const h=(k*.618)%1,q_=(t*(.022+h*.03)+h*7)%1,x=L+((h*7919+k*137)%(vw/s))+Math.sin(t*.7+k)*26,y=Y0-20+q_*(vh/s+40),w=5+h*5;X.save();X.translate(x,y);X.rotate(t*(.6+h)+k);X.scale(1,.35+.65*Math.abs(Math.sin(t*(1.4+h)+k)));X.globalAlpha=.8;X.fillStyle=KNF[k%5];X.fillRect(-w,-w*.6,w*2,w*1.2);X.restore()}X.globalAlpha=1}
+ }
 const KNF=['#ffd637','#ff5a68','#4fb4ff','#7be05a','#ffffff'];
-// kürsü: ampullü mavi kasnak, altın çember, üstünde çim ve santra çizgisi
-function kursu(c,x,y,q,t){const K='#0c1747',kat=(r,y,h,f,ust)=>{const s=(r,h,f)=>{c.beginPath();c.moveTo(x-r,y);c.lineTo(x-r,y+h);c.ellipse(x,y+h,r,r*.2,0,Math.PI,0,true);c.lineTo(x+r,y);c.closePath();c.fillStyle=f;c.fill()};oval(c,x,y,r+5,(r+5)*.2);c.fillStyle=K;c.fill();s(r+5,h+4,K);s(r,h,f);oval(c,x,y,r,r*.2);c.fillStyle=ust;c.fill()},yan=(r,...L)=>lgr(c,x-r,0,x+r,0,...L);
- const a=206*q,b=178*q;oval(c,x,y+52*q,a*1.16,a*.24);c.fillStyle='rgba(8,14,56,.4)';c.fill();
- kat(a,y+18*q,26*q,yan(a,'#1b47ad','#5c9dff',[.62,'#3a7bee'],[1,'#173a98']),'#2b63d0');
- for(let k=0,n=9;k<n;k++){const w=Math.PI*(.07+.86*k/(n-1)),bx=x+Math.cos(w)*a,by=y+31*q+Math.sin(w)*a*.2,on=RM||((t*2.4|0)+k)%2;oval(c,bx,by,7*q,7*q);c.fillStyle=K;c.fill();oval(c,bx,by,4.8*q,4.8*q);c.fillStyle=on?'#fff3b0':'#ffb21e';c.fill()}
- kat(b,y,12*q,yan(b,'#d9800f','#ffe26a',[.6,'#ffc02a'],[1,'#c96f0c']),'#ffd84a');
- const r=b-9*q;oval(c,x,y,r,r*.2);c.fillStyle='#2f9a34';c.fill();c.save();oval(c,x,y,r,r*.2);c.clip();c.fillStyle='#58c945';for(let k=-3;k<4;k+=2)poly(c,x+k*r*.29-r*.15,y-r*.2,x+k*r*.29+r*.13,y-r*.2,x+k*r*.29+r*.19,y+r*.2,x+k*r*.29-r*.21,y+r*.2),c.fill();c.restore();
- oval(c,x,y,r*.62,r*.124);c.lineWidth=4*q;c.strokeStyle='rgba(255,255,255,.85)';c.stroke()}
+// kürsü: köşeleri kırık taş kaide, üstünde çim
+function kursu(c,x,y,q){const K='#0a0f16',a=176*q,b=212*q,h=132*q,u=26*q,yol=(e,f)=>{c.fillStyle=f;poly(c,x-a-e,y-u*.2-e,x-a*.8,y-u-e,x+a*.8,y-u-e,x+a+e,y-u*.2-e,x+a+e,y+h*.3,x+b+e,y+h*.55,x+b+e,y+h+e,x-b-e,y+h+e,x-b-e,y+h*.55,x-a-e,y+h*.3);c.fill()};
+ oval(c,x,y+h,b*1.12,30*q);c.fillStyle='rgba(2,8,12,.5)';c.fill();yol(5*q,K);yol(0,lgr(c,x-b,0,x+b,0,'#4a5964',[.35,'#8d9ca6'],[.65,'#76858f'],[1,'#37444e']));
+ c.fillStyle='rgba(10,15,22,.38)';poly(c,x-a,y+h*.3,x+a,y+h*.3,x+b,y+h*.55,x-b,y+h*.55);c.fill();c.fillStyle='rgba(255,255,255,.22)';c.fillRect(x-b,y+h*.55,b*2,4*q);
+ c.fillStyle='#2f8a30';poly(c,x-a,y-u*.2,x-a*.8,y-u,x+a*.8,y-u,x+a,y-u*.2,x+a*.84,y+u*.62,x-a*.84,y+u*.62);c.fill();c.fillStyle='#57bf43';poly(c,x-a*.9,y-u*.16,x-a*.74,y-u*.82,x+a*.74,y-u*.82,x+a*.9,y-u*.16,x+a*.76,y+u*.4,x-a*.76,y+u*.4);c.fill()}
 // Menü arkası canlı saha: saha resminin kendi çözünürlüğünde ara tuvale, iki karede bir çizilir. Rüzgâr, alev, ışık ve kar burada da sürer.
 let AP={};
 // Yüksek ve Destansı: ana menünün arkası da ışık motorundan geçer; motor çözünürlük düşürdüyse net kalsın diye düz çizime dönülür
@@ -170,5 +167,7 @@ function don(n){hzOlc(n);if(TEL&&HZ.hizli&&n-son<12.5){requestAnimationFrame(don
  if(EKZ&&KRE()){const yeni=KRS!=kartlar;kn_x=yeni?0:kn_x+1;if(yeni||(TEL&&ekran=='menu'?kn_x%(kn_x<240?30:400)==0:kn_x%2==0)){X.sifirla();kartCiz()}else if(TEL&&ekran!='menu'&&ekran!='son'){sureOlc(n);requestAnimationFrame(don);return}}
  if(M&&['mac','mola','son','duzen'].includes(ekran)){gorus();if(AG.on)AG.ciz(X);else macCiz(X)}else if(ekran=='ara')araCiz(dt);else menuCiz(dt);
  ISIK={ust:'#d9cfff',alt:'#2a1470'};sureOlc(n);if(!EKZ&&KRE())kartCiz();if(ekran=='mac'&&M?.alt=='ant')antAdim();if(EKZ)EKZ.bitir();requestAnimationFrame(don)}
+// yükleme ekranı: kayıt, karakter, saha ve yazı hazır olunca açılır; en geç 9 saniyede çekilir
+{const y=$('yuk'),t0=performance.now();let v=0;const bak=()=>{const n=performance.now()-t0,s=SP[CH[ben_()].no],h=(EKO?.4:0)+(s&&s.img?.25:0)+(sahneHazir(MN)?.25:0)+(document.fonts?.status!='loading'?.1:0);v=Math.max(v,Math.min(h,n/900));y.style.setProperty('--v',Math.max(.05,v));if(v>.99||n>9000){y.style.setProperty('--v',1);y.classList.add('bit');setTimeout(()=>y.remove(),420)}else setTimeout(bak,60)};bak()}
 grafikUygula();grafikYaz();sprite(ben_());
 (document.fonts?.load?Promise.all([document.fonts.load('700 40px Tosla','TOSLAĞ'),document.fonts.load('800 17px Nunito','aş')]):Promise.resolve()).catch(()=>{}).then(()=>document.readyState!='loading'?0:new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}))).then(()=>requestAnimationFrame(don));// bütün dosyalar yüklenmeden döngü başlamaz

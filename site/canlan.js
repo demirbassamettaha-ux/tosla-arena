@@ -37,6 +37,7 @@ const EKL={
  39:[[130,112,125,25,92,.36],[64,162,36,212,28,1,1.1]],
  40:[[72,68,30,176,30,.85],[150,184,155,246,55,.38]],
  41:[[80,46,130,32,25,1],[76,150,22,114,30,.45],[195,140,216,112,19,.45]]};
+const ALEVLI=new Set([1,119,159]);// saçı alev alev kıpırdayanlar
 const AEK={
  0:[[80,72,70,28,58,.45],[55,175,50,250,48,.75],[226,180,236,240,38,.75]],
  4:[[84,78,33,222,36,.95]],
@@ -168,4 +169,25 @@ const yay=(P,k,h,K,C,dt)=>{const v=k+'_v';P[v]=(P[v]||0)+((h-(P[k]||0))*K-(P[v]|
 function bakis(t,i){const k=1.9,n=Math.floor(t/k),f=j=>{const q=Math.sin(j*127.1+i*311.7)*43758.5;return q-Math.floor(q)},u=clamp((t/k-n)*9,0,1),g=j=>f(j)<.45?[.1,0]:[f(j+.3)*1.8-.7,f(j+.6)*1.2-.6],a=g(n-1),b=g(n);return[lerp(a[0],b[0],u),lerp(a[1],b[1],u)]}
 // Boşta duruş: nefes, bakınma, göz kırpma, ayak vurma
 function idle(t,i,o={}){const a=t*2.3+i*1.3,k=(t+i*.77)%3.7,b=Math.sin(a),[gx,gy]=bakis(t+i*.61,i),ay=(t+i*1.9)%7,vr=ay<1.5?Math.abs(Math.sin(ay/1.5*Math.PI*3)):0,ks=(t+i*2.3)%6.1,ka=ks<.9?Math.sin(ks/.9*Math.PI):0,kp=k<.16?Math.sin(k/.16*Math.PI):k>.24&&k<.38&&i%3==0?Math.sin((k-.24)/.14*Math.PI):0;
- return{ha:Math.sin(t*1.15+i)*.032+gx*.018,hy:b*2.4,hx:Math.sin(t*.9+i)*1.7,hs:Math.sin(a-.7)*.009,qy:1+b*.011,qx:1-b*.009,sa:0,te:-vr*.3,sy:0,lag:Math.sin(t*1.4+i)*.3,l2:Math.sin(t*1.4+i-.8)*.35,ly:Math.cos(a-.5)*.2,yx:gx*.8+Math.sin(t*.7+i)*.35,yy:gy*.6+b*.12,gx,gy,br:ka*.8,kz:0,ce:0,bl:kp,...o}}
+ const D={ha:Math.sin(t*1.15+i)*.032+gx*.018,hy:b*2.4,hx:Math.sin(t*.9+i)*1.7,hs:Math.sin(a-.7)*.009,qy:1+b*.011,qx:1-b*.009,sa:0,te:-vr*.3,sy:0,lag:Math.sin(t*1.4+i)*.3,l2:Math.sin(t*1.4+i-.8)*.35,ly:Math.cos(a-.5)*.2,yx:gx*.8+Math.sin(t*.7+i)*.35,yy:gy*.6+b*.12,gx,gy,br:ka*.8,kz:0,ce:0,bl:kp};
+ // birkaç saniyede bir türüne göre kısa bir hareket
+ const hp=6.4+i%5*.55,hz=t+i*3.37,u=(hz%hp)/1.7;if(u<1){const L=HRK[CH[i]?.cins]||HRK.i;L[(Math.floor(hz/hp)+i)%L.length](D,u,Math.sin(u*Math.PI),t)}
+ return Object.assign(D,o)}
+/* Boştaki kısa hareketler: d poz, u 0-1 ilerleme, q yumuşak giriş çıkış (0-1-0). Yalnız görüntü. */
+const zp_=(d,h,b=1)=>{const a=Math.max(0,h);d.sy-=a*26*b;d.hy-=a*30*b;d.ly+=(h-.4)*.9*b;d.qy+=(a-.35)*.07*b;d.qx-=(a-.35)*.05*b},
+HRK={
+ i:[(d,u,q)=>{const s=Math.abs(Math.sin(u*Math.PI*5));d.ce+=q*(.3+.5*s);d.br+=q*.8;d.kz-=q*.5;d.bl=Math.max(d.bl,q*.5);d.ha-=q*.1;d.hy-=s*q*6},// kahkaha
+  (d,u,q)=>{const s=Math.sin(u*Math.PI*2);d.ha+=s*.2;d.hx+=s*9;d.yx+=s*.7;d.lag-=Math.cos(u*Math.PI*2)*q*.9;d.kz+=q*.4},// boyun esnetme
+  (d,u)=>{const h=Math.sin(Math.min(1,u*1.25)*Math.PI*2);zp_(d,Math.abs(h)*(u<.8?1:0),.8);d.br+=.5*(u<.8);d.te-=.2*Math.abs(h)},// iki kez zıplama
+  (d,u,q)=>{const k=u<.45?-.5*(u/.45)**2:u<.6?-.5+(u-.45)/.15*1.35:.85*(1-(u-.6)/.4);d.sa-=k;d.sx+=k*24;d.sy-=Math.abs(k)*14;d.ha+=k*.1;d.kz+=q*.9;d.ce+=u>.45?q*.5:0},// boşa şut
+  (d,u,q,t)=>{d.br+=q;d.kz+=q*.2;d.gx+=q*.7;d.ha-=q*.13;d.hy-=q*4;d.ce+=q*.18;d.bl=Math.max(d.bl,u>.4&&u<.55?1:0)}],// kaş kaldırıp göz kırpma
+ h:[(d,u,q,t)=>{const s=Math.sin(t*34);d.ha+=s*.12*q;d.hx+=s*5*q;d.lag+=Math.sin(t*34-1)*1.1*q;d.l2+=Math.sin(t*34-1.9)*1.2*q;d.bl=Math.max(d.bl,q*.8)},// silkelenme
+  (d,u,q,t)=>{d.ce+=q*.95;d.kz+=q*1.1;d.ha-=q*.16;d.hx+=Math.sin(t*50)*1.6*q;d.lag+=q*.7;d.lo+=q*.4},// kükreme
+  (d,u)=>zp_(d,Math.abs(Math.sin(u*Math.PI*3))*(1-u*.4)),
+  (d,u,q,t)=>{const s=Math.sin(t*13);d.hy+=s*2.4*q+q*3;d.ha+=q*.12;d.hx+=q*7;d.gx+=q*.6;d.gy+=q*.5;d.kz+=q*.3}],// koklama
+ r:[(d,u,q)=>{const k=Math.round(Math.sin(u*Math.PI*2)*3)/3;d.ha+=k*.17;d.yx+=k;d.hx+=k*7;d.gx=k},// adım adım kafa çevirme
+  (d,u,q,t)=>{const s=Math.sin(t*60)>0?1:-1;d.hx+=s*2.2*q;d.flash=(d.flash||0)+q*.28*(Math.sin(t*22)>.2);d.kz+=q},// yeniden başlatma
+  (d,u,q)=>{const k=Math.floor(u*4)/4;d.hy-=q*10*(k%.5?1:.4);d.sy-=q*6;d.br+=q*.9;d.ce+=(Math.floor(u*8)%2)*.5*q}],
+ c:[(d,u,q,t)=>{d.ce+=q*.95;d.kz+=q*1.2;d.ha+=Math.sin(t*26)*.05*q-q*.12;d.hy-=q*8;d.lo+=q*.5;d.qx+=q*.05;d.qy+=q*.04},// korkutma
+  (d,u,q,t)=>{const a=u*Math.PI*4;d.hx+=Math.sin(a)*10*q;d.ha+=Math.cos(a)*.15*q;d.hy+=Math.sin(a*2)*4*q;d.lag+=Math.cos(a)*q;d.br+=q*.6},// salınma
+  (d,u,q,t)=>{d.ce+=q*(.4+.4*Math.abs(Math.sin(t*14)));d.bl=Math.max(d.bl,q*.35);d.kz+=q*.7;d.ha-=q*.15;d.hy-=Math.abs(Math.sin(t*14))*5*q}]};// kötü kahkaha

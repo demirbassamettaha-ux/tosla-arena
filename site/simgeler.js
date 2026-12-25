@@ -1,7 +1,7 @@
 'use strict';
 /* ================= ROZET, MADALYA VE KART ÇİZİMLERİ =================
    Arayüzdeki lig rozetleri, başarım madalyaları, mod ve kural kartları. Durağan olanlar bir kez çizilip resme çevrilir. */
-const SMU={},resimYap=(k,w,h,f)=>SMU[k]??=(()=>{const[a,c]=cvs(w,h);f(c,w,h);return a.toDataURL()})(),KY='#160a35';
+const SMU={},resimYap=(k,w,h,f)=>SMU[k]??=(()=>{const[a,c]=cvs(w,h);f(c,w,h);return a.toDataURL()})(),KY='#0a1328';
 const hat=(c,w,r=KY)=>{c.lineWidth=w;c.strokeStyle=r;c.lineJoin='round';c.stroke()};
 /* --- lig rozeti: kademe yükseldikçe kanat, taç ve ışık eklenir --- */
 const LGR=[['#c3cdea','#7d8ab5','#49547e'],['#f2b07a','#b5652c','#6e3410'],['#f4f8ff','#a4b3d2','#5d6c91'],['#ffe98c','#f2a516','#94520a'],['#a6fff0','#2fb8a6','#0f5f5c'],['#b3e0ff','#3f8ff0','#173f9e'],['#ecc6ff','#a24df0','#4d1696'],['#ffd0a0','#ff4a4a','#8c0f2c']];

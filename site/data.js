@@ -147,7 +147,9 @@ const C_=[
 [197,'Geyik Şaman',10,'#b05cf0','hayalet','Ruh Çağrısı',[9,10,10,7],0,'hayal','i'],
 [198,'Şövalye',8,'#c8505a','agir','Mızrak Hücumu',[6,9,6,9],0,'','i'],
 [199,'Yıldız Oyuncu',10,'#ffc83a','muz','Altın Falso',[10,10,9,7],[[177,189,20,13],[261,189,17,13]],'altin','i']];
-const CH=C_.map(([no,ad,yil,renk,guc,gad,st,g,sus],i)=>({i,no,ad,yil,renk,guc,gad,hiz:st[0],sut:st[1],zip:st[2],den:st[3],st,sus,
+// tür: i insan, h hayvan, r robot, c yaratık. Boştaki hareketleri ve gol sevincini belirler (canlan.js HRK)
+const CINS={4:'c',6:'r',9:'h',12:'c',14:'c',16:'c',18:'h',22:'h',25:'r',28:'c',33:'h',36:'c',38:'c',41:'c'};
+const CH=C_.map(([no,ad,yil,renk,guc,gad,st,g,sus,cins],i)=>({i,no,ad,yil,renk,guc,gad,hiz:st[0],sut:st[1],zip:st[2],den:st[3],st,sus,cins:cins||CINS[no]||'i',
  goz:(g||[]).map(e=>[45+e[0]/2,80+e[1]/2,e[2]/2,e[3]/2])}));
 const STN=['Hız','Şut','Zıplama','Boyut'];
 const GUC={

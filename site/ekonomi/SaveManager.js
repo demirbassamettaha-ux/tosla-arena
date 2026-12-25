@@ -49,6 +49,7 @@ export function createEmptySave() {
     packTimers: [],   // { id, lastOpenedAt }
     equipped: { characterId: '', glassesId: '', hatId: '', shoesId: '', tailId: '', collarId: '', goalId: '', ballId: '', powerIds: ['', '', ''], emoteIds: ['', '', '', ''] },
     progress: createProgress(), // Progression.js
+    gifts: [],        // alınan duyuru hediyeleri
     savedAt: 0
   };
 }

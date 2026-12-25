@@ -1,13 +1,13 @@
 /* Ekonomi sınıfları (ekonomi/) ile oyun ekranları arasındaki köprü. Bütün DOM işi burada; mantık sınıfları DOM bilmez. */
-import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=155927b176';
-import { SaveManager } from './ekonomi/SaveManager.js?v=155927b176';
-import { InventoryManager } from './ekonomi/InventoryManager.js?v=155927b176';
-import { StoreManager } from './ekonomi/StoreManager.js?v=155927b176';
-import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=155927b176';
-import { MatchRewards } from './ekonomi/MatchRewards.js?v=155927b176';
-import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=155927b176';
-import { WheelManager } from './ekonomi/WheelManager.js?v=155927b176';
-import { Progression } from './ekonomi/Progression.js?v=155927b176';
+import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=66c40e951e';
+import { SaveManager } from './ekonomi/SaveManager.js?v=66c40e951e';
+import { InventoryManager } from './ekonomi/InventoryManager.js?v=66c40e951e';
+import { StoreManager } from './ekonomi/StoreManager.js?v=66c40e951e';
+import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=66c40e951e';
+import { MatchRewards } from './ekonomi/MatchRewards.js?v=66c40e951e';
+import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=66c40e951e';
+import { WheelManager } from './ekonomi/WheelManager.js?v=66c40e951e';
+import { Progression } from './ekonomi/Progression.js?v=66c40e951e';
 
 const db = await ItemDatabase.load('ekonomi/itemsData.json');
 const inv = new InventoryManager(db, new SaveManager());
@@ -207,7 +207,7 @@ function aksDugme(d) {
 const deneEq = d => ({ ...eqOf(inv.getEquipped()), ...(d ? { [SLOT[d.slot][1]]: d.id } : {}) });
 const canliAks = kok => [...kok.querySelectorAll('.ak canvas')].map(canli);
 // son gelenler rafın başında
-const aksRaf = () => { const L = db.data.accessories.filter(a => aSlot === 'hepsi' || a.slot === aSlot), y = a => a.imageId > 85; return [...L.filter(y), ...L.filter(a => !y(a))]; };
+const aksRaf = () => { const L = db.data.accessories.filter(a => aSlot === 'hepsi' || a.slot === aSlot), y = a => a.imageId > 165 ? 2 : a.imageId > 85 ? 1 : 0; return L.map(a => [a, y(a)]).sort((a, b) => b[1] - a[1]).map(q => q[0]); };
 function aksMagaza(kok) {
   const T = aksRaf(), ns = Math.ceil(T.length / 10); aSay = clamp(aSay, 0, ns - 1); const L = T.slice(aSay * 10, aSay * 10 + 10);
   if (!T.some(a => a.id === aSec)) aSec = L[0].id; const d = db.getAccessory(aSec), k = db.getLevel(inv.getOwned('accessories', aSec)?.level || 1).statMultiplier;

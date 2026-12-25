@@ -116,6 +116,11 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - Akış: `kartDagit()` kartları ağızdan yerine uçurur, `kartCevir()` sırayla çevirir. Yırtılma sesi dosya değil, `paTampon()` üretir; hızı parmağın hızına bağlıdır.
 - Parça: karakter ve aksesuar kartı `inventory.addCard` ile parça verir; `unlockShards` (10/15/20/30) dolunca 1. seviyede açılır, artan yükseltmeye kalır. Kart başına `cardShards + seviye - 1`. Başlanmış eşya `config.pieceFocus` oranında öne geçer. Kayıt: `pieces: [{id,n}]`. Mağazadan doğrudan alınan eşya hemen açılır.
 
+## 10 yeni gözlük (`a/166`–`a/175`)
+- Şekiller `araclar/simge/gozluk.cjs` (menü simgeleriyle aynı üretici), adlar `gozluk.json`. Komutlar dosyaların başında; `gozluk.py` resmi, `RES` satırını ve cam sınırlarını (`GZP`) yazar.
+- Cam canlandırması `site/gozluk.js`: `GZC[n]` camın içine, `GZD[n]` çerçevenin üstüne çizer. Duran küçük resimlerde çalışmaz.
+- `itemsData.json` artık doğrudan düzenleniyor; `araclar/uret.cjs` ESKİ kaldı, çalıştırma (çark, güç fiyatı, parça sistemi ve bu gözlükleri siler).
+
 ## Şans çarkı, güç satışı, normal maç
 - Çark: `itemsData.json` `wheels` (dilim sırası = çizim sırası, oran toplamı 100). `ekonomi/WheelManager.js` sonucu ve ödülü çevirme anında işler; `cark.js` yalnız çizer ve o dilimde durdurur (`ckDon`). Ekran `#cark`, bağlantısı `magaza.js` `carkCevir`. Oranlar ekranda yazar. Menü simgesi `i/cark.webp`, `cark2.webp` çarkın kendi çiziminden alındı.
 - Güç satışı: `powers[].shopCoins`, her alış `config.powerBuyStock` hak (`store.buyPower`). Mağazada "Süper güçler", dolapta güç ayrıntısı.

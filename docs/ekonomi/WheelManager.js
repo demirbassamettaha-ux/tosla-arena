@@ -1,11 +1,11 @@
-import { pickWeighted } from './WeightedRandom.js?v=155927b176';
+import { pickWeighted } from './WeightedRandom.js?v=66c40e951e';
 
 /**
  * Şans çarkı: sonuç çevirme anında belirlenir ve ödül hemen işlenir; oyuncu çark dönerken çıksa da kaybolmaz.
  * Dilim sırası wheels[].outcomes sırasıdır.
  */
 export class WheelManager {
-  /** @param {import('./StoreManager.js?v=155927b176').StoreManager} store */
+  /** @param {import('./StoreManager.js?v=66c40e951e').StoreManager} store */
   constructor(db, inventory, store, { random = Math.random } = {}) {
     this.db = db; this.inventory = inventory; this.store = store; this.random = random;
   }

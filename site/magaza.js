@@ -207,7 +207,7 @@ function aksDugme(d) {
 const deneEq = d => ({ ...eqOf(inv.getEquipped()), ...(d ? { [SLOT[d.slot][1]]: d.id } : {}) });
 const canliAks = kok => [...kok.querySelectorAll('.ak canvas')].map(canli);
 // son gelenler rafın başında
-const aksRaf = () => { const L = db.data.accessories.filter(a => aSlot === 'hepsi' || a.slot === aSlot), y = a => a.imageId > 85; return [...L.filter(y), ...L.filter(a => !y(a))]; };
+const aksRaf = () => { const L = db.data.accessories.filter(a => aSlot === 'hepsi' || a.slot === aSlot), y = a => a.imageId > 165 ? 2 : a.imageId > 85 ? 1 : 0; return L.map(a => [a, y(a)]).sort((a, b) => b[1] - a[1]).map(q => q[0]); };
 function aksMagaza(kok) {
   const T = aksRaf(), ns = Math.ceil(T.length / 10); aSay = clamp(aSay, 0, ns - 1); const L = T.slice(aSay * 10, aSay * 10 + 10);
   if (!T.some(a => a.id === aSec)) aSec = L[0].id; const d = db.getAccessory(aSec), k = db.getLevel(inv.getOwned('accessories', aSec)?.level || 1).statMultiplier;

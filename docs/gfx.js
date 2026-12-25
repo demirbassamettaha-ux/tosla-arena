@@ -414,6 +414,16 @@ const RES={
  acc_kaptan_bandi:R_(79,'h',{b:[81.0, 113.4, 294.0, 89.9],o:1,f:1,d:[0, 0],bas:1}),
  acc_ejder_boynuzu:R_(80,'h',{b:[81, 263.4, 294, 239.9],o:1,f:1,d:[0, 0],bas:1}),
  acc_firtina_taci:R_(81,'h',{b:[39.0, 203.6, 261.0, 203.6],o:1,f:1,d:[0, -6],bas:1}),
+ acc_pilot_gozlugu:R_(166,'g',{b:[173.9,58.5,283.5,58.5],f:1,d:[0,0]}),
+ acc_kalp_gozluk:R_(167,'g',{b:[173.9,59.5,283.5,59.5],f:1,d:[0,0]}),
+ acc_uc_boyutlu_gozluk:R_(168,'g',{b:[173.9,69.5,283.5,69.5],f:1,d:[0,0]}),
+ acc_yildiz_gozluk:R_(169,'g',{b:[173.9,72.5,283.5,72.5],f:1,d:[0,0]}),
+ acc_kayak_gozlugu:R_(170,'g',{b:[173.9,90.5,283.5,90.5],f:1,d:[0,0]}),
+ acc_dalgic_gozlugu:R_(171,'g',{b:[173.9,85.5,283.5,85.5],f:1,d:[0,0]}),
+ acc_alev_gozluk:R_(172,'g',{b:[173.9,73.5,283.5,73.5],f:1,d:[0,0]}),
+ acc_led_vizor:R_(173,'g',{b:[173.9,69.5,283.5,69.5],f:1,d:[0,0]}),
+ acc_galaksi_gozlugu:R_(174,'g',{b:[173.9,65.5,283.5,65.5],f:1,d:[0,0]}),
+ acc_ejder_gozu:R_(175,'g',{b:[173.9,75.5,283.5,75.5],f:1,d:[0,0]}),
  acc_toz_gozlugu:R_(82,'g',{b:[170,78,282,78],f:1,d:[0,0]}),
  acc_neon_vizor:R_(83,'g',{b:[170,78,282,78],f:1,d:[0,0]}),
  acc_sahin_mercegi:R_(84,'g',{b:[170,78,282,78],f:1,d:[0,0]}),
@@ -446,8 +456,8 @@ function resCiz(c,i,P,t,r,on,gol){const im=aim(on=='b'?r.n+'b':on&&r.o?r.n+'f':r
   if(y=='g')c.translate((P.yx||0)*4.6,(P.yy||0)*3.3+clamp((P.ly||0)*1.6,-2,2));else if(!r.tam)c.translate((P.yx||0)*1.2,clamp((P.ly||0)*2.2,-2.6,1.2))}
  c.translate(q.cx,q.cy);c.rotate(q.A);c.scale(q.s,q.s*(q.k||1));const G_=gol&&golgeIm(on=='b'?r.n+'b':on&&r.o?r.n+'f':r.n);if(G_)sirala(c,c=>{c.globalCompositeOperation='source-atop';c.globalAlpha=.66;c.drawImage(G_,-q.mx-40,-q.my-40+gol/q.s);c.globalCompositeOperation='source-over';c.globalAlpha=1});
  let o;if(y=='s'){const f=(x,Y)=>{const a=Math.cos(-q.A)/q.s,b=Math.sin(-q.A)/q.s,u=x-q.cx,v=Y-q.cy;return[u*a-v*b+q.mx,u*b+v*a+q.my]};o={burun:[...f(160,300),...f(212,300)]}}
- const G=y=='g';if(G)sirala(c,c=>{c.save();c.beginPath();c.rect((KAFA[CH[i].no][0]+19-q.cx)/q.s,-900,1800,1800);c.clip()});
- aksCiz(c,im,r.n,P,t,-q.mx,-q.my,o);if(G)sirala(c,c=>c.restore());c.restore()}
+ const G=y=='g';if(G)sirala(c,c=>{c.save();c.beginPath();c.rect(Math.min((KAFA[CH[i].no][0]+19-q.cx)/q.s,r.n>165?72-q.mx:9e3),-900,2400,1800);c.clip()});
+ aksCiz(c,im,r.n,P,t,-q.mx,-q.my,o);if(G)sirala(c,c=>{if(!P.still&&GZC[r.n]){c.translate(-q.mx,-q.my);gozCam(c,r.n,t)}c.restore()});c.restore()}
 function kuyrukCiz(c,i,P,t,r){const im=aim(r.n),w=r.w,h=w*im.height/im.width;c.save();c.scale(P.qx??1,P.qy??1);c.translate(-AX,-AY);c.translate(84+(P.hx||0)*.4+(r.d?r.d[0]:0),258+(P.hy||0)*.5+(r.d?r.d[1]:0));const k=KEK[r.n],ln=P.lag||0,l2=P.l2||0,ly=P.ly||0,sr=-ln*.7-l2*.5-ly*.55;
  c.rotate(r.don?t*r.don:r.a+Math.sin(t*2.1+i)*.045+sr*.13+(P.sa||0)*.18);if(r.don){const z=1+.05*Math.sin(t*2.6);c.scale(z,z)}if(r.f)c.scale(-1,1);const s=w/im.width;c.scale(s,s);
  const fn=r.f?-1:1,L=Math.hypot(im.width*Math.max(r.u,1-r.u),im.height*Math.max(r.v,1-r.v));aksCiz(c,im,r.n,P,t,-r.u*im.width,-r.v*im.height,k?{kok:[r.u*im.width,r.v*im.height,L,fn*(sr*k[3]+(P.sv||0)*.3)],kd:P.still?Z4:[k[0]*fn,k[1],k[2],0]}:{});c.restore()}

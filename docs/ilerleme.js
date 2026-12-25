@@ -22,11 +22,11 @@ SCR.duyuru=()=>{const S=EKO.inv.saves,b=ben_(),ilk=!EKO.prog.getStats().matches;
  $('dyG').innerHTML=`<div class="dyS"><h2>${ilk?'Hoş geldin!':'Yenilikler'}</h2><ul><li><b>${CH.length} karakter</b>Paketlerden parçalarını topla, aç, dilediğin gibi giydir.</li><li><b>Özel şut</b>Enerjin dolunca özel güce bas, sonra topa dokun.</li><li><b>Tuşlar senin</b>Telefonda ekran tuşlarını istediğin yere koy: Ayarlar'dan “Ekran tuşlarını yerleştir”.</li></ul><div class="sr">${ilk?'<button class="bt al buy" data-md="ant">Antrenmanla başla</button><button class="bt" data-git="menu">Ana ekran</button>':'<button class="bt al buy" data-git="menu">Tamam</button>'}</div></div>
  <div class="pnl dyH"><div class="sah"><canvas></canvas></div><b>${esc(CH[b].ad)}</b><small>Senin karakterin</small></div><div class="dyP">${L.map(c=>`<div class="krt" style="--c:${NADC[c.yil]}"><canvas></canvas><em>${esc(c.ad)}</em></div>`).join('')}</div>`;
  const K_=$('dyG').querySelectorAll('canvas');kartlar=[[K_[0],b,1,1,{eq:eq_()}],...L.map((c,i)=>[K_[i+1],c.i,.86,1])]};
-/* --- toplu hediye: o gün kaydı olan herkese bir kez. Yeni açılan kayıt işaretli doğar (magaza.js), bağlı hesapta eşleşme beklenir ki iki cihazda iki kez verilmesin. --- */
-const HDY={k:'hediye-elmas-1',ad:'Hediyen geldi!',n:2000};
-{const z=setInterval(()=>{if(!EKO)return;const g=EKO.inv.saves.data.gifts;if(g.includes(HDY.k))return clearInterval(z);
+/* --- hediyeler: o gün kaydı olan herkese, `kim` varsa yalnız o ada (hsOzet özeti) bir kez. Ad ilk açılışta bakılır, sonradan ad değiştiren alamaz. Yeni açılan kayıt işaretli doğar (magaza.js), bağlı hesapta eşleşme beklenir ki iki cihazda iki kez verilmesin. --- */
+const HDL=[{k:'hediye-elmas-1',ad:'Hediyen geldi!',n:2000},{k:'hediye-ozel-1',ad:'Sana özel hediye!',n:1000,kim:'1cp7trw1rgjz8g'}];
+{const z=setInterval(()=>{if(!EKO)return;const S=EKO.inv.saves,g=S.data.gifts,h=HDL.find(q=>!g.includes(q.k));if(!h)return clearInterval(z);
  if(ekran!='menu'||$('yuk')||!$('odul').hidden||duyuruVar()||HSP.d&&(!HSP.tmm||HSP.sor||HSP.bek||HSP.mes||HSP.kpl))return;
- g.push(HDY.k);EKO.inv.addCurrency('diamonds',HDY.n);EKO.cuzdan();odulGoster(HDY.ad,[{type:'diamonds',amount:HDY.n}])},1200)}
+ g.push(h.k);if(h.kim&&hsOzet(temiz(OB.ad).toLocaleUpperCase('tr'))!=h.kim)return S.save();EKO.inv.addCurrency('diamonds',h.n);EKO.cuzdan();odulGoster(h.ad,[{type:'diamonds',amount:h.n}])},1200)}
 /* --- görevler ve başarımlar --- */
 let gvS='gorev';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(b){gvS=b.dataset.gv;ekran=='gorev'?SCR.gorev():git('gorev')}});

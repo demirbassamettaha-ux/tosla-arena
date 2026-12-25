@@ -1,16 +1,16 @@
 /* Ekonomi sınıfları (ekonomi/) ile oyun ekranları arasındaki köprü. Bütün DOM işi burada; mantık sınıfları DOM bilmez. */
-import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=0cf3fb62a8';
-import { SaveManager } from './ekonomi/SaveManager.js?v=0cf3fb62a8';
-import { InventoryManager } from './ekonomi/InventoryManager.js?v=0cf3fb62a8';
-import { StoreManager } from './ekonomi/StoreManager.js?v=0cf3fb62a8';
-import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=0cf3fb62a8';
-import { MatchRewards } from './ekonomi/MatchRewards.js?v=0cf3fb62a8';
-import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=0cf3fb62a8';
-import { Progression } from './ekonomi/Progression.js?v=0cf3fb62a8';
+import { ItemDatabase, ACCESSORY_SLOTS } from './ekonomi/ItemDatabase.js?v=df8887de18';
+import { SaveManager } from './ekonomi/SaveManager.js?v=df8887de18';
+import { InventoryManager } from './ekonomi/InventoryManager.js?v=df8887de18';
+import { StoreManager } from './ekonomi/StoreManager.js?v=df8887de18';
+import { StatsCalculator } from './ekonomi/StatsCalculator.js?v=df8887de18';
+import { MatchRewards } from './ekonomi/MatchRewards.js?v=df8887de18';
+import { ScratchCardManager } from './ekonomi/ScratchCardManager.js?v=df8887de18';
+import { Progression } from './ekonomi/Progression.js?v=df8887de18';
 
 const db = await ItemDatabase.load('ekonomi/itemsData.json');
 const inv = new InventoryManager(db, new SaveManager());
-if (inv.init().status === 'new') { inv.saves.data.gifts.push(HDY.k); inv.saves.save(); } // toplu hediye yalnız eski kayıtlara
+if (inv.init().status === 'new') { inv.saves.data.gifts.push(...HDL.map(h => h.k)); inv.saves.save(); } // toplu hediye yalnız eski kayıtlara
 const store = new StoreManager(db, inv), calc = new StatsCalculator(db, inv), rewards = new MatchRewards(db, inv, calc), scratch = new ScratchCardManager(db, inv, store), prog = new Progression({ db, inventory: inv, store });
 store.isDeal = (table, id) => prog.isDeal(table, id); prog.init(); hsGoc(inv.saves.data);
 

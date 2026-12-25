@@ -10,7 +10,7 @@ import { Progression } from './ekonomi/Progression.js';
 
 const db = await ItemDatabase.load('ekonomi/itemsData.json');
 const inv = new InventoryManager(db, new SaveManager());
-if (inv.init().status === 'new') { inv.saves.data.gifts.push(HDY.k); inv.saves.save(); } // toplu hediye yalnız eski kayıtlara
+if (inv.init().status === 'new') { inv.saves.data.gifts.push(...HDL.map(h => h.k)); inv.saves.save(); } // toplu hediye yalnız eski kayıtlara
 const store = new StoreManager(db, inv), calc = new StatsCalculator(db, inv), rewards = new MatchRewards(db, inv, calc), scratch = new ScratchCardManager(db, inv, store), prog = new Progression({ db, inventory: inv, store });
 store.isDeal = (table, id) => prog.isDeal(table, id); prog.init(); hsGoc(inv.saves.data);
 

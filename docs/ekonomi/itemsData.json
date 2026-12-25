@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "config": {"maxLevel":7,"maxPowerLevel":5,"powerSlots":3,"levelDropDecay":0.5},
+  "config": {"maxLevel":7,"maxPowerLevel":5,"powerSlots":3,"levelDropDecay":0.5,"pieceFocus":0.6},
   "retired": {"char_sen_oyuncu":"super"},
   "starter": {"coins":1000,"diamonds":100,"characterId":"char_alev","accessoryIds":["acc_toprak_saha"],"powerIds":["pow_ates_topu","pow_dev_top","pow_bomba"],"powerStock":5},
   "rarities": [
-    {"id":"common","name":"Sıradan","color":"#8fa9dc","order":0,"duplicateShards":8,"maxedCoins":60,"upgradeCostMultiplier":1},
-    {"id":"rare","name":"Nadir","color":"#3a9bf0","order":1,"duplicateShards":6,"maxedCoins":150,"upgradeCostMultiplier":1.6},
-    {"id":"legendary","name":"Efsanevi","color":"#f7a01c","order":2,"duplicateShards":5,"maxedCoins":400,"upgradeCostMultiplier":2.6},
-    {"id":"super","name":"Süper","color":"#d64af0","order":3,"duplicateShards":4,"maxedCoins":900,"upgradeCostMultiplier":4}
+    {"id":"common","name":"Sıradan","color":"#8fa9dc","order":0,"unlockShards":10,"cardShards":3,"duplicateShards":8,"maxedCoins":60,"upgradeCostMultiplier":1},
+    {"id":"rare","name":"Nadir","color":"#3a9bf0","order":1,"unlockShards":15,"cardShards":4,"duplicateShards":6,"maxedCoins":150,"upgradeCostMultiplier":1.6},
+    {"id":"legendary","name":"Efsanevi","color":"#f7a01c","order":2,"unlockShards":20,"cardShards":4,"duplicateShards":5,"maxedCoins":400,"upgradeCostMultiplier":2.6},
+    {"id":"super","name":"Süper","color":"#d64af0","order":3,"unlockShards":30,"cardShards":5,"duplicateShards":4,"maxedCoins":900,"upgradeCostMultiplier":4}
   ],
   "levels": [
     {"level":1,"shardsRequired":0,"coinCost":0,"statMultiplier":1},

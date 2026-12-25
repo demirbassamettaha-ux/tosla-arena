@@ -1,5 +1,5 @@
 // Telefon uygulamasının giriş sayfası: tarayıcıda açılır, giriş belgesini şifreleyip uygulamaya bırakır (fb/ayar.js gecis*).
-import{kur,gecisMi,gecisKod,gecisYaz}from'./fb/ayar.js?v=f1a257a733';
+import{kur,gecisMi,gecisKod,gecisYaz}from'./fb/ayar.js?v=0cf3fb62a8';
 const $=i=>document.getElementById(i),[i,k]=location.hash.slice(1).split('.'),g={i:i||'',k:k||''},de=s=>$('y').textContent=s;history.replaceState(null,'',location.pathname);
 if(!gecisMi(g))de('Bu sayfa oyunun içinden açılır. Oyunda Ayarlar bölümünden "Google ile bağla"ya bas.');
 else try{const F=await kur();$('k').textContent=await gecisKod(g);de('Oyunda bu kod yazıyorsa devam et. Yazmıyorsa bu sayfayı kapat.');$('b').hidden=$('b').disabled=false;

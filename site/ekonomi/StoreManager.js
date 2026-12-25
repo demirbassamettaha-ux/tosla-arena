@@ -4,8 +4,8 @@ import { pickWeighted, pickUniform, randomInt } from './WeightedRandom.js';
  * Mağaza: paket açma, takviye satın alma, elmas bozdurma. DOM bilmez.
  * Ödeme ve ödüller tek işlemde yürür: ortada hata olursa para da geri döner.
  *
- * @typedef {{type:string, id:string, name:string, rarity:string, outcome:string, fromLevel:number, toLevel:number, amount:number, shards:number, coins:number}} Reward
- *   outcome: 'NEW' | 'LEVEL_UP' | 'SHARDS' | 'COINS' | 'STOCK' | 'CURRENCY'
+ * @typedef {{type:string, id:string, name:string, rarity:string, outcome:string, fromLevel:number, toLevel:number, amount:number, shards:number, coins:number, had:number, have:number, need:number}} Reward
+ *   outcome: 'PIECE' | 'NEW' | 'LEVEL_UP' | 'SHARDS' | 'COINS' | 'STOCK' | 'CURRENCY'
  *   amount:  para miktarı ya da güç kullanım hakkı
  */
 /** Günün fırsatı fiyat oranı */
@@ -83,7 +83,16 @@ export class StoreManager {
     const table = POOL_TABLES[drop.type];
     if (!table) return { type: drop.type, id: '', level: 0, amount };
     const pool = this.db.data[table].filter(item => item.rarity === drop.rarity);
-    return { type: drop.type, id: pickUniform(pool, this.random).id, level: this._rollLevel(drop.minLevel, drop.maxLevel), amount };
+    return { type: drop.type, id: this._pick(pool, drop.type).id, level: this._rollLevel(drop.minLevel, drop.maxLevel), amount };
+  }
+
+  /** Parçası toplanmaya başlanmış kart `pieceFocus` oranında öne geçer; tamamlanmaya yakın olan daha sık gelir. */
+  _pick(pool, type) {
+    if (type !== 'power') {
+      const started = pool.map(item => ({ item, p: this.inventory.getPieces(item.id) })).filter(q => q.p?.n > 0);
+      if (started.length && this.random() < this.db.config.pieceFocus) return pickWeighted(started, q => q.p.n / q.p.need, this.random).item;
+    }
+    return pickUniform(pool, this.random);
   }
 
   /** Mağazada gösterilecek oranlar: bir çekilişte türü ve nadirliği görme yüzdesi. */
@@ -122,7 +131,7 @@ export class StoreManager {
       if (table === 'goals') return this.inventory.addGoal(id);
       if (table === 'balls') return this.inventory.addBall(id);
       if (table === 'emotes') return this.inventory.addEmote(id);
-      return table === 'characters' ? this.inventory.addCharacter(id, 1) : this.inventory.addAccessory(id, 1);
+      return table === 'characters' ? this.inventory.addCharacter(id) : this.inventory.addAccessory(id);
     });
   }
 
@@ -146,18 +155,18 @@ export class StoreManager {
     return pickWeighted(levels, level => Math.pow(this.db.config.levelDropDecay, level - min), this.random);
   }
 
-  /** Çekilişi envantere işler. Yüksek seviye kuralını InventoryManager uygular. @returns {Reward} */
+  /** Çekilişi envantere işler. Karakter ve aksesuar kartı parça verir (InventoryManager.addCard). @returns {Reward} */
   grant({ type, id, level, amount }) {
-    const reward = { type, id, name: '', rarity: '', outcome: 'CURRENCY', fromLevel: 0, toLevel: 0, amount, shards: 0, coins: 0 };
+    const reward = { type, id, name: '', rarity: '', outcome: 'CURRENCY', fromLevel: 0, toLevel: 0, amount, shards: 0, coins: 0, had: 0, have: 0, need: 0 };
     if (!POOL_TABLES[type]) {
       this.inventory.addCurrency(type, amount);
       return reward;
     }
     const inv = this.inventory;
-    const [def, result] = type === 'character' ? [this.db.getCharacter(id), inv.addCharacter(id, level)]
-      : type === 'accessory' ? [this.db.getAccessory(id), inv.addAccessory(id, level)]
+    const [def, result] = type === 'character' ? [this.db.getCharacter(id), inv.addCard('characters', id, level)]
+      : type === 'accessory' ? [this.db.getAccessory(id), inv.addCard('accessories', id, level)]
       : [this.db.getPower(id), inv.addPower(id, amount, level)];
     if (!result.ok) throw new Error(`Ödül verilemedi: ${id} (${result.reason})`);
-    return { ...reward, name: def.name, rarity: def.rarity, outcome: result.outcome, fromLevel: result.fromLevel, toLevel: result.toLevel, shards: result.shards, coins: result.coins ?? 0 };
+    return { ...reward, name: def.name, rarity: def.rarity, outcome: result.outcome, fromLevel: result.fromLevel ?? 0, toLevel: result.toLevel ?? 0, shards: result.shards, coins: result.coins ?? 0, had: result.had ?? 0, have: result.have ?? 0, need: result.need ?? 0 };
   }
 }

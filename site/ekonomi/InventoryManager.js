@@ -67,41 +67,65 @@ export class InventoryManager {
   }
 
   // ---------- Eşya kazanma ----------
-  addCharacter(id, level = 1) { return this._addLeveled('characters', this.db.getCharacter(id), level); }
-  addAccessory(id, level = 1) { return this._addLeveled('accessories', this.db.getAccessory(id), level); }
+  addCharacter(id) { return this._unlock('characters', this.db.getCharacter(id)); }
+  addAccessory(id) { return this._unlock('accessories', this.db.getAccessory(id)); }
+
+  /** Mağazadan doğrudan alış: eşya hemen açılır, birikmiş parçası yükseltme parçası olur. */
+  _unlock(table, def) {
+    if (!def) return fail('UNKNOWN_ITEM');
+    if (this._find(table, def.id)) return fail('ALREADY_OWNED');
+    this._d[table].push({ id: def.id, level: 1, shards: this._takePieces(def.id) });
+    this._commit();
+    return { ok: true, outcome: 'NEW', id: def.id };
+  }
 
   /**
-   * Yüksek seviye kuralı:
-   *   sahip değil       -> 'NEW'       gelen seviyeyle açılır
-   *   gelen > mevcut    -> 'LEVEL_UP'  altın harcamadan o seviyeye çıkar, parçalar korunur
-   *   gelen <= mevcut   -> 'SHARDS'    parçaya dönüşür
-   *   mevcut = en üst   -> 'COINS'     altına dönüşür
+   * Paketten çıkan karakter ya da aksesuar kartı parça verir. Kartın seviyesi parça sayısını artırır:
+   *   sahip değil      -> 'PIECE'   nadirliğin unlockShards sayısına kadar birikir
+   *   sayı tamamlandı  -> 'NEW'     1. seviyede açılır, artan parça yükseltmeye kalır
+   *   sahip            -> 'SHARDS'  yükseltme parçası
+   *   mevcut = en üst  -> 'COINS'   altına dönüşür
+   * had/have/need: çubuğun önceki ve sonraki yeri ile hedefi.
+   * @param {'characters'|'accessories'} table
    */
-  _addLeveled(table, def, level) {
+  addCard(table, id, level = 1) {
+    const def = table === 'characters' ? this.db.getCharacter(id) : this.db.getAccessory(id);
     if (!def) return fail('UNKNOWN_ITEM');
     if (!Number.isInteger(level) || level < 1 || level > this.db.config.maxLevel) return fail('INVALID_LEVEL');
-    const rarity = this.db.getRarity(def.rarity), owned = this._find(table, def.id);
-    const result = { ok: true, outcome: '', id: def.id, fromLevel: owned ? owned.level : 0, toLevel: level, shards: 0, coins: 0 };
+    const rarity = this.db.getRarity(def.rarity), owned = this._find(table, id);
+    const result = { ok: true, outcome: '', id, shards: 0, coins: 0, had: 0, have: 0, need: 0 };
     if (!owned) {
-      this._d[table].push({ id: def.id, level, shards: 0 });
-      result.outcome = 'NEW';
-    } else if (level > owned.level) {
-      owned.level = level;
-      result.outcome = 'LEVEL_UP';
+      const need = rarity.unlockShards, had = this.getPieces(id)?.n ?? 0, gain = rarity.cardShards + level - 1, have = had + gain;
+      Object.assign(result, { shards: gain, had, have: Math.min(have, need), need });
+      this._takePieces(id);
+      if (have >= need) { this._d[table].push({ id, level: 1, shards: have - need }); result.outcome = 'NEW'; }
+      else { this._d.pieces.push({ id, n: have }); result.outcome = 'PIECE'; }
+    } else if (owned.level >= this.db.config.maxLevel) {
+      result.outcome = 'COINS';
+      result.coins = rarity.maxedCoins * level;
+      this._d.coins += result.coins;
     } else {
-      result.toLevel = owned.level;
-      if (owned.level >= this.db.config.maxLevel) {
-        result.outcome = 'COINS';
-        result.coins = rarity.maxedCoins * level;
-        this._d.coins += result.coins;
-      } else {
-        result.outcome = 'SHARDS';
-        result.shards = rarity.duplicateShards * level;
-        owned.shards += result.shards;
-      }
+      result.outcome = 'SHARDS';
+      result.shards = rarity.duplicateShards * level;
+      result.had = owned.shards;
+      owned.shards += result.shards;
+      result.have = owned.shards;
+      result.need = this.getUpgradeCost(table, id).shards;
     }
     this._commit();
     return result;
+  }
+
+  /** Henüz açılmamış karakter ya da aksesuarın parça durumu. Sahipse null. @returns {{n:number, need:number}|null} */
+  getPieces(id) {
+    const def = this.db.getCharacter(id) || this.db.getAccessory(id);
+    if (!def || this._find('characters', id) || this._find('accessories', id)) return null;
+    return { n: this._find('pieces', id)?.n ?? 0, need: this.db.getRarity(def.rarity).unlockShards };
+  }
+
+  _takePieces(id) {
+    const i = this._d.pieces.findIndex(o => o.id === id);
+    return i < 0 ? 0 : this._d.pieces.splice(i, 1)[0].n;
   }
 
   /** Kale görünümü bir kez alınır; seviyesi ve parçası yoktur. */
@@ -332,6 +356,7 @@ export class InventoryManager {
     const leveled = o => ({ id: o.id, level: int(o.level, 1, maxLevel), shards: int(o.shards, 0) });
     d.characters = clean(d.characters, id => this.db.getCharacter(id), leveled);
     d.accessories = clean(d.accessories, id => this.db.getAccessory(id), leveled);
+    d.pieces = clean(d.pieces, id => this.getPieces(id), o => ({ id: o.id, n: int(o.n, 0, this.getPieces(o.id).need - 1) })).filter(o => o.n > 0);
     d.goals = clean(d.goals, id => this.db.getGoal(id), o => ({ id: o.id }));
     d.balls = clean(d.balls, id => this.db.getBall(id), o => ({ id: o.id }));
     d.emotes = clean(d.emotes, id => this.db.getEmote(id), o => ({ id: o.id }));

@@ -148,7 +148,7 @@ function paketCiz(id, c) {
 }
 const oranAd = d => d.type === 'coins' ? 'Altın' : d.type === 'diamonds' ? 'Elmas' : `${nad(d.rarity)} ${{ character: 'karakter', accessory: 'aksesuar', power: 'güç' }[d.type]}`;
 const sure = s => { const h = s / 3600 | 0, m = (s % 3600) / 60 | 0; return h ? `${h} sa ${m} dk` : `${m} dk ${String(s % 60).padStart(2, '0')} sn`; };
-const paketYazi = p => p.category === 'special' ? (p.id.endsWith('karakter') ? `${p.rolls} karakter kartı. En az bir Süper karakter garanti${p.id.includes('mega') ? ', hepsi Efsanevi veya Süper' : ''}.` : `${p.rolls} aksesuar kartı. ${p.id.includes('mega') ? 'Hepsi Efsanevi veya Süper, yüksek seviyeli.' : 'Nadir, Efsanevi ve Süper ekipman.'}`) : p.category === 'power' ? `${p.rolls} güç kartı. Kullanım hakkı ve parça verir.` : p.id === 'pack_gunluk' ? `4 saatte bir açılır. ${p.rolls} ödül.` : p.guaranteedRarity ? `${p.rolls} ödül. En az bir Süper karakter garanti.` : `${p.rolls} ödül: karakter, aksesuar ya da altın.`;
+const paketYazi = p => p.category === 'special' ? (p.id.endsWith('karakter') ? `${p.rolls} karakter parçası kartı. En az biri Süper${p.id.includes('mega') ? ', hepsi Efsanevi veya Süper' : ''}.` : `${p.rolls} aksesuar parçası kartı. ${p.id.includes('mega') ? 'Hepsi Efsanevi veya Süper, bol parçalı.' : 'Nadir, Efsanevi ve Süper ekipman.'}`) : p.category === 'power' ? `${p.rolls} güç kartı. Kullanım hakkı ve parça verir.` : p.id === 'pack_gunluk' ? `4 saatte bir açılır. ${p.rolls} ödül.` : p.guaranteedRarity ? `${p.rolls} ödül. En az biri Süper karakter parçası.` : `${p.rolls} ödül: karakter ve aksesuar parçası ya da altın.`;
 const satDug = (cur, n, a, y = '') => `<button class="bt ${cur === 'diamonds' ? 'mv' : cur === 'free' ? 'ys' : 'al'} ${cur !== 'free' && !inv.canAfford(cur, n) ? 'az' : ''}" ${a}>${y || fiyat(cur, n)}</button>`;
 const urunKart = (c, ust, ad, p, b, ek = '') => `<div class="urn" style="--c:${c}">${ek}${ust}<b>${ad}</b>${p}${b}</div>`;
 const paketGor = id => MASKOT[id][2] ? `<img class="pk" src="g/${MASKOT[id][2]}.webp" alt="">` : `<canvas ${FOLYO[id] ? 'class="fp"' : ''} data-p="${id}"></canvas>`;
@@ -171,7 +171,7 @@ function vitrinRaf(kok) {
   kartlar = [...paketTuval(kok), ...[...kok.querySelectorAll('.fr1 canvas')].map(canli)];
 }
 function paketRaf(kok) {
-  const G = [['special', 'Özel paketler', 'Süper ödüller elmasla'], ['character', 'Karakter paketleri', 'Karakter, aksesuar ve altın'], ['power', 'Güç paketleri', 'Maçta kullandığın süper güçler']];
+  const G = [['special', 'Özel paketler', `Açmak için gereken parça: ${db.data.rarities.map(r => `${r.name} ${r.unlockShards}`).join(', ')}`], ['character', 'Karakter paketleri', 'Parçaları tamamla, aç. Başladıkların daha sık çıkar'], ['power', 'Güç paketleri', 'Maçta kullandığın süper güçler']];
   kok.innerHTML = G.map(([c, a, y]) => `<h3>${a}<small>${y}</small></h3><div class="raf">${db.data.packs.filter(p => p.category === c).map(paketKart).join('')}</div>`).join(''); kartlar = paketTuval(kok);
 }
 function ifadeRaf(kok) {
@@ -283,31 +283,64 @@ setInterval(() => { // geri sayım
 }, 1000);
 
 /* ---------- Paket açılışı ---------- */
-let acR = null, acId = '', acN = 0;
+let acId = '', acN = 0, acHiz = false;
 function paketAc(id) { const r = store.openPack(id); if (sonuc(r)) paketSun(id, r.rewards, 'magaza'); }
-/** Ödülleri belli bir paketi açılış ekranında gösterir; bitince `geri` ekranına döner. */
-function paketSun(id, oduller, geri) { paketGeri = geri; acR = oduller; acId = id; acN = acR.length; git('ac'); $('acP').hidden = false; $('acP').className = ''; $('acO').innerHTML = ''; $('acB').innerHTML = '<span>Açmak için pakete tıkla</span>'; kartlar = [[$('acP'), k => paketCiz(acId, k)]]; $('acP').focus(); }
-const odulYazi = r => ({ NEW: r.type === 'power' ? `Yeni, ${r.amount} hak` : r.toLevel > 1 ? `Yeni, Sv. ${r.toLevel}` : 'Yeni', LEVEL_UP: `Sv. ${r.fromLevel} → ${r.toLevel}`, SHARDS: `+${r.shards} parça`, COINS: `+${say(r.coins)} altın`, STOCK: `+${r.amount} hak`, CURRENCY: `+${say(r.amount)}` })[r.outcome];
-function odulKart(r, i) {
+/** Paketin yalnız kendisi, taşan ışık olmadan: yırtma motorunun dokusu. */
+function paketDoku(id) {
+  const H = TEL ? 760 : 1000, [ad, , resim] = MASKOT[id], k = document.createElement('canvas'), im = resim && GI[resim]; k.height = H;
+  if (!FOLYO[id]) { k.width = Math.round(H * (im ? im.width / im.height : .66)); const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; if (im) x.drawImage(im, 0, 0, k.width, H); return k; }
+  const z = H / 273; k.width = Math.round(169 * z); const x = k.getContext('2d'), m = document.createElement('canvas'), y = m.getContext('2d'); m.width = k.width; m.height = H;
+  for (const c of [x, y]) c.setTransform(z, 0, 0, z, k.width / 2, H / 2);
+  folyoCiz(x, id, ad, .6); y.lineJoin = 'round'; folyoYol(y); y.fill(); y.lineWidth = 2.8; y.stroke();
+  x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(m, 0, 0); return k;
+}
+/** Paketi açılış ekranına koyar: oyuncu yırtar, kartlar ağızdan çıkıp dizilir. Bitince `geri` ekranına döner. */
+function paketSun(id, R, geri) {
+  paketGeri = geri; acId = id; acN = R.length; acHiz = false; git('ac'); kartlar = [];
+  $('acO').innerHTML = R.map(odulKart).join(''); $('acB').innerHTML = `<span>${TEL ? 'Parmağınla' : 'Fareyle'} tutup kenardan kenara yırt</span><button class="bt" id="acH">Hızlı aç</button>`;
+  const en = R.reduce((a, r) => r.rarity && db.getRarity(r.rarity).order > (a ? db.getRarity(a).order : -1) ? r.rarity : a, '');
+  paBasla({ doku: () => paketDoku(id), renk: MASKOT[id][1], yirtildi: () => { $('acB').innerHTML = ''; if (en === 'super' || en === 'legendary') setTimeout(() => ekran === 'ac' && SES.guc(), 250); }, dagit: a => kartDagit(R, a), bitti: () => kartCevir(R) });
+  $('acH').onclick = paOto; $('acP').focus();
+}
+const odulYazi = r => ({ PIECE: `+${r.shards} parça (${r.have}/${r.need})`, NEW: r.type === 'power' ? `Yeni, ${r.amount} hak` : 'Açıldı!', LEVEL_UP: `Sv. ${r.fromLevel} → ${r.toLevel}`, SHARDS: `+${r.shards} parça`, COINS: `+${say(r.coins)} altın`, STOCK: `+${r.amount} hak`, CURRENCY: `+${say(r.amount)}` })[r.outcome];
+function odulKart(r) {
   const c = r.rarity ? renk(r.rarity) : r.type === 'coins' ? '#f0b02a' : '#3fb0ff', cv_ = r.type === 'character' || (r.type === 'accessory' && !RES[r.id]);
-  return `<div class="od ${acN > 6 ? 'kck' : ''}" style="--c:${c};animation-delay:${i * .16}s"><span class="kr_">${cv_ ? `<canvas data-t="${r.type}" data-id="${r.id}"></canvas>` : (r.type === 'accessory' ? aksGor(r.id).replace('class="" ', '') : r.type === 'power' ? ikon(r.id) : sim(r.type === 'coins' ? (r.amount > 399 ? 'kese' : 'altin') : 'elmas')).replace('<img', '<img class="bg"')}</span><em>${r.name || (r.type === 'coins' ? 'Altın' : 'Elmas')}</em><i>${odulYazi(r)}</i></div>`;
+  const alt = r.need ? `<i>${r.outcome === 'NEW' ? 'Açıldı!' : `+${r.shards} parça`}</i><u class="pcb" style="--a:${Math.min(100, r.had / r.need * 100)}%;--v:${Math.min(100, r.have / r.need * 100)}%"><s></s><b>${say(r.have)}/${say(r.need)}</b></u>` : `<i>${odulYazi(r)}</i>`;
+  return `<div class="odK ${acN > 6 ? 'kck' : ''} ${r.rarity === 'super' || r.rarity === 'legendary' ? 'degerli' : ''} ${r.need && r.outcome === 'NEW' ? 'yeni' : ''}" style="--c:${c}"><div class="odA"><img src="g/logo.webp" alt=""></div><div class="od"><span class="kr_ ${r.outcome === 'PIECE' ? 'yrm' : ''}">${cv_ ? `<canvas data-t="${r.type}" data-id="${r.id}"></canvas>` : (r.type === 'accessory' ? aksGor(r.id).replace('class="" ', '') : r.type === 'power' ? ikon(r.id) : sim(r.type === 'coins' ? (r.amount > 399 ? 'kese' : 'altin') : 'elmas')).replace('<img', '<img class="bg"')}</span><em>${r.name || (r.type === 'coins' ? 'Altın' : 'Elmas')}</em>${alt}</div></div>`;
 }
 const canli = c => c.dataset.t === 'goal' ? [c, k => kaleKart(k)] : c.dataset.t === 'ball' ? Object.assign([c, k => topKart(k)], { hep: 1 }) : c.dataset.t === 'character' ? [c, IX.get(c.dataset.id), .9, 1] : [c, EKO.secili(), 1, 1, { eq: { [SLOT[db.getAccessory(c.dataset.id).slot][1]]: c.dataset.id }}];
-function paketPatlat() {
-  const p = $('acP'); if (!acR || p.className) return; const R = acR; acR = null; p.className = 'titre'; SES.guc();
-  setTimeout(() => {
-    if (ekran !== 'ac') return; p.hidden = true; const iyi = R.some(r => r.rarity === 'super' || r.rarity === 'legendary'); SES.patla(); if (iyi) SES.kazan();
-    $('acO').innerHTML = R.map(odulKart).join(''); kartlar = [...$('acO').querySelectorAll('canvas')].map(canli); R.forEach((_, i) => setTimeout(() => ekran === 'ac' && SES.sec(), i * 160 + 120));
-    const s = paketGeri === 'magaza' ? store.getPackState(acId) : {}; $('acB').innerHTML = `<button class="bt al" id="acT">Tamam</button>${s.canOpen ? `<button class="bt mv" id="acY">Bir daha aç ${fiyat(s.currency, s.price)}</button>` : ''}`;
-    $('acT').onclick = () => { const e = paketGeri; paketGeri = 'magaza'; git(e === 'son' ? 'menu' : e); odulSira(); }; if ($('acY')) $('acY').onclick = () => paketAc(acId); $('acT').focus();
-  }, RM ? 60 : 700);
+/** Kartlar ağızdan sırayla yükselip yerine uçar. @returns son kartın paketten çıktığı an (ms) */
+function kartDagit(R, a) {
+  const K = [...$('acO').querySelectorAll('.odK')], ara = RM ? 0 : K.length > 6 ? 120 : 190, sr = RM ? 1 : 780;
+  K.forEach((k, i) => {
+    const b = k.getBoundingClientRect(), dx = a.x - b.left - b.width / 2, dy = a.y - b.top - b.height / 2, s = Math.min(1.05, a.w * .6 / b.width), h = b.height * s, q = (i % 2 ? 1 : -1) * (2 + i % 3 * 2);
+    k.style.visibility = 'visible';
+    k.animate([{ transform: `translate(${dx}px,${dy + h * .6}px) scale(${s}) rotate(${q * .3}deg)`, easing: 'cubic-bezier(.25,.7,.35,1)' }, { offset: .4, transform: `translate(${dx + q * 3}px,${dy - h * .56}px) scale(${s}) rotate(${q}deg)`, easing: 'cubic-bezier(.5,0,.2,1)' }, { transform: 'none' }], { duration: sr, delay: i * ara, fill: 'backwards' });
+    setTimeout(() => { if (ekran === 'ac') { cal('savur', { v: .34, p: 1.7, s: .15 }); paHisir(.22); } }, i * ara); setTimeout(() => ekran === 'ac' && cal('kon', { v: .3, p: 1.5, s: .1 }), i * ara + sr * .9);
+  });
+  return (K.length - 1) * ara + sr * .45;
 }
-$('acP').onclick = paketPatlat; $('acP').onkeydown = e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); paketPatlat(); } };
+/** Kapalı kartları sırayla çevirir; Efsanevi ve Süper kartlar önce titreyip ışıldar. Dokununca hızlanır. */
+async function kartCevir(R) {
+  const K = [...$('acO').querySelectorAll('.odK')], bek = n => new Promise(r => { const t = performance.now(), f = () => acHiz || RM || performance.now() - t > n || ekran !== 'ac' ? r() : setTimeout(f, 16); f(); }), burada = () => ekran === 'ac' && K[0]?.isConnected;
+  await bek(260); if (!burada()) return; kartlar = [...$('acO').querySelectorAll('canvas')].map(canli);
+  for (const [i, k] of K.entries()) {
+    const ust = k.classList.contains('degerli'), yeni = k.classList.contains('yeni'), hz = acHiz || RM;
+    if (ust && !hz) { k.classList.add('par'); cal('sarj', { v: .4, p: 1.5 }); await bek(430); if (!burada()) return; }
+    if (!hz) await k.animate([{ transform: 'perspective(60rem) rotateY(0)' }, { transform: 'perspective(60rem) translateY(-1rem) rotateY(90deg)' }], { duration: 130, easing: 'ease-in' }).finished;
+    if (!burada()) return; k.classList.add('acik'); if (!hz) k.animate([{ transform: 'perspective(60rem) translateY(-1rem) rotateY(-90deg)' }, { offset: .7, transform: 'perspective(60rem) translateY(-.6rem) rotateY(9deg) scale(1.06)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    if (yeni) { SES.kazan(); k.classList.add('patla_'); } else if (ust) SES.hazir(); else SES.sec();
+    if (i < K.length - 1) await bek(yeni ? 620 : ust ? 330 : 130); if (!burada()) return;
+  }
+  await bek(250); if (!burada()) return; const s = paketGeri === 'magaza' ? store.getPackState(acId) : {}; $('acB').innerHTML = `<button class="bt al" id="acT">Tamam</button>${s.canOpen ? `<button class="bt mv" id="acY">Bir daha aç ${fiyat(s.currency, s.price)}</button>` : ''}`;
+  $('acT').onclick = () => { const e = paketGeri; paketGeri = 'magaza'; git(e === 'son' ? 'menu' : e); odulSira(); }; if ($('acY')) $('acY').onclick = () => paketAc(acId); $('acT').focus();
+}
+$('acO').onclick = () => { acHiz = true; };
 
 /* ---------- Kazı kazan ---------- */
 let kz = null; const KW = 1050, KH = 480, HW = 350, HH = 160;
 const SYAZI = { altin: 'Altın', kese: 'Bol altın', sandik: 'Hazine', elmas: 'Elmas', aksesuar: 'Aksesuar', karakter: 'Karakter', yildiz: 'Süper' };
-const BUYUK = { scratch_altin: 'Büyük ödül: 2.000 altın veya Nadir karakter', scratch_elmas: 'Büyük ödül: Süper karakter' };
+const BUYUK = { scratch_altin: 'Büyük ödül: 2.000 altın veya Nadir karakter parçası', scratch_elmas: 'Büyük ödül: Süper karakter parçası' };
 const hucre = i => [i % 3 * HW + 9, (i / 3 | 0) * HH + 8, HW - 18, HH - 16];
 function kaziAl(id) {
   const r = scratch.buy(id); if (!sonuc(r)) return; const card = db.getScratchCard(id); kz = { ...r, card, bitti: false, son: null, ses: 0 };
@@ -345,12 +378,13 @@ const tablo = () => dSek === 'characters' ? 'characters' : dSek === 'powers' ? '
 const liste = () => dSek === 'characters' ? db.data.characters : dSek === 'powers' ? db.data.powers : SUS[dSek] ? db.data[dSek] : dSek === 'emotes' ? db.data.emotes : db.data.accessories.filter(a => a.slot === dSek);
 const adi = d => d.name || IFD.find(q => q.id === d.id).ad, sus_ = T => !!SUS[T] || T === 'emotes';
 const takili = id => { const e = inv.getEquipped(); return e.emoteIds.includes(id) || id === e.characterId || id === e.goalId || id === e.ballId || e.powerIds.includes(id) || ACCESSORY_SLOTS.some(s => e[s + 'Id'] === id); };
+const parca = (T, id) => T === 'characters' || T === 'accessories' ? inv.getPieces(id) : null, sira = (T, id) => { const p = parca(T, id); return inv.getOwned(T, id) ? 2 : p ? p.n / p.need : 0; }; // sahip olunanlar, sonra tamamlanmaya yakın olanlar
 function dolapCiz() {
-  cuzdan(); const e = inv.getEquipped(), T = tablo(), { stats, bonus } = calc.computeEquipped(), L = liste().slice().sort((a, b) => !!inv.getOwned(T, b.id) - !!inv.getOwned(T, a.id)), c = db.getCharacter(e.characterId);
+  cuzdan(); const e = inv.getEquipped(), T = tablo(), { stats, bonus } = calc.computeEquipped(), L = liste().slice().sort((a, b) => sira(T, b.id) - sira(T, a.id)), c = db.getCharacter(e.characterId);
   if (!liste().some(x => x.id === dSec)) dSec = (liste().find(x => takili(x.id)) || L[0]).id;
   $('dlS').innerHTML = DS.map(([k, a, r, g]) => `<button class="${k === dSek ? 'on' : ''}" data-s="${k}">${sekIkon(r, g)}${a}</button>`).join('');
   $('ben').innerHTML = `<div class="sah"><canvas></canvas></div><b>${esc(c.name)}</b><small>${nad(c.rarity)}, seviye ${inv.getOwned('characters', c.id).level}</small>${istat([stats.speed, stats.shotPower, stats.jump, stats.size], 1)}<small>${bonusYaz(bonus) ? 'Maç sonu bonusu ' + bonusYaz(bonus) : 'Maç sonu bonusu yok'}</small>`;
-  $('izg').innerHTML = L.map(d => { const o = inv.getOwned(T, d.id), m = o && inv.getUpgradeCost(T, d.id); return `<button class="kut ${o ? '' : 'yok'} ${takili(d.id) ? 'kusan' : ''} ${d.id === dSec ? 'secili' : ''}" style="--c:${renk(d.rarity)}" data-id="${d.id}">${o ? (sus_(T) ? '' : `<span class="lv">${o.level}</span>`) : `<span class="kl">${ik('kilit')}</span>`}<span class="kr_">${T === 'powers' ? ikon(d.id) : T === 'accessories' ? aksGor(d.id, 'ag') : urunGor(T, d.id)}</span><em>${esc(adi(d))}</em><i>${o && sus_(T) ? (takili(d.id) ? 'Takılı' : 'Senin') : o ? (T === 'powers' ? o.stock + ' hak, ' : '') + (m ? `${o.shards}/${m.shards} parça` : 'En üst seviye') : nad(d.rarity)}</i>${m ? `<u style="--v:${Math.min(100, o.shards / m.shards * 100)}%"></u>` : ''}</button>`; }).join('');
+  $('izg').innerHTML = L.map(d => { const o = inv.getOwned(T, d.id), m = o && inv.getUpgradeCost(T, d.id), p = !o && parca(T, d.id); return `<button class="kut ${o ? '' : 'yok'} ${takili(d.id) ? 'kusan' : ''} ${d.id === dSec ? 'secili' : ''}" style="--c:${renk(d.rarity)}" data-id="${d.id}">${o ? (sus_(T) ? '' : `<span class="lv">${o.level}</span>`) : `<span class="kl">${ik('kilit')}</span>`}<span class="kr_">${T === 'powers' ? ikon(d.id) : T === 'accessories' ? aksGor(d.id, 'ag') : urunGor(T, d.id)}</span><em>${esc(adi(d))}</em><i>${o && sus_(T) ? (takili(d.id) ? 'Takılı' : 'Senin') : o ? (T === 'powers' ? o.stock + ' hak, ' : '') + (m ? `${o.shards}/${m.shards} parça` : 'En üst seviye') : p ? `${p.n}/${p.need} parça` : nad(d.rarity)}</i>${m ? `<u style="--v:${Math.min(100, o.shards / m.shards * 100)}%"></u>` : p?.n ? `<u class="prc" style="--v:${p.n / p.need * 100}%"></u>` : ''}</button>`; }).join('');
   kartlar = [[$('ben').querySelector('canvas'), EKO.secili(), 1, 1, { eq: eqOf(e) }], ...[...$('izg').querySelectorAll('canvas')].map(canli)];
   // ayrıntı ve yükseltme
   const d = liste().find(x => x.id === dSec), o = inv.getOwned(T, dSec), m = o && inv.getUpgradeCost(T, dSec); let y = '';
@@ -358,6 +392,7 @@ function dolapCiz() {
   else if (SUS[T]) y = `${nad(d.rarity)} ${SUS[T].ad}. ${SUS[T].yazi}`;
   else if (T === 'emotes') y = `Yuvanı seç, sonra ifadeye dokun. Maçta ${[0, 1, 2, 3].map(i => tusAd(A.tus[0]['i' + i]) || '-').join(', ')} tuşlarıyla görünür.`;
   else { const s = d.baseStats, k = db.getLevel(o?.level || 1).statMultiplier; y = [['hız', s.speed], ['şut', s.shotPower], ['zıplama', s.jump], ['boyut', s.size]].filter(q => q[1] > 0).map(([a, v]) => `${T === 'characters' ? '' : '+'}${(v * k).toFixed(1).replace('.', ',')} ${a}`).join(', ') + (bonusYaz(d.bonus) ? `. ${bonusYaz(d.bonus)}` : ''); }
+  const pr = !o && parca(T, dSec); if (pr) y += `<br>${nad(d.rarity)}. ${pr.need} parçada açılır, ${pr.n} parçan var.`;
   $('dty').innerHTML = (T === 'emotes' ? `<div class="slt" style="flex:none">${e.emoteIds.map((p, i) => `<button class="${i === iSlot ? 'on' : ''}" data-iy="${i}" aria-label="${i + 1}. ifade yuvası"><img alt="" src="${ifResim(p)}"></button>`).join('')}</div>` : '') + (T === 'powers' ? `<div class="slt" style="flex:none">${e.powerIds.map((p, i) => `<button class="${i === gSlot ? 'on' : ''}" data-g="${i}" aria-label="${i + 1}. güç yuvası">${p ? ikon(p) : i + 1}</button>`).join('')}</div>` : '') + `<div><b>${esc(adi(d))}</b><br>${y}</div>` +
     (!o ? (T === 'accessories' || sus_(T) ? `<button class="bt al ${rafYeter(T, d.id)}" data-al="${d.id}">${rafFiyat(T, d.id)}</button>` : `<span>${T === 'characters' && d.shopDiamonds ? 'Mağazada, Kış özel sekmesinde' : 'Paketlerden çıkar'}</span>`) : ((T === 'accessories' || SUS[T]) && takili(dSec) ? `<button class="bt" data-c="${dSek}">Çıkar</button>` : '') + (m ? `<button class="bt ys ${o.shards < m.shards || !inv.canAfford('coins', m.coins) ? 'az' : ''}" data-y="1">Sv. ${m.level} ${fiyat('coins', m.coins)}</button>` : ''));
 }

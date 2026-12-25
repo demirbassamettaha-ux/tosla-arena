@@ -3,7 +3,7 @@ export const FB={apiKey:'AIzaSyCCqQ-mFEEBpZttqRhsspyFDPWrmJFWmA0',authDomain:'to
 export const KOK=()=>`${FB.emu?'http://127.0.0.1:8088':'https://firestore.googleapis.com'}/v1/projects/${FB.projectId}/databases/(default)/documents`;
 let ist;
 export const kur=()=>ist||=(async()=>{
- const[a,b]=await Promise.all([import('./app.js?v=f1a257a733'),import('./auth.js?v=f1a257a733')]);
+ const[a,b]=await Promise.all([import('./app.js?v=0cf3fb62a8'),import('./auth.js?v=0cf3fb62a8')]);
  const auth=b.initializeAuth(a.initializeApp(FB),{persistence:[b.indexedDBLocalPersistence,b.browserLocalPersistence]});if(FB.emu)b.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});
  auth.languageCode='tr';await auth.authStateReady();const sag=()=>{const g=new b.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return g};
  return{auth,cik:()=>b.signOut(auth),pencere:()=>b.signInWithPopup(auth,sag(),b.browserPopupRedirectResolver),belge:s=>b.GoogleAuthProvider.credentialFromResult(s)?.idToken,belgeyle:t=>b.signInWithCredential(auth,b.GoogleAuthProvider.credential(t))}

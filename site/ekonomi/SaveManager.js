@@ -41,6 +41,7 @@ export function createEmptySave() {
     coins: 0, diamonds: 0, fans: 0, xp: 0,
     characters: [],   // { id, level, shards }
     accessories: [],  // { id, level, shards }
+    pieces: [],       // { id, n } açılmamış karakter ve aksesuarın biriken parçası
     goals: [],        // { id }
     balls: [],        // { id }
     emotes: [],       // { id }

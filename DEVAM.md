@@ -111,6 +111,11 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 ## Karakter ve güç paketleri (`magaza.js`)
 - `FOLYO` paket başına renkler ve çevre süsü (k kıvılcım, s şimşek, y yıldız). `folyoYap()` gövdeyi bir kez çizip `FLK`'da saklar, `folyoCiz()` karakteri ve ışıkları üstüne koyar. Güç paketlerinde karakter yerine `GUCLER` ikonları çizilir. Özel paketler hazır resimle gelir.
 
+## Paket yırtma ve parça (`paket.js`, `magaza.js`, `ekonomi/`)
+- `paketSun(id, oduller, geri)` açılış ekranını kurar; `paBasla()` yırtma motorudur: `#acA` ağzın içi (kartların arkasında), `#acP` paketin önü (kartların önünde). `PA.f` yırtık oranı, `PA.hd` parmağın hedefi, `PA.J` yırtık çizgisi, `paSerit()` kopan şeridi dilim dilim kıvırır. `paOto()` kendi kendine yırtar (Hızlı aç, Enter, oyun kolu).
+- Akış: `kartDagit()` kartları ağızdan yerine uçurur, `kartCevir()` sırayla çevirir. Yırtılma sesi dosya değil, `paTampon()` üretir; hızı parmağın hızına bağlıdır.
+- Parça: karakter ve aksesuar kartı `inventory.addCard` ile parça verir; `unlockShards` (10/15/20/30) dolunca 1. seviyede açılır, artan yükseltmeye kalır. Kart başına `cardShards + seviye - 1`. Başlanmış eşya `config.pieceFocus` oranında öne geçer. Kayıt: `pieces: [{id,n}]`. Mağazadan doğrudan alınan eşya hemen açılır.
+
 ## Çizici (`cizici.js`)
 - Telefonda ve bilgisayarda `#oyun` 2B tuval değil, WebGL2 yüzeyidir. `X`, `EKZ.X` olur: tuval komutlarını taklit eden, üçgenleri biriktirip toplu yollayan `Tv`. WebGL2 yoksa `EKZ` boştur, eski yol çalışır (`?eski` ile denenir). Yalnız telefona özel kısıtlar `TEL` ile ayrılır (kademe, seyrek kart yenileme, iki karede bir arka plan, skor tablosu önbelleği).
 - `Tv` yalnız oyunda kullanılan komutları bilir: source-over, lighter, source-atop; gölge/filtre/desen yok. Yeni bir 2B komutu kullanırsan buraya da ekle, yoksa oyun hata verir. Ara tuval gerekiyorsa `cvs` değil `cvsG` (boyu `boyG`).

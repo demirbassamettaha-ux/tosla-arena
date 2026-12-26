@@ -38,6 +38,7 @@ const EKL={
  40:[[72,68,30,176,30,.85],[150,184,155,246,55,.38]],
  41:[[80,46,130,32,25,1],[76,150,22,114,30,.45],[195,140,216,112,19,.45]]};
 const ALEVLI=new Set([1,119,159]);// saçı alev alev kıpırdayanlar
+const OYN5={};// dönen daire ve kırpan gözler: [x,y,rx,ry,hız (0 göz)] (aks500.js doldurur)
 const AEK={
  0:[[80,72,70,28,58,.45],[55,175,50,250,48,.75],[226,180,236,240,38,.75]],
  4:[[84,78,33,222,36,.95]],
@@ -140,7 +141,7 @@ function aksKur(gl,mk){const p=gl.createProgram();
   else q=burun(eklem(q,t));
   vec2 k=vec2(dot(r0,vec3(q,1.)),dot(r1,vec3(q,1.)));gl_Position=vec4((k.x-kut.x)/kut.z*2.-1.,(1.-(k.y-kut.y)/kut.w*2.)*${EKZ?'-1.':'1.'},0.,1.);}`));
  gl.attachShader(p,mk(gl.FRAGMENT_SHADER,`#version 300 es
- precision highp float;centroid in vec2 uv;centroid in float kv;out vec4 o;uniform sampler2D s;uniform vec2 par,bo;uniform float nab,lod,cn,t;
+ precision highp float;centroid in vec2 uv;centroid in float kv;out vec4 o;uniform sampler2D s;uniform vec2 par,bo;uniform float nab,lod,cn,t,kp;uniform vec4 dn[6];uniform float dh[6];uniform vec3 lk[6];
  // 500 temalı aksesuarın yüzey canlandırması (aks500.js AN5): p resim pikseli
  float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float gr(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
@@ -158,17 +159,22 @@ function aksKur(gl,mk){const p=gl.createProgram();
   else if(m==12){float k=smoothstep(.18,.5,mx-mn),a=t*1.1+p.x*.004,co=cos(a),si=sin(a);vec3 u=vec3(.57735);vec3 h=c.rgb*co+cross(u,c.rgb)*si+u*dot(u,c.rgb)*(1.-co);c.rgb=mix(c.rgb,clamp(h,0.,1.)*c.a,k);c.rgb+=yl(p,40.,.6)*ac;}
   else if(m==13||m==5){c.rgb+=yl(p,44.,.5)*ac;if(m==13)c.rgb+=c.rgb*.22*smoothstep(.5,.8,gr(p*.03+vec2(t*.5,-t*.3)));}
   return c;}
- void main(){vec4 c=textureLod(s,uv,lod);c.rgb*=1.+clamp(kv*1.1,-.16,.16);float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));
+ // dönen daireler (dh hız) ve göz kırpma (dh 0): daire içindeki piksel başka yerden okunur
+ vec2 oyn(vec2 p){for(int i=0;i<6;i++){vec2 r=dn[i].zw;if(r.x<1.)break;vec2 d=(p-dn[i].xy)/r;float l=length(d);if(l>=1.)continue;if(dh[i]!=0.){float a=t*dh[i],s=sin(a),k=cos(a);return dn[i].xy+vec2(d.x*k-d.y*s,d.x*s+d.y*k)*r;}}return p;}
+ // göz kapağı: ten rengi yukarıdan iner, alt kenarı kirpik çizgisi
+ vec4 kapak(vec4 c,vec2 p){if(kp>.02)for(int i=0;i<6;i++){vec2 r=dn[i].zw;if(r.x<1.)break;if(dh[i]!=0.)continue;vec2 d=(p-dn[i].xy)/r;float l=length(d);if(l>=1.)continue;float h=sqrt(1.-d.x*d.x),e=-h+1.86*h*kp;if(d.y<e){vec3 k=lk[i]*(1.05-.22*l);k=mix(k,k*.22,smoothstep(.2,.08,e-d.y));c.rgb=mix(c.rgb,k*c.a,smoothstep(1.,.93,l));}}return c;}
+ void main(){vec4 c=kapak(textureLod(s,oyn(uv*bo)/bo,lod),uv*bo);c.rgb*=1.+clamp(kv*1.1,-.16,.16);float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));
   c.rgb+=c.rgb*nab*smoothstep(.55,.95,mx)*smoothstep(.15,.5,mx-mn);if(cn>.5&&c.a>.02)c=yuz(c,uv*bo);
   float b=1.-smoothstep(.0,.09,abs(uv.x*.8+uv.y*.35-par.x));c.rgb+=(c.rgb*.8+.18*c.a)*b*par.y*smoothstep(.12,.5,mx);o=vec4(min(c.rgb,vec3(c.a)),c.a);}`));
  gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(p));return}
- for(const n of['bo','r0','r1','kut','kok','kd','t','b0','b1','s','par','nab','lod','cn','per'])AU[n]=gl.getUniformLocation(p,n);AP_=p;gl.useProgram(p);gl.uniform1i(AU.s,2)}
+ for(const n of['bo','r0','r1','kut','kok','kd','t','b0','b1','s','par','nab','lod','cn','per','kp','dn','dh','lk'])AU[n]=gl.getUniformLocation(p,n);AP_=p;gl.useProgram(p);gl.uniform1i(AU.s,2)}
 function aksSil(im){const x=ATX[im.src];if(x){gl.deleteTexture(x);delete ATX[im.src]}}
 function aksTex(im){const k=im.src;if(ATX[k])return ATX[k];const x=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,x);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
  for(const[a,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,v);gl.activeTexture(gl.TEXTURE0);return ATX[k]=x}
 /* c tuvalinin o anki dönüşümüyle im resmini bükerek çizer (dx,dy: resmin sol üstü). Bükülecek bir şey yoksa düz çizer. */
-function aksCiz(c,im,n,P,t,dx,dy,o={}){const L=AEK[n],kk=o.kok,pr2=P.still?[-9,0]:parilti(t,n,METAL.has(n)?.75:AN5[n]?.5:0),cn=P.still?0:AN5[n]||0,nab=P.still||!NABIZ.has(n)?0:.16+.2*Math.sin(t*3.4+n);
- if(!gl||!AP_||HAFIF||!(L||kk||o.burun&&P.te||nab||cn||pr2[1]))return sirala(c,c=>c.drawImage(im,dx,dy));
+const DNB=new Float32Array(24),DHB=new Float32Array(6),LKB=new Float32Array(18);
+function aksCiz(c,im,n,P,t,dx,dy,o={}){const L=AEK[n],dG=P.still?null:OYN5[n],kk=o.kok,pr2=P.still?[-9,0]:parilti(t,n,METAL.has(n)?.75:AN5[n]?.5:0),cn=P.still?0:AN5[n]||0,nab=P.still||!NABIZ.has(n)?0:.16+.2*Math.sin(t*3.4+n);
+ if(!gl||!AP_||HAFIF||!(L||kk||o.burun&&P.te||nab||cn||dG||pr2[1]))return sirala(c,c=>c.drawImage(im,dx,dy));
  const m=c.getTransform(),W=im.width,H=im.height,e=m.e+m.a*dx+m.c*dy,f=m.f+m.b*dx+m.d*dy,g=kk?.22:L?.16:.05;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const[u,v]of[[-g,-g],[1+g,-g],[-g,1+g],[1+g,1+g]]){const X=m.a*u*W+m.c*v*H+e,Y=m.b*u*W+m.d*v*H+f;x0=Math.min(x0,X);y0=Math.min(y0,Y);x1=Math.max(x1,X);y1=Math.max(y1,Y)}
  x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(ktN,Math.ceil(x1));y1=Math.min(ktN,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<2||h<2)return;
@@ -177,7 +183,7 @@ function aksCiz(c,im,n,P,t,dx,dy,o={}){const L=AEK[n],kk=o.kok,pr2=P.still?[-9,0
  gl.useProgram(AP_);gl.viewport(kx,ky,gw,gh)}
  ekYaz(kk?null:L,P,W*.3);if(o.burun)ekBurun(EB0,EB1,P,...o.burun);
  gl.uniform2f(AU.bo,W,H);gl.uniform3f(AU.r0,m.a,m.c,e);gl.uniform3f(AU.r1,m.b,m.d,f);gl.uniform4f(AU.kut,x0,y0,w,h);gl.uniform4fv(AU.b0,EB0);gl.uniform4fv(AU.b1,EB1);gl.uniform1f(AU.t,(t+n*.7)%900);
- gl.uniform4f(AU.kok,...(kk||Z4));gl.uniform4f(AU.kd,...(o.kd||Z4));gl.uniform2f(AU.par,pr2[0],pr2[1]);gl.uniform1f(AU.nab,nab);gl.uniform1f(AU.cn,cn);{const p=!P.still&&PER5[n];gl.uniform3f(AU.per,p?p[0]:0,p?p[1]:0,p?26:0)}gl.uniform1f(AU.lod,Math.max(0,-Math.log2(Math.hypot(m.a,m.b)*q)-.25));
+ gl.uniform4f(AU.kok,...(kk||Z4));gl.uniform4f(AU.kd,...(o.kd||Z4));gl.uniform2f(AU.par,pr2[0],pr2[1]);gl.uniform1f(AU.nab,nab);gl.uniform1f(AU.cn,cn);{const p=!P.still&&PER5[n];gl.uniform3f(AU.per,p?p[0]:0,p?p[1]:0,p?26:0)}DNB.fill(0);if(dG){dG.forEach((q,j)=>{DNB.set([q[0],q[1],q[2],q[3]],j*4);DHB[j]=q[4];const r=q[5]||0;LKB.set([(r>>16)/255,(r>>8&255)/255,(r&255)/255],j*3)});const b=(t+n*.61)%(2.7+n%5*.35);gl.uniform1f(AU.kp,b<.24?Math.sin(b/.24*Math.PI):0);gl.uniform1fv(AU.dh,DHB);gl.uniform3fv(AU.lk,LKB)}gl.uniform4fv(AU.dn,DNB);gl.uniform1f(AU.lod,Math.max(0,-Math.log2(Math.hypot(m.a,m.b)*q)-.25));
  gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);gl.useProgram(pr);if(EKZ)return;sirala(c,c=>{c.setTransform(1,0,0,1,0,0);c.drawImage(glc,kx,GLN-ky-gh,gw,gh,x0,y0,w,h)})}
 
 /* ---------- Pozlar ---------- */

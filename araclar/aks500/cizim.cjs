@@ -1,13 +1,14 @@
 // 500 aksesuarın çizimi: N=4 K=0..3 PX=960 node cizim.cjs <çıktı> [n,n | tur=<kaç>] — <n>.png (resim), <n>m.png (R cam, G ön katman) ve <n>.json (ölçek, tutunma noktaları).
 // Işık ve kontur ../simge/ortak.glsl + son.glsl. Önce küçük bir geçişle parçanın yeri ölçülür, sonra kareyi dolduracak şekilde çizilir.
 const{chromium}=require('playwright'),fs=require('fs');const{P,T,M}=require('./liste.cjs');const[,,out,sec]=process.argv;const PX=+(process.env.PX||960),bol=+(process.env.N||1),kac=+(process.env.K||0);
-let L=P;if(sec){const s=new Set(sec.split(',').map(Number));L=P.filter(p=>s.has(p.n))}else if(process.env.DEVAM)L=P.filter(p=>!fs.existsSync(`${out}/${p.n}.json`));
-const TE=require('./tema.cjs'),YOL={...TE.Y,...M.Y};
+let L=P;if(sec){const s=new Set(sec.split(',').map(Number));L=P.filter(p=>s.has(p.n))}else if(process.env.TEMA){const s=process.env.TEMA.split(',');L=P.filter(p=>p.oz&&s.includes(p.tk)&&(!process.env.YER||process.env.YER.includes(p.y)))}else if(process.env.DEVAM)L=P.filter(p=>!fs.existsSync(`${out}/${p.n}.json`));
+const TE=require('./tema.cjs'),{EK3,MAL3}=require('./ek3.cjs'),YOL={...TE.Y,...M.Y};P.forEach(p=>{for(const k in p.o.y||{}){if(YOL[k]&&YOL[k]!=p.o.y[k])throw Error('şekil adı iki kez: '+k);YOL[k]=p.o.y[k]}});
 const POZ={h:[.5,.24,0],s:[-.42,.36,-.04],t:[-.16,.1,0],y:[.42,.55,0],g:[.5,.06,0]},ref={h:.8,s:.8,t:.8,y:.85,g:1};
 const kod=p=>{const t=T[p.t],o=p.o,v=o.v||POZ[p.y];const on=p.y=='s'?'m!=39':`dot(q.xz,vec2(${(-Math.sin(v[0])).toFixed(4)},${Math.cos(v[0]).toFixed(4)}))>0.`;
- return{ek:'vec3 SQ=vec3(0);'+TE.EK.replace('YP_','hy'.includes(p.y)?'vec2(atan(q.x,q.z),q.y)':'q.xy')+`\nfloat YZ_(vec3 p){return ${t.yz||'0.'};}`+M.EK+`\nvoid sus(vec3 p,float s){${t.sus}}`+M.EK2,f:o.f,mal:'if(m>=36&&m<=38)q=SQ;'+t.mal+(o.mal||''),on,v,d:.0125/ref[p.y],s0:ref[p.y]}};
+ return{ek:'vec3 SQ=vec3(0);'+TE.EK.replace('YP_','hy'.includes(p.y)?'vec2(atan(q.x,q.z),q.y)':'q.xy')+`\nfloat YZ_(vec3 p){return ${t.yz||'0.'};}`+M.EK+`\nvoid sus(vec3 p,float s){${t.sus}}`+M.EK2+(o.f&&p.oz?EK3:''),f:o.f,mal:'if(m>=36&&m<=38)q=SQ;'+t.mal+MAL3+(o.mal||''),on,v,d:.0125/ref[p.y],s0:ref[p.y]}};
 // parça uzayı -> çizim karesi (0..1)
 const izdus=(q,v,s,x,y)=>{const d=(a,b,r)=>[a*Math.cos(r)-b*Math.sin(r),a*Math.sin(r)+b*Math.cos(r)];let[X,Y,Z]=q.map(k=>k*s);[X,Y]=d(X,Y,v[2]);[X,Z]=d(X,Z,-v[0]);[Y,Z]=d(Y,Z,v[1]);X+=x;Y+=y;const k=8/(8-Z);return[+((X*k/1.32+1)/2).toFixed(4),+((1-Y*k/1.32)/2).toFixed(4)]};
+{const g=new Set();for(const p of L)for(const m of JSON.stringify(kod(p)).matchAll(/@(\w+)/g))g.add(m[1]);for(const k in YOL)if(!g.has(k))delete YOL[k]}
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage();p.on('console',m=>/Driver/.test(m.text())||console.log(m.text()));p.on('pageerror',e=>console.log('ERR',e.message));
 await p.setContent('<canvas id=c></canvas>');
 await p.evaluate(async({PX,ort,son,yol})=>{
@@ -30,7 +31,7 @@ window.ciz=o=>{const yer=(_,a)=>{if(!(a in adi))throw Error('şekil yok '+a);ret
  let s=ort.replace('//HARITA','uniform vec2 uO;'+R(o.ek)+'\nvoid sekil(vec3 p){'+R(o.f)+'}').replace(/ #ifdef MAL\n MAL\n #endif/,()=>o.mal);for(const h of['vec2 map(vec3 p){','vec3 yer(vec3 p){'])s=s.replace(h,h+'p.xy-=uO;');s=s.replace('(h.y+1.)/64.',`(h.y+1.+(${o.on}?.1:0.))/64.`).replace('int m=int(h.y+.5);','int m=int(h.y+.5);map(p);');
  const p=prg(s);g.useProgram(p);const u=n=>g.getUniformLocation(p,n);g.uniform1i(u('S'),2);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.enable(g.SCISSOR_TEST);
  const v=o.v,K=120;let S=.5,X=0,Y=0,bb;
- for(let d=0;d<4;d++){g.viewport(0,0,K,K);g.scissor(0,0,K,K);g.uniform2f(u('uR'),K,K);g.uniform4f(u('uV'),v[0],v[1],v[2],S);g.uniform2f(u('uO'),X,Y);g.drawArrays(g.TRIANGLES,0,3);const px=new Float32Array(K*K*4);g.readBuffer(g.COLOR_ATTACHMENT1);g.readPixels(0,0,K,K,g.RGBA,g.FLOAT,px);let a=K,b=-1,c=K,e=-1;for(let y=0;y<K;y++)for(let x=0;x<K;x++)if(px[(y*K+x)*4+3]>.01){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);e=Math.max(e,y)}if(b<0)throw Error('boş');bb=[a,b+1,c,e+1].map(q=>q/K*2.64-1.32);
+ for(let d=0;d<10;d++){g.viewport(0,0,K,K);g.scissor(0,0,K,K);g.uniform2f(u('uR'),K,K);g.uniform4f(u('uV'),v[0],v[1],v[2],S);g.uniform2f(u('uO'),X,Y);g.drawArrays(g.TRIANGLES,0,3);const px=new Float32Array(K*K*4);g.readBuffer(g.COLOR_ATTACHMENT1);g.readPixels(0,0,K,K,g.RGBA,g.FLOAT,px);let a=K,b=-1,c=K,e=-1;for(let y=0;y<K;y++)for(let x=0;x<K;x++)if(px[(y*K+x)*4+3]>.01){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);e=Math.max(e,y)}if(b<0)throw Error('boş');bb=[a,b+1,c,e+1].map(q=>q/K*2.64-1.32);
   const sag=o.sap,W=bb[1]-bb[0],H=bb[3]-bb[2],k=a<1||c<1||b>K-2||e>K-2;if(d&&!k)break;const f=(k?.8:Math.min(2.4/Math.max(W,H),3));const cx=(bb[0]+bb[1])/2,cy=(bb[2]+bb[3])/2;S*=f;X=(X-cx)*f;Y=(Y-cy)*f}
  g.viewport(0,0,PX,PX);g.uniform2f(u('uR'),PX,PX);g.uniform4f(u('uV'),v[0],v[1],v[2],S);g.uniform2f(u('uO'),X,Y);
  const n=6,Q=PX/n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.scissor(x*Q,y*Q,Q,Q);g.drawArrays(g.TRIANGLES,0,3);g.finish()}g.disable(g.SCISSOR_TEST);

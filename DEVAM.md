@@ -172,6 +172,8 @@ Düz betikler tek bir genel ad alanını paylaşır, sıra önemlidir (index.htm
 - Üretim `araclar/aks500/`: `tema.cjs` (renk, süs, yüzey), `model.cjs` (yer başına 20 model), `liste.cjs` (hangi parça, ad, nadirlik), `cizim.cjs` (resim), `noktalar.cjs` (tutunma noktaları), `paketle.py` (webp + `AK5` tablosu), `ekonomi.cjs` (`itemsData.json` satırları). Yalnız bir parçayı değiştirmek için `node cizim.cjs <ham> <no>`, sonra `paketle.py <ham>`. Ham resimler depoda değildir.
 - `AK5` satırları elle değiştirilmez. Oturma ayarı `aks500.js` sonundaki kayıt döngüsündedir (`d` kaydırma, `f` boy, `w` kuyruk boyu).
 - Canlanma: `AN5[n]` yüzey (canlan.js `yuz`), `PER5` pervane, `IS[id]` parçacık (`PA5`), `GC5` gözlük camı.
+- Özgünleştirme: 500 parçanın hiçbiri başkasının kopyası değildir. 20'şer modelin her biri yalnız bir temada durur (`liste.cjs` `KAL`, 100 parça); kalan 400 parça `ozgun1.cjs`-`ozgun6.cjs` içinde tek tek modellenmiştir (`ek3.cjs` kısa modelleme dili). Kimlik, fiyat ve nadirlik değişmedi: kimlikteki model adı eski modelden kalmadır, görünüşü anlatmaz.
+- Özgün parçada satır: `[ad, model, {ek eklem, don dönen daire, kirp göz, pa 'resim hareket adet', cm 'cam türü renk renk'}]`. `node liste.cjs` aynı adı ve aynı canlandırmayı yakalar; boş çıktı doğru demektir. Oyundaki karşılığı `site/ozgun.js`: `C6` parçacık resimleri, `HR6` hareketler, `CM6` cam türleri; `canlan.js` `OYN5` dönen daire ve göz kırpma.
 - Aksesuar resimleri istendikçe yüklenir, bellekte son kullanılan `AIL` tanesi kalır (`aimTemiz`).
 
 ## Ekran tuşlarını yerleştirme (`duzen.js`)

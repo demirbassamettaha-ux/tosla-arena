@@ -1,6 +1,6 @@
 'use strict';
 /* ================= RAKİP ARAMA =================
-   Hız çizgili iki yarım: solda sen, sağda yukarıdan akan adaylar. Rakip belli olunca makara yavaşlar ve onda durur.
+   Hız çizgili iki yarım: solda sen, sağda olduğu yerde durmadan değişen solgun adaylar (rastgele karakter ve kıyafet). Rakip belli olunca değişim yavaşlar ve onda durur.
    Bota karşı arama sahtedir (rakip baştan üretilir); online hızlı maçta rakip lobiden gelir (AR.on, online.js). Ekran ikisinde aynıdır.
    hal: ara -> dur (makara yavaşlıyor) -> bul (VS, sonra maç). */
 const AR={t:0,hal:'yok',on:false,r:null,sure:0,bt:0,bz:0,k:0,k0:0,k1:0,dt:0,L:{},ip:0};
@@ -8,12 +8,12 @@ const TAK1='Gol Çalım Kafa Şut Tribün Fileler Korner Volkan Turbo Kaptan Efs
 const takma=()=>pick(TAK1)+pick(TAK2)+(Math.random()<.6?(Math.random()*98+1|0):'');
 const YERI={h:[],y:[],s:[],t:[],g:[]};for(const k in RES)YERI[RES[k].yer].push(k);const GZL=YERI.g;
 // Rastgele kıyafet; hazir verilirse yalnız inmiş resimlerden seçer
-function giydir(hazir){const E={},yer=['h','y','s','t'];for(const y of yer)if(Math.random()<.62)sec_(E,y,hazir);if(!E.h&&!E.y&&!E.s&&!E.t)sec_(E,pick(yer),hazir);if(Math.random()<.22)E.g=pick(GZL);if(!hazir&&Math.random()<.45)E.k=pick(Object.keys(KALE));if(!hazir&&Math.random()<.35)E.b=pick(Object.keys(TOPG));return E}
+function giydir(hazir){const E={},yer=['h','y','s','t'];for(const y of yer)if(Math.random()<.62)sec_(E,y,hazir);if(!E.h&&!E.y&&!E.s&&!E.t)sec_(E,pick(yer),hazir);if(Math.random()<.35)sec_(E,'g',hazir);if(!hazir&&Math.random()<.45)E.k=pick(Object.keys(KALE));if(!hazir&&Math.random()<.35)E.b=pick(Object.keys(TOPG));return E}
 function sec_(E,y,hazir){const L=hazir?YERI[y].filter(k=>hazir_(RES[k])):YERI[y];if(L.length)E[y]=pick(L)}
 const hazirK=i=>{const s=sprite(i);return maske(i)&&s.img?1:0};
 // adaylar yalnız inmiş kıyafetleri giyer: her yerden birkaç tane yeter, hepsini indirmek gereksiz
 function araOnYukle(){for(const y in YERI)for(let j=0;j<9;j++)hazir_(RES[pick(YERI[y])]);for(let j=0;j<(TEL?10:16);j++)hazirK(pick(CH).i)}
-const HIZ_=4.6;// makara: saniyede geçen aday
+const HIZ_=3.6;// saniyede değişen aday
 function araKur(o){Object.assign(AR,{t:0,hal:'ara',on:false,r:null,sure:0,bt:0,bz:0,k:0,L:{},ip:Math.random()*IPU.length|0},o);araOnYukle();adayAl(0);adayAl(1);$('araD').textContent='Rakip aranıyor';$('araI').hidden=false;git('ara')}
 function aramaBasla(){let i;do i=pick(CH).i;while(i==ben_()||i==(AR.r&&AR.r.i));
  araKur({r:{i,takma:takma(),eq:giydir(),...(EKO?EKO.rakipUret(gucNo()):{sv:1,guc:[]})},sure:2.2+Math.random()*2.4})}
@@ -23,7 +23,7 @@ function onRakipAl(){const L=OD.lb,p=L?.hizli&&L.rk&&lobiRakip()?.presence;if(!p
  const e=ekSuz(p.ek,L.esit);AR.r={i:CH[p.c]?p.c:0,takma:temiz(p.ad)||'Rakip',eq:e.eq,sv:clamp(p.sv|0,1,99),guc:(e.gc||ekSuz(p.ek,false).gc||[]).map(g=>g[0])};AR.sure=Math.max(AR.t,1.4)}
 // online maç, iki tarafın kartları da görülünce başlar (macYukle, online.js)
 const araBitti=()=>ekran!='ara'||AR.hal=='bul'&&performance.now()-AR.bz>2300;
-function adayAl(n){if(AR.L[n])return AR.L[n];hazirK(pick(CH).i);const o=AR.L[n-1],L=CH.filter(c=>c.i!=(o&&o.i)&&SP[c.no]&&hazirK(c.i));delete AR.L[n-3];return AR.L[n]={i:(L.length?pick(L).i:ben_()),eq:giydir(true)}}
+function adayAl(n){if(AR.L[n])return AR.L[n];hazirK(pick(CH).i);for(let j=0;j<2;j++)hazir_(RES[pick(YERI[pick(Object.keys(YERI))])]);const o=AR.L[n-1],L=CH.filter(c=>c.i!=(o&&o.i)&&SP[c.no]&&hazirK(c.i));delete AR.L[n-3];return AR.L[n]={i:(L.length?pick(L).i:ben_()),eq:giydir(true)}}
 function aramaDur(){AR.hal='dur';AR.k0=AR.k;AR.k1=Math.ceil(AR.k)+2;adayAl(AR.k1-1);AR.L[AR.k1]=AR.r;AR.dt=RM?.01:2*(AR.k1-AR.k0)/HIZ_;AR.bt=0;$('araI').hidden=true}
 function aramaBul(){const c=CH[AR.r.i];AR.hal='bul';AR.bt=0;AR.bz=performance.now();$('araD').textContent=`Rakip bulundu: ${AR.r.takma}, ${c.ad}`;SES.carp(900);SES.hazir()}
 $('araI').onclick=()=>{AR.hal='yok';if(AR.on){OD.ara=0;OD.es=null;if(OD.lb)lobiCik();yayin();git('online');return}git(alt=='serbest'?'sec':alt=='cilgin'?'cilgin':'menu')};
@@ -50,9 +50,9 @@ function araCiz(dt){const c=X,g=gorus(),L=-g.ox/g.s-20,R=W+g.ox/g.s+20,U=-g.oy/g
  const ben=ben_(),bn={i:ben,takma:OB?.ad||'Sen',sv:EKO?EKO.seviye(ben):1,guc:EKO?EKO.guclerim():[]},q=1.4,Y=520,x0=290,rx=990,r=AR.r,zip=bul&&!RM?Math.abs(Math.sin(b*7))*30*Math.exp(-b*1.6):0;
  // sen
  c.save();c.translate(-(1-gir)*760-cik*900,0);const P=idle(mt,ben);P.eq=eq_();golge(c,x0,Y+6,96*q,.6);drawChar(c,ben,x0,Y-zip,q,1,P,mt);sus(c,CH[ben],x0,Y-zip,q,mt,1);kunye_(c,x0,bn);c.restore();
- // rakip: aranırken adaylar yukarıdan akar
+ // rakip: aranırken adaylar aynı yerde değişir, üstlerindeki sis rengi solgunlaştırır
  c.save();c.translate((1-gir)*760+cik*900,0);
- if(!bul){c.save();c.beginPath();c.rect(647,U,R-647,550-U);c.clip();const n=Math.floor(AR.k);for(const j of[n,n+1]){const a=adayAl(j),f=AR.k-j,Q=idle(mt,a.i);Q.eq=a.eq;c.globalAlpha=clamp(1.15-Math.abs(f)*1.1,0,1);drawChar(c,a.i,rx,Y+f*560,q,-1,Q,mt)}c.globalAlpha=1;c.restore();kunye_(c,rx,null)}
+ if(!bul){const n=Math.floor(AR.k),a=adayAl(n),f=AR.k-n,Q=idle(mt,a.i),z=RM?q:q*(1+.09*Math.exp(-f*9));adayAl(n+1);Q.eq=a.eq;golge(c,rx,Y+6,96*q,.45);drawChar(c,a.i,rx,Y,z,-1,Q,mt);c.fillStyle='rgba(128,160,170,.36)';c.fillRect(647,U,R+800,D-U);kunye_(c,rx,null)}
  else{const Q=idle(mt,r.i);Q.eq=r.eq;Q.flash=Math.max(0,1-b*3.2);const z=RM?q:q*(1+.16*Math.sin(Math.min(1,b/.34)*Math.PI));golge(c,rx,Y+6,96*q,.6);drawChar(c,r.i,rx,Y-zip,z,-1,Q,mt);sus(c,CH[r.i],rx,Y-zip,q,mt,-1);kunye_(c,rx,r)}
  c.restore();
  // başlık ve altındaki hap: aranırken süre, bulununca maçın türü
